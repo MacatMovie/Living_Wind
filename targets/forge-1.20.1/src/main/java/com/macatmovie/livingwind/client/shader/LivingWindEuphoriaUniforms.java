@@ -24,6 +24,10 @@ public final class LivingWindEuphoriaUniforms {
     private static double stormX, stormZ;
     private static double smoothStormX, smoothStormZ;
     private static Object stormDimension;
+    private static Object cloudLevel;
+    private static long lastCloudNanos;
+    private static final com.macatmovie.livingwind.wind.CloudDrift.Client CLOUD = new com.macatmovie.livingwind.wind.CloudDrift.Client();
+
 
 
     private LivingWindEuphoriaUniforms() {}
@@ -111,6 +115,39 @@ public final class LivingWindEuphoriaUniforms {
     public static synchronized double stormOffsetX() { advanceStorm(); return stormX; }
     public static synchronized double stormOffsetZ() { advanceStorm(); return stormZ; }
 
+    private static ClientWindState.CloudState currentCloudState() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        var state = ClientWindState.cloudState();
+        return level != null && state != null && state.dimension().equals(level.dimension().location().toString()) ? state : null;
+    }
+    public static double cloudActive() {
+        return active() && ClientWindConfig.SHADER_CLOUD_WIND_ENABLED.get() && currentCloudState() != null ? 1.0 : 0.0;
+    }
+    /** Follow the shared server phase; smooth corrections between regular wind snapshots. */
+    private static synchronized void advanceCloud() {
+        long now = System.nanoTime();
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        Object level = mc.level;
+        if (level != cloudLevel) {
+            cloudLevel = level;
+            CLOUD.reset();
+            lastCloudNanos = now;
+        }
+        double elapsed = Math.max(0.0, (now - lastCloudNanos) / 1_000_000_000.0);
+        if (elapsed < 0.001 && lastCloudNanos != now) return; // X/Z uniforms normally sampled together.
+        // A shader reload or prolonged render interruption should rejoin the current
+        // phase immediately rather than visibly chasing an old, possibly distant offset.
+        if (elapsed > 2.0 && !mc.isPaused()) { CLOUD.reset(); elapsed = 0.0; }
+        double dt = Math.min(0.06, elapsed);
+        lastCloudNanos = now;
+        var state = currentCloudState();
+        if (state == null || !active()) { CLOUD.reset(); return; }
+        CLOUD.advance(state.sample(), mc.isPaused() ? 0.0 : dt);
+    }
+    public static synchronized double cloudOffsetX() { advanceCloud(); return CLOUD.x() * ClientWindConfig.SHADER_CLOUD_WIND_MULTIPLIER.get(); }
+    public static synchronized double cloudOffsetZ() { advanceCloud(); return CLOUD.z() * ClientWindConfig.SHADER_CLOUD_WIND_MULTIPLIER.get(); }
+
+
     /**
      * Register directly with Iris/Oculus for unmodified Complementary (no EP).
      * Iris's public UniformHolder interface is accessed reflectively to avoid
@@ -140,6 +177,9 @@ public final class LivingWindEuphoriaUniforms {
                 addIris(register, uniforms, perFrame, "livingWindStormActive", LivingWindEuphoriaUniforms::stormActive);
                 addIris(register, uniforms, perFrame, "livingWindStormOffsetX", LivingWindEuphoriaUniforms::stormOffsetX);
                 addIris(register, uniforms, perFrame, "livingWindStormOffsetZ", LivingWindEuphoriaUniforms::stormOffsetZ);
+                addIris(register, uniforms, perFrame, "livingWindCloudActive", LivingWindEuphoriaUniforms::cloudActive);
+                addIris(register, uniforms, perFrame, "livingWindCloudOffsetX", LivingWindEuphoriaUniforms::cloudOffsetX);
+                addIris(register, uniforms, perFrame, "livingWindCloudOffsetZ", LivingWindEuphoriaUniforms::cloudOffsetZ);
                 return;
             }
         } catch (ReflectiveOperationException | LinkageError ex) {
@@ -182,6 +222,9 @@ public final class LivingWindEuphoriaUniforms {
             add(uniform1f, declarer, "livingWindStormActive", LivingWindEuphoriaUniforms::stormActive);
             add(uniform1f, declarer, "livingWindStormOffsetX", LivingWindEuphoriaUniforms::stormOffsetX);
             add(uniform1f, declarer, "livingWindStormOffsetZ", LivingWindEuphoriaUniforms::stormOffsetZ);
+            add(uniform1f, declarer, "livingWindCloudActive", LivingWindEuphoriaUniforms::cloudActive);
+            add(uniform1f, declarer, "livingWindCloudOffsetX", LivingWindEuphoriaUniforms::cloudOffsetX);
+            add(uniform1f, declarer, "livingWindCloudOffsetZ", LivingWindEuphoriaUniforms::cloudOffsetZ);
         } catch (ReflectiveOperationException | LinkageError ex) {
             // Optional bridge must never crash the client if the EP API changes.
             if (!loggedFailure) {

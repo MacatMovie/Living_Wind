@@ -35,6 +35,7 @@ import org.lwjgl.glfw.GLFW;
 
 public final class LivingWindClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
+        com.macatmovie.livingwind.client.shader.LivingWindShaderBridge.setGameDirectory(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir());
         // Client-only settings must never be loaded during dedicated-server initialization.
         ClientWindConfig.SPEC.load("livingwind-client-fabric.json");
         ClientWindNetworking.register();

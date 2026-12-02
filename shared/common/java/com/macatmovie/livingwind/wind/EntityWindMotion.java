@@ -67,15 +67,26 @@ public final class EntityWindMotion {
             baseImpulse = 0.008;
             maxDownwind = 0.42;
         } else return;
+        double typeMultiplier = EntityWindFilter.multiplier(entity);
+        groundedMultiplier *= typeMultiplier;
+        airborneMultiplier *= typeMultiplier;
         if (groundedMultiplier <= 0.0 && airborneMultiplier <= 0.0) return;
 
         // Optional server-side shelter gate; when disabled, skip this per-entity sky lookup.
         BlockPos exposurePos = entity.blockPosition().above();
-        if (WindConfig.ENTITY_WIND_CHECK_SHELTER.get() && !level.canSeeSky(exposurePos)) return;
+        if (WindConfig.ENTITY_WIND_CHECK_SHELTER.get() && !com.macatmovie.livingwind.wind.GameplayShelter.entityExposed(level, exposurePos)) return;
         // Only evaluate weather when entity wind is enabled and this type is eligible.
         double weatherMultiplier = EntityWindWeather.serverMultiplier(level);
         if (weatherMultiplier <= 0.0) return;
         WindSnapshot wind = WindApi.getAt(level, exposurePos);
+        if (entity instanceof Mob mob && mob.onGround()) {
+            GroundedWindMode mode = WindConfig.MOB_GROUNDED_WIND_MODE.get().visible(false);
+            if (mode.directional()) {
+                applyDirectional(mob, mob.xxa, mob.zza, mob.getSpeed(), wind.windX(), wind.windZ(),
+                    groundedMultiplier * weatherMultiplier, WindConfig.MOB_DIRECTIONAL_MULTIPLIER.get());
+            }
+            if (!mode.pushes()) return;
+        }
         apply(entity, wind.windX(), wind.windZ(), groundedMultiplier * weatherMultiplier,
             airborneMultiplier * weatherMultiplier, baseImpulse, maxDownwind, groundFactor);
     }
@@ -92,15 +103,16 @@ public final class EntityWindMotion {
                 || !boat.isAlive() || boat.isInLava() || boat.level().getBlockState(boat.blockPosition()).is(Blocks.BUBBLE_COLUMN)
                 || boat.level().getFluidState(boat.blockPosition().above()).is(FluidTags.WATER)
                 || (ClientWindState.entityWindCheckShelter()
-                    && !boat.level().canSeeSky(boat.blockPosition().above()))) return;
+                    && !com.macatmovie.livingwind.wind.GameplayShelter.entityExposed(boat.level(), boat.blockPosition().above()))) return;
         double multiplier = ClientWindState.entityWindBoatMultiplier()
             * ClientWindState.entityWindWeatherMultiplier(boat.level());
         if (multiplier <= 0.0) return;
         // When entity shelter checks are off, use unattenuated wind rather than
         // inheriting the rider's separate audio/particle shelter measurement.
         boolean checkShelter = ClientWindState.entityWindCheckShelter();
-        apply(boat, checkShelter ? ClientWindState.localWindX() : ClientWindState.altitudeWindX(),
-            checkShelter ? ClientWindState.localWindZ() : ClientWindState.altitudeWindZ(),
+        boolean useVisualExposure = checkShelter && !GameplayShelter.usesDimensionShelter(boat.level());
+        apply(boat, useVisualExposure ? ClientWindState.localWindX() : ClientWindState.altitudeWindX(),
+            useVisualExposure ? ClientWindState.localWindZ() : ClientWindState.altitudeWindZ(),
             multiplier, multiplier, 0.007, 0.23, 1.0);
     }
 
@@ -114,12 +126,50 @@ public final class EntityWindMotion {
         double weatherMultiplier = ClientWindState.entityWindWeatherMultiplier(player.level());
         if (weatherMultiplier <= 0.0) return;
         boolean checkShelter = ClientWindState.entityWindCheckShelter();
-        if (checkShelter && !player.level().canSeeSky(player.blockPosition().above())) return;
-        // Preserve existing sheltered wind when enabled; skip it for entity movement only when disabled.
-        apply(player, checkShelter ? ClientWindState.localWindX() : ClientWindState.altitudeWindX(),
-                checkShelter ? ClientWindState.localWindZ() : ClientWindState.altitudeWindZ(),
-                groundedMultiplier * weatherMultiplier, airborneMultiplier * weatherMultiplier,
-                0.012, 0.24, 0.12);
+        if (checkShelter && !com.macatmovie.livingwind.wind.GameplayShelter.entityExposed(player.level(), player.blockPosition().above())) return;
+        boolean useVisualExposure = checkShelter && !GameplayShelter.usesDimensionShelter(player.level());
+        double windX = useVisualExposure ? ClientWindState.localWindX() : ClientWindState.altitudeWindX();
+        double windZ = useVisualExposure ? ClientWindState.localWindZ() : ClientWindState.altitudeWindZ();
+        double strength = Math.hypot(windX, windZ);
+        boolean grounded = player.onGround();
+        if (strength < (grounded ? ClientWindState.playerGroundWindThreshold() : ClientWindState.playerAirWindThreshold())) return;
+        // Use input axes rather than velocity: wind-driven drift is not movement intent.
+        double inputX = player.xxa;
+        double inputZ = player.zza;
+        double inputLength = Math.hypot(inputX, inputZ);
+        if (grounded) {
+            GroundedWindMode mode = ClientWindState.playerGroundedWindMode().visible(ClientWindState.playerDirectionalWind());
+            if (mode.directional()) {
+                if (inputLength > 0.01) {
+                    applyDirectional(player, inputX, inputZ, player.getSpeed(), windX, windZ,
+                        groundedMultiplier * weatherMultiplier, ClientWindState.playerDirectionalMultiplier());
+                }
+            }
+            if (!mode.pushes()) return;
+        }
+        apply(player, windX, windZ, groundedMultiplier * weatherMultiplier, airborneMultiplier * weatherMultiplier,
+            0.012, 0.24, 0.12);
+    }
+
+    /** Adjust only the component along intended movement; never turn or reverse it. */
+    private static void applyDirectional(Entity entity, double inputX, double inputZ, double speed,
+                                         double windX, double windZ, double multiplier, double influence) {
+        double length = Math.hypot(inputX, inputZ);
+        if (length <= 0.01 || multiplier <= 0.0 || influence <= 0.0) return;
+        double yaw = Math.toRadians(entity.getYRot());
+        double moveX = (inputX * Math.cos(yaw) - inputZ * Math.sin(yaw)) / length;
+        double moveZ = (inputZ * Math.cos(yaw) + inputX * Math.sin(yaw)) / length;
+        double component = windX * moveX + windZ * moveZ;
+        Vec3 motion = entity.getDeltaMovement();
+        double along = motion.x * moveX + motion.z * moveZ;
+        if (along <= 0.0) return;
+        double ratio = Math.max(-0.45, Math.min(0.35, component * 0.16 * multiplier * influence));
+        double maxAlong = Math.max(0.12, speed * 2.0);
+        double delta = ratio > 0.0 ? Math.min(Math.min(along * ratio, 0.035), Math.max(0.0, maxAlong - along))
+            : Math.max(-0.035, along * ratio);
+        if (Math.abs(delta) < 0.00001) return;
+        entity.setDeltaMovement(motion.add(moveX * delta, 0.0, moveZ * delta));
+        entity.hasImpulse = true;
     }
 
     private static void apply(Entity entity, double windX, double windZ,

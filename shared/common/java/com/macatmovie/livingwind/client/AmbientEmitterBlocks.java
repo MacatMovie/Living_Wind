@@ -197,6 +197,34 @@ public final class AmbientEmitterBlocks {
     private static Map<String, Kind> buildDefaults() {
         Map<String, Kind> out = new HashMap<>(BASE_DEFAULTS);
         out.putAll(BiomeModAmbientDefaults.entries());
+        // Countered's Terrain Slabs: optional registry defaults, common across loader versions.
+        out.put("terrain_slabs:grass_slab", Kind.GRASS);
+        out.put("terrain_slabs:fern_on_top", Kind.GRASS);
+        out.put("terrain_slabs:short_grass_on_top", Kind.GRASS);
+        out.put("terrain_slabs:dirt_slab", Kind.DUST);
+        out.put("terrain_slabs:coarse_slab", Kind.DUST);
+        out.put("terrain_slabs:rooted_dirt_slab", Kind.DUST);
+        out.put("terrain_slabs:gravel_slab", Kind.DUST);
+        out.put("terrain_slabs:deepslate_slab", Kind.DUST);
+        out.put("terrain_slabs:terrain_stone_slab", Kind.DUST);
+        out.put("terrain_slabs:terrain_andesite_slab", Kind.DUST);
+        out.put("terrain_slabs:terrain_diorite_slab", Kind.DUST);
+        out.put("terrain_slabs:terrain_granite_slab", Kind.DUST);
+        out.put("terrain_slabs:terrain_tuff_slab", Kind.DUST);
+        out.put("terrain_slabs:terrain_cobblestone_slab", Kind.DUST);
+        out.put("terrain_slabs:endstone_slab", Kind.DUST);
+        out.put("terrain_slabs:sand_slab", Kind.SAND);
+        out.put("terrain_slabs:red_sand_slab", Kind.SAND);
+        out.put("terrain_slabs:snow_slab", Kind.SNOW);
+        out.put("terrain_slabs:snow_on_top", Kind.SNOW);
+        out.put("terrain_slabs:netherrack_slab", Kind.NETHER_DUST);
+        out.put("terrain_slabs:soul_sand_slab", Kind.NETHER_DUST);
+        out.put("terrain_slabs:soul_soil_slab", Kind.NETHER_DUST);
+        out.put("terrain_slabs:basalt_slab", Kind.NETHER_DUST);
+        out.put("terrain_slabs:terrain_blackstone_slab", Kind.NETHER_DUST);
+        out.put("terrain_slabs:crimson_nylium_slab", Kind.NETHER_DUST);
+        out.put("terrain_slabs:warped_nylium_slab", Kind.NETHER_DUST);
+
         // Vanilla End surfaces. The End normally has no wind; these only emit when
         // a dimension override or The Beyond's local/storm wind enables it.
         out.put("minecraft:end_stone", Kind.DUST);

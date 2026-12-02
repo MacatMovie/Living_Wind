@@ -15,19 +15,19 @@ import org.slf4j.LoggerFactory;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Optional;
 
 /**
- * Optional Interactive Foliage 2.2.0 GPU wind bridge. This does not alter SWAY's
+ * Optional Interactive Foliage 2.2.1 GPU wind bridge. This does not alter SWAY's
  * entity/plant interactions, add particles, or use an IF dependency at compile time.
  *
  * Shader-uniform / provider approach informed by AeroWeather's MIT-licensed
  * Interactive Foliage compatibility (PostMalloy). See THIRD_PARTY_NOTICES.md.
  */
 public final class InteractiveFoliageWindCompat {
-    private static final String MOD_ID = "mc2_interactivefoliage";
-    private static volatile boolean shaderPatchFailed = true; // 26.x shader includes differ; preserve native fade/direction until all backends are ported.
-    private static boolean warnedPatchFailed;
+    private static final Identifier SWAY_INCLUDE = Identifier.fromNamespaceAndPath(
+            "mc2_interactivefoliage", "shaders/include/sway.glsl");
+    private static volatile boolean shaderPatchApplied;
+    private static volatile boolean warnedPatchFailed;
     private static boolean initialized;
     private static boolean weatherEnabled;
     private static long lastFrameNanos;
@@ -37,46 +37,42 @@ public final class InteractiveFoliageWindCompat {
     private InteractiveFoliageWindCompat() {}
 
     public static String patchSway(String original) {
-        return patchOrKeep(original, InteractiveFoliageShaderPatch.SWAY);
-    }
-
-    /**
-     * Only replaces IF's own legacy vertex shader. Resource reloads get a fresh
-     * provider and the rest of the resource pipeline remains unchanged.
-     */
-    public static ResourceProvider wrapLegacyProvider(ResourceProvider original) {
-        return location -> {
-            Optional<Resource> found = original.getResource(location);
-            if (found.isEmpty() || !isLegacyVertex(location)) return found;
-            Resource resource = found.get();
-            return Optional.of(new Resource(resource.source(), () -> {
-                try (InputStream in = resource.open()) {
-                    String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-                    String patched = patchOrKeep(text, InteractiveFoliageShaderPatch.LEGACY);
-                    return new ByteArrayInputStream(patched.getBytes(StandardCharsets.UTF_8));
-                }
-            }));
-        };
-    }
-
-    private static boolean isLegacyVertex(Identifier id) {
-        if (!MOD_ID.equals(id.getNamespace())) return false;
-        String path = id.getPath();
-        return path.endsWith("foliage_legacy.vsh") || path.endsWith("foliage_legacy_1_20.vsh");
-    }
-
-    private static String patchOrKeep(String source, InteractiveFoliageShaderPatch.Names names) {
-        String patched = InteractiveFoliageShaderPatch.patch(source, names);
-        if (patched != null) return patched;
-        shaderPatchFailed = true;
-        // No incompatible shader source modification: retain IF's shader, switch to
-        // strength-only so Weather.w keeps its normal distance-fade meaning.
+        if (original == null) return null;
+        String patched = InteractiveFoliageShaderPatch.patch(original);
+        if (patched != null) {
+            if (!shaderPatchApplied) {
+                shaderPatchApplied = true;
+                LoggerFactory.getLogger("Living Wind / Interactive Foliage")
+                        .info("Directional foliage sway shader patch applied.");
+            }
+            return patched;
+        }
         if (!warnedPatchFailed) {
             warnedPatchFailed = true;
             LoggerFactory.getLogger("Living Wind / Interactive Foliage")
-                    .warn("Unknown Interactive Foliage shader revision; direction override safely disabled (strength-only fallback).");
+                    .warn("Unknown Interactive Foliage sway shader revision; leaving native shader intact.");
         }
-        return source;
+        return original;
+    }
+
+    public static Identifier swayIncludeId() { return SWAY_INCLUDE; }
+
+    public static boolean isSwayInclude(Identifier id) {
+        return SWAY_INCLUDE.equals(id);
+    }
+
+    public static Resource wrapSwayResource(Resource resource) {
+        return new Resource(resource.source(), () -> {
+            try (InputStream in = resource.open()) {
+                String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                return new ByteArrayInputStream(patchSway(text).getBytes(StandardCharsets.UTF_8));
+            }
+        });
+    }
+
+    /** Kept for the unregistered legacy 1.20/1.21 provider hooks in this port. */
+    public static ResourceProvider wrapLegacyProvider(ResourceProvider original) {
+        return original;
     }
 
     private static boolean enabled() {
@@ -111,7 +107,7 @@ public final class InteractiveFoliageWindCompat {
         updateSmoothedWind();
         float lean = Math.min(1.0f, Math.max(0.0f, strength));
         float storm = Math.min(1.0f, Math.max(0.0f, strength - 1.0f));
-        float fourth = shaderPatchFailed ? original.w
+        float fourth = !shaderPatchApplied || original.w != 4.0f || !Float.isFinite(direction) ? original.w
                 : InteractiveFoliageShaderPatch.encodeAngle(
                         WindMath.windX(1.0f, direction), WindMath.windZ(1.0f, direction));
         return new Vector4f(lean, storm, original.z, fourth);
@@ -126,7 +122,7 @@ public final class InteractiveFoliageWindCompat {
     public static float shelterRainLevel(float original) {
         // IF's native weather-wind shelter assumes a fixed westward wind. With
         // our variable direction it would shelter the wrong side of a wall.
-        return enabled() && !shaderPatchFailed ? 0.0f : original;
+        return enabled() && shaderPatchApplied && !warnedPatchFailed ? 0.0f : original;
     }
 
     /** Render-thread time-based easing avoids 20 FPS steps on a 60+ FPS GPU shader. */

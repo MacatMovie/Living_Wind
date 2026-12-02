@@ -38,7 +38,7 @@ public final class SableWindIntegration {
         try {
             Class<?> handler = Class.forName("com.macatmovie.livingwind.server.SableWindForceHandler");
             handler.getMethod("start", IEventBus.class).invoke(null, modBus);
-            LOG.info("Living Wind: Sable wind physics integration enabled (wind-catching contraptions only).");
+            LOG.info("Living Wind: Sable wind physics integration enabled (ordinary contraptions optional).");
         } catch (ReflectiveOperationException | LinkageError e) {
             LOG.error("Living Wind: could not initialize optional Sable wind physics integration", e);
         }

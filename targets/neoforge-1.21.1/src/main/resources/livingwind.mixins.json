@@ -57,6 +57,9 @@
     "defaultRequire": 1
   },
   "mixins": [
+    "MekanismWindGeneratorMixin",
+    "ImmersiveEngineeringWindmillMixin",
+    "ImmersiveAircraftWindMixin",
     "CreateWindmillBearingMixin",
     "AeronauticsKineticBearingMixin",
     "HighSeasWindManagerMixin",

@@ -39,7 +39,8 @@ public final class WindmillMotion {
         // Aim the rotor INTO the incoming wind (180 degrees from the air's travel
         // direction), leaving the tail downwind like a traditional farm windpump.
         // Do not change WindVaneMotion: weather vanes have their own model orientation.
-        float targetYaw = WindMath.normalizeDegrees(270.0f - frame.localBearing(ClientWindState.directionDegrees()));
+        float targetYaw = WindMath.normalizeDegrees(270.0f - frame.localBearing(ClientWindState.directionDegrees())
+            + (com.macatmovie.livingwind.config.ClientWindConfig.WINDMILL_POINTS_DOWNWIND.get() ? 180.0f : 0.0f));
         long seed = mill.getBlockPos().asLong();
         double phase = ((seed ^ (seed >>> 17)) & 1023L) * (Math.PI * 2.0 / 1024);
         if (strength > 0.025f) {

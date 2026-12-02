@@ -57,7 +57,7 @@ public final class LivingWindConfigScreen extends Screen {
         header("Weather");
         number("Rain Strength Bonus (Legacy)", WindConfig.RAIN_STRENGTH_BONUS.get(), v -> WindConfig.RAIN_STRENGTH_BONUS.set(v), 0, 1.5);
         number("Thunder Strength Bonus (Legacy)", WindConfig.THUNDER_STRENGTH_BONUS.get(), v -> WindConfig.THUNDER_STRENGTH_BONUS.set(v), 0, 1.5);
-        boolTooltip("Custom Weather Strength Ranges", WindConfig.WEATHER_STRENGTH_RANGES_ENABLED.get(), WindConfig.WEATHER_STRENGTH_RANGES_ENABLED::set,
+        boolTooltip("Custom Weather Ranges", WindConfig.WEATHER_STRENGTH_RANGES_ENABLED.get(), WindConfig.WEATHER_STRENGTH_RANGES_ENABLED::set,
             "OFF (default): original wind/weather behavior. ON: set a separate min/max for clear, rain and thunderstorms. Gusts and pre-storm fronts stay independent.");
         number("Clear Weather Minimum", WindConfig.CLEAR_WEATHER_MIN_STRENGTH.get(), WindConfig.CLEAR_WEATHER_MIN_STRENGTH::set, 0, 2.5);
         number("Clear Weather Maximum", WindConfig.CLEAR_WEATHER_MAX_STRENGTH.get(), WindConfig.CLEAR_WEATHER_MAX_STRENGTH::set, 0, 2.5);
@@ -76,7 +76,7 @@ public final class LivingWindConfigScreen extends Screen {
         integer("Windy Period Min Ticks", WindConfig.WINDY_PERIOD_MIN_TICKS.get(), v -> WindConfig.WINDY_PERIOD_MIN_TICKS.set(v), 200, 24000);
         integer("Windy Period Max Ticks", WindConfig.WINDY_PERIOD_MAX_TICKS.get(), v -> WindConfig.WINDY_PERIOD_MAX_TICKS.set(v), 200, 24000);
         bool("Gust Clusters", WindConfig.GUST_CLUSTERS_ENABLED.get(), WindConfig.GUST_CLUSTERS_ENABLED::set);
-        number("Gust Cluster Chance Multiplier", WindConfig.GUST_CLUSTER_CHANCE_MULTIPLIER.get(), WindConfig.GUST_CLUSTER_CHANCE_MULTIPLIER::set, 0, 3);
+        number("Gust Cluster Chance", WindConfig.GUST_CLUSTER_CHANCE_MULTIPLIER.get(), WindConfig.GUST_CLUSTER_CHANCE_MULTIPLIER::set, 0, 3);
 
         header("Seasonal Compatibility (Wind)");
         bool("Seasonal Wind", WindConfig.SEASONAL_WIND_ENABLED.get(), WindConfig.SEASONAL_WIND_ENABLED::set);
@@ -88,8 +88,8 @@ public final class LivingWindConfigScreen extends Screen {
         number("Create Maximum Speed Multiplier", WindConfig.CREATE_WINDMILL_MAX_MULTIPLIER.get(), WindConfig.CREATE_WINDMILL_MAX_MULTIPLIER::set, 0.50, 4.0);
         number("Create RPM Step", WindConfig.CREATE_WINDMILL_RPM_STEP.get(), WindConfig.CREATE_WINDMILL_RPM_STEP::set, 0.25, 4.0);
         number("Create Min RPM Difference", WindConfig.CREATE_WINDMILL_MIN_RPM_CHANGE.get(), WindConfig.CREATE_WINDMILL_MIN_RPM_CHANGE::set, 0.25, 8.0);
-        number("Create Max RPM Change per Update", WindConfig.CREATE_WINDMILL_MAX_CHANGE_PER_UPDATE.get(), WindConfig.CREATE_WINDMILL_MAX_CHANGE_PER_UPDATE::set, 0.50, 32.0);
-        integer("Create Refresh Interval (Ticks)", WindConfig.CREATE_WINDMILL_UPDATE_TICKS.get(), WindConfig.CREATE_WINDMILL_UPDATE_TICKS::set, 20, 200);
+        number("Maximum RPM Change", WindConfig.CREATE_WINDMILL_MAX_CHANGE_PER_UPDATE.get(), WindConfig.CREATE_WINDMILL_MAX_CHANGE_PER_UPDATE::set, 0.50, 32.0);
+        integer("Refresh Interval (Ticks)", WindConfig.CREATE_WINDMILL_UPDATE_TICKS.get(), WindConfig.CREATE_WINDMILL_UPDATE_TICKS::set, 20, 200);
 
         header("Valkyrien Skies 2 / Eureka / Clockwork");
         boolTooltip("Use Living Wind for VS Ships", WindConfig.VS_WIND_ENABLED.get(), WindConfig.VS_WIND_ENABLED::set,
@@ -125,39 +125,72 @@ public final class LivingWindConfigScreen extends Screen {
         slider("Aircraft Wind Multiplier", WindConfig.SUPERB_WARFARE_AIRCRAFT_WIND_MULTIPLIER.get(), WindConfig.SUPERB_WARFARE_AIRCRAFT_WIND_MULTIPLIER::set, 0, 5);
 
         header("Delight o' Flight");
-        bool("Wind-Driven Phantom Membrane Balloons", WindConfig.DELIGHT_OF_FLIGHT_BALLOON_WIND_ENABLED.get(), WindConfig.DELIGHT_OF_FLIGHT_BALLOON_WIND_ENABLED::set);
+        bool("Wind-Driven Balloons", WindConfig.DELIGHT_OF_FLIGHT_BALLOON_WIND_ENABLED.get(), WindConfig.DELIGHT_OF_FLIGHT_BALLOON_WIND_ENABLED::set);
         number("Phantom Balloon Wind Multiplier", WindConfig.DELIGHT_OF_FLIGHT_BALLOON_WIND_MULTIPLIER.get(), WindConfig.DELIGHT_OF_FLIGHT_BALLOON_WIND_MULTIPLIER::set, 0, 5);
 
-        header("Gliders / Reliable Gliders / Paraglider");
+        header("Gliders & Paragliders");
         boolTooltip("Wind Affects Gliding", WindConfig.GLIDER_WIND_ENABLED.get(), WindConfig.GLIDER_WIND_ENABLED::set,
             "Applies directional wind only while using an active glider, independently of ordinary Entity Wind. Supports Gliders, Reliable Gliders and Paraglider.");
         slider("Glider Wind Influence", WindConfig.GLIDER_WIND_INFLUENCE.get(), WindConfig.GLIDER_WIND_INFLUENCE::set, 0, 3);
+        header("Mekanism Generators");
+        boolTooltip("Wind-Driven Wind Generators", WindConfig.MEKANISM_WIND_ENABLED.get(), WindConfig.MEKANISM_WIND_ENABLED::set,
+            "Scale wind power with Living Wind; OFF preserves existing power generation.");
+        slider("Wind Generation Influence", WindConfig.MEKANISM_WIND_INFLUENCE.get(), WindConfig.MEKANISM_WIND_INFLUENCE::set, 0, 3);
+        header("Immersive Engineering");
+        boolTooltip("Wind-Driven Windmills", WindConfig.IE_WINDMILL_WIND_ENABLED.get(), WindConfig.IE_WINDMILL_WIND_ENABLED::set,
+            "ON: wind changes windmill rotation and dynamo generation; OFF restores native behavior.");
+        slider("Windmill Wind Influence", WindConfig.IE_WINDMILL_WIND_INFLUENCE.get(), WindConfig.IE_WINDMILL_WIND_INFLUENCE::set, 0, 3);
+        bool("Collapsible Glider Wind", WindConfig.IE_GLIDER_WIND_ENABLED.get(), WindConfig.IE_GLIDER_WIND_ENABLED::set);
+        slider("Glider Wind Influence", WindConfig.IE_GLIDER_WIND_INFLUENCE.get(), WindConfig.IE_GLIDER_WIND_INFLUENCE::set, 0, 3);
+        header("Immersive Aircraft");
+        boolTooltip("Immersive Aircraft Wind Integration", WindConfig.IMMERSIVE_AIRCRAFT_WIND_ENABLED.get(), WindConfig.IMMERSIVE_AIRCRAFT_WIND_ENABLED::set,
+            "Replace native aircraft wind with directional Living Wind drift and turbulence while airborne.");
+        slider("Aircraft Wind Influence", WindConfig.IMMERSIVE_AIRCRAFT_WIND_INFLUENCE.get(), WindConfig.IMMERSIVE_AIRCRAFT_WIND_INFLUENCE::set, 0, 3);
 
         header("Entity Wind");
         bool("Enable Entity Wind (Gameplay)", WindConfig.ENTITY_WIND_ENABLED.get(), WindConfig.ENTITY_WIND_ENABLED::set);
         boolTooltip("Check Entity Shelter", WindConfig.ENTITY_WIND_CHECK_SHELTER.get(), WindConfig.ENTITY_WIND_CHECK_SHELTER::set,
             "ON (default): wind pushes entities only in exposed areas. OFF: skips per-entity shelter checks for better performance, but entities will also react to wind indoors and underground. Particle and audio shelter remain unchanged.");
-        subheader("Weather-Based Entity Wind Impact");
+        nav("Players", () -> openPage("Players"));
+        nav("Mobs", () -> openPage("Mobs"));
+        nav("Other Entities", () -> openPage("Other Entities"));
+        nav("Weather Multipliers", () -> openPage("Weather Multipliers"));
+        nav("Filters & Shelter", () -> openPage("Filters & Shelter"));
+        header("Weather Multipliers");
         sliderTooltip("Clear Weather Impact", WindConfig.ENTITY_WIND_CLEAR_WEATHER_MULTIPLIER.get(),
             WindConfig.ENTITY_WIND_CLEAR_WEATHER_MULTIPLIER::set, 0, 5);
         sliderTooltip("Rain Impact", WindConfig.ENTITY_WIND_RAIN_MULTIPLIER.get(),
             WindConfig.ENTITY_WIND_RAIN_MULTIPLIER::set, 0, 5);
         sliderTooltip("Thunderstorm Impact", WindConfig.ENTITY_WIND_THUNDER_MULTIPLIER.get(),
             WindConfig.ENTITY_WIND_THUNDER_MULTIPLIER::set, 0, 5);
-        subheader("Entity Types");
+        header("Players");
         bool("Affect Players", WindConfig.ENTITY_WIND_PLAYERS.get(), WindConfig.ENTITY_WIND_PLAYERS::set);
-        slider("Player Grounded Wind Impact", WindConfig.ENTITY_WIND_PLAYER_GROUNDED_MULTIPLIER.get(), WindConfig.ENTITY_WIND_PLAYER_GROUNDED_MULTIPLIER::set, 0, 5);
-        slider("Player Airborne Wind Impact", WindConfig.ENTITY_WIND_PLAYER_MULTIPLIER.get(), WindConfig.ENTITY_WIND_PLAYER_MULTIPLIER::set, 0, 5);
+        slider("Grounded Wind Impact", WindConfig.ENTITY_WIND_PLAYER_GROUNDED_MULTIPLIER.get(), WindConfig.ENTITY_WIND_PLAYER_GROUNDED_MULTIPLIER::set, 0, 5);
+        slider("Airborne Wind Impact", WindConfig.ENTITY_WIND_PLAYER_MULTIPLIER.get(), WindConfig.ENTITY_WIND_PLAYER_MULTIPLIER::set, 0, 5);
+        slider("Grounded Wind Minimum", WindConfig.PLAYER_GROUND_WIND_THRESHOLD.get(), WindConfig.PLAYER_GROUND_WIND_THRESHOLD::set, 0.0, 5.0);
+        slider("Airborne Wind Minimum", WindConfig.PLAYER_AIR_WIND_THRESHOLD.get(), WindConfig.PLAYER_AIR_WIND_THRESHOLD::set, 0.0, 5.0);
+        groundedMode("Grounded Player Mode", WindConfig.PLAYER_GROUNDED_WIND_MODE::get, WindConfig.PLAYER_GROUNDED_WIND_MODE::set);
+        slider("Directional Influence", WindConfig.PLAYER_DIRECTIONAL_MULTIPLIER.get(), WindConfig.PLAYER_DIRECTIONAL_MULTIPLIER::set, 0.0, 3.0);
+
+        header("Mobs");
         bool("Affect Mobs", WindConfig.ENTITY_WIND_MOBS.get(), WindConfig.ENTITY_WIND_MOBS::set);
-        slider("Mob Grounded Wind Impact", WindConfig.ENTITY_WIND_MOB_GROUNDED_MULTIPLIER.get(), WindConfig.ENTITY_WIND_MOB_GROUNDED_MULTIPLIER::set, 0, 5);
-        slider("Mob Airborne Wind Impact", WindConfig.ENTITY_WIND_MOB_MULTIPLIER.get(), WindConfig.ENTITY_WIND_MOB_MULTIPLIER::set, 0, 5);
+        groundedMode("Grounded Mob Mode", WindConfig.MOB_GROUNDED_WIND_MODE::get, WindConfig.MOB_GROUNDED_WIND_MODE::set);
+        slider("Directional Influence", WindConfig.MOB_DIRECTIONAL_MULTIPLIER.get(), WindConfig.MOB_DIRECTIONAL_MULTIPLIER::set, 0, 3);
+        slider("Grounded Wind Impact", WindConfig.ENTITY_WIND_MOB_GROUNDED_MULTIPLIER.get(), WindConfig.ENTITY_WIND_MOB_GROUNDED_MULTIPLIER::set, 0, 5);
+        slider("Airborne Wind Impact", WindConfig.ENTITY_WIND_MOB_MULTIPLIER.get(), WindConfig.ENTITY_WIND_MOB_MULTIPLIER::set, 0, 5);
+        header("Other Entities");
         bool("Affect Projectiles", WindConfig.ENTITY_WIND_PROJECTILES.get(), WindConfig.ENTITY_WIND_PROJECTILES::set);
         slider("Projectile Wind Impact", WindConfig.ENTITY_WIND_PROJECTILE_MULTIPLIER.get(), WindConfig.ENTITY_WIND_PROJECTILE_MULTIPLIER::set, 0, 5);
-        nav("Projectile Wind Blacklist", () -> minecraft.setScreen(new ProjectileBlacklistScreen(this)));
         bool("Affect Boats", WindConfig.ENTITY_WIND_BOATS.get(), WindConfig.ENTITY_WIND_BOATS::set);
         slider("Boat Wind Impact", WindConfig.ENTITY_WIND_BOAT_MULTIPLIER.get(), WindConfig.ENTITY_WIND_BOAT_MULTIPLIER::set, 0, 5);
         bool("Affect Dropped Items", WindConfig.ENTITY_WIND_DROPPED_ITEMS.get(), WindConfig.ENTITY_WIND_DROPPED_ITEMS::set);
         slider("Dropped Item Wind Impact", WindConfig.ENTITY_WIND_DROPPED_ITEM_MULTIPLIER.get(), WindConfig.ENTITY_WIND_DROPPED_ITEM_MULTIPLIER::set, 0, 5);
+
+        header("Filters & Shelter");
+        nav("Server Shelter Overrides", () -> minecraft.setScreen(new ShelterBlockOverrideScreen(this, true)));
+        nav("Projectile Wind Blacklist", () -> minecraft.setScreen(new ProjectileBlacklistScreen(this)));
+        nav("Entity Blacklist", () -> minecraft.setScreen(new EntityBlacklistScreen(this)));
+        nav("Entity Multipliers", () -> minecraft.setScreen(new EntityResponseMultiplierListScreen(this)));
 
         header("Altitude Scaling");
         bool("Altitude Scaling", WindConfig.ALTITUDE_SCALING_ENABLED.get(), WindConfig.ALTITUDE_SCALING_ENABLED::set);
@@ -280,7 +313,16 @@ public final class LivingWindConfigScreen extends Screen {
         number("Grass Wave Speed Multiplier", ClientWindConfig.GRASSIER_GRASS_WAVE_SPEED_MULTIPLIER.get(),
             ClientWindConfig.GRASSIER_GRASS_WAVE_SPEED_MULTIPLIER::set, 0, 5);
 
+        header("Complementary Shaders");
+        bool("Shader Wind Bridge", ClientWindConfig.SHADER_BRIDGE_ENABLED.get(), ClientWindConfig.SHADER_BRIDGE_ENABLED::set);
+        bool("Complementary Cloud Wind", ClientWindConfig.SHADER_CLOUD_WIND_ENABLED.get(), ClientWindConfig.SHADER_CLOUD_WIND_ENABLED::set);
+        slider("Cloud Wind Speed Multiplier", ClientWindConfig.SHADER_CLOUD_WIND_MULTIPLIER.get(), ClientWindConfig.SHADER_CLOUD_WIND_MULTIPLIER::set, 0, 3);
+
+        header("Weather-Related Blocks");
+        facingMode("Bird Vane Direction", ClientWindConfig.WIND_VANE_POINTS_DOWNWIND.get(), ClientWindConfig.WIND_VANE_POINTS_DOWNWIND::set);
+        facingMode("Windmill Direction", ClientWindConfig.WINDMILL_POINTS_DOWNWIND.get(), ClientWindConfig.WINDMILL_POINTS_DOWNWIND::set);
         header("Exposure");
+        nav("Local Shelter Overrides", () -> minecraft.setScreen(new ShelterBlockOverrideScreen(this)));
         bool("Reduce Wind Indoors", ClientWindConfig.REDUCE_WIND_INDOORS.get(), ClientWindConfig.REDUCE_WIND_INDOORS::set);
         number("Shelter Effectiveness", ClientWindConfig.SHELTER_EFFECTIVENESS.get(), ClientWindConfig.SHELTER_EFFECTIVENESS::set, 0, 1);
         number("Indoor Sound Attenuation", ClientWindConfig.INDOOR_AUDIO_ATTENUATION.get(), ClientWindConfig.INDOOR_AUDIO_ATTENUATION::set, 0, 1);
@@ -294,7 +336,7 @@ public final class LivingWindConfigScreen extends Screen {
         final java.util.List<String> clientIntegrations = java.util.List.of(
             "Seasonal Compatibility (Particles)", "Pretty Rain", "Particle Rain", "Particular", "Advanced Chimneys",
             "Supplementaries", "Swinging Hanging Signs", "Swinging Lanterns", "Chimes", "Fancy World Animations",
-            "Windblown", "Interactive Foliage", "Grassier Grass");
+            "Windblown", "Interactive Foliage", "Grassier Grass", "Complementary Shaders");
 
         String section = "";
         java.util.List<Row> hidden = new ArrayList<>();
@@ -321,12 +363,12 @@ public final class LivingWindConfigScreen extends Screen {
             nav("Compatibility", () -> openPage("commonCompatibility"));
         } else if ("client".equals(page)) {
             for (String category : new String[] {"Particle Wind", "Ambient Particles",
-                    "Wind Streaks", "Windblown Leaves", "Wind Sounds", "Exposure", "Debug"}) {
+                    "Wind Streaks", "Windblown Leaves", "Wind Sounds", "Exposure", "Weather-Related Blocks", "Debug"}) {
                 nav(category, () -> openPage(category));
             }
             nav("Compatibility", () -> openPage("clientCompatibility"));
         } else if ("commonCompatibility".equals(page)) {
-            for (String integration : new String[] {"Seasonal Compatibility (Wind)", "Create Windmills", "Valkyrien Skies 2 / Eureka / Clockwork", "Gliders / Reliable Gliders / Paraglider", "Valkyrien Sails", "Small Ships 2.0", "Aleki's Nifty Ships", "Treasure Balloons", "Tumbleweed", "Delight o' Flight", "Superb Warfare"}) {
+            for (String integration : new String[] {"Seasonal Compatibility (Wind)", "Create Windmills", "Valkyrien Skies 2 / Eureka / Clockwork", "Gliders & Paragliders", "Immersive Aircraft", "Mekanism Generators", "Immersive Engineering", "Valkyrien Sails", "Small Ships 2.0", "Aleki's Nifty Ships", "Treasure Balloons", "Tumbleweed", "Delight o' Flight", "Superb Warfare"}) {
                 nav(integration, () -> openPage(integration));
             }
         } else if ("clientCompatibility".equals(page)) {
@@ -349,7 +391,7 @@ public final class LivingWindConfigScreen extends Screen {
     private void boolTooltip(String label, boolean initial, Consumer<Boolean> setter, String help) {
         final boolean[] v={initial};
         Button.Builder builder=Button.builder(onOff(v[0]), x->{v[0]=!v[0]; setter.accept(v[0]); x.setMessage(onOff(v[0]));}).bounds(0,0,180,20);
-        if (help != null) builder.tooltip(Tooltip.create(Component.literal(help)));
+        builder.tooltip(Tooltip.create(Component.literal(help == null ? label : label + "\n" + help)));
         Button b=builder.build();
         rows.add(Row.value(Component.literal(label), b, null)); addRenderableWidget(b);
     }
@@ -391,6 +433,27 @@ public final class LivingWindConfigScreen extends Screen {
             "this controls variation inside each range. Gusts, pre-storm buildup and wind direction remain independent.")));
         rows.add(Row.value(Component.literal(label), slider, null));
         addRenderableWidget(slider);
+    }
+
+    private void facingMode(String label, boolean initial, Consumer<Boolean> setter) {
+        boolean[] value = {initial};
+        Button button = Button.builder(Component.literal(com.macatmovie.livingwind.wind.EntityWindPresentation.directionLabel(initial)), b -> {
+            value[0] = !value[0]; setter.accept(value[0]);
+            b.setMessage(Component.literal(com.macatmovie.livingwind.wind.EntityWindPresentation.directionLabel(value[0])));
+        }).bounds(0, 0, 180, 20).tooltip(Tooltip.create(Component.literal("Choose the visual heading for both normal and redstone variants. Redstone signals are unchanged."))).build();
+        rows.add(Row.value(Component.literal(label), button, null)); addRenderableWidget(button);
+    }
+    private void groundedMode(String label, java.util.function.Supplier<com.macatmovie.livingwind.wind.GroundedWindMode> getter,
+                              Consumer<com.macatmovie.livingwind.wind.GroundedWindMode> setter) {
+        boolean oldDirectional = label.contains("Player") && WindConfig.PLAYER_DIRECTIONAL_WIND.get();
+        Button button = Button.builder(Component.literal(getter.get().visible(oldDirectional).name()), b -> {
+            var next = getter.get().nextVisible(oldDirectional);
+            setter.accept(next);
+            b.setMessage(Component.literal(next.name()));
+        }).bounds(0, 0, 180, 20).tooltip(Tooltip.create(Component.literal(
+            com.macatmovie.livingwind.wind.GroundedWindMode.HELP))).build();
+        rows.add(Row.value(Component.literal(label), button, null));
+        addRenderableWidget(button);
     }
 
     private void enumWindAudioDebugMode() {
@@ -546,7 +609,7 @@ public final class LivingWindConfigScreen extends Screen {
         }).bounds(0,0,180,20).build(); rows.add(Row.value(Component.literal("End Wind Mode"),b,null)); addRenderableWidget(b);
     }
     private void nav(String label, Runnable action) {
-        Button b=Button.builder(Component.literal("Configure"), x->action.run()).bounds(0,0,180,20).build(); rows.add(Row.value(Component.literal(label),b,null)); addRenderableWidget(b);
+        Button b=Button.builder(Component.literal("Configure"), x->action.run()).bounds(0,0,180,20).tooltip(Tooltip.create(Component.literal(label))).build(); rows.add(Row.value(Component.literal(label),b,null)); addRenderableWidget(b);
     }
 
     private void openPage(String key) {
@@ -569,7 +632,17 @@ public final class LivingWindConfigScreen extends Screen {
             if (row.header) {
                 g.drawCenteredString(font, row.label, width / 2, y + 8, 0xFFFF55);
             } else {
-                g.drawString(font, row.label, labelX, y + 8, 0xFFFFFF, false);
+                String label = row.label.getString();
+                int available = Math.max(10, controlX() - labelX - 7);
+                if (font.width(label) <= available) {
+                    g.drawString(font, label, labelX, y + 8, 0xFFFFFF, false);
+                } else {
+                    String first = font.plainSubstrByWidth(label, available);
+                    int space = first.lastIndexOf(' ');
+                    if (space > 0) first = first.substring(0, space);
+                    g.drawString(font, first, labelX, y + 3, 0xFFFFFF, false);
+                    g.drawString(font, font.plainSubstrByWidth(label.substring(first.length()).trim(), available), labelX, y + 13, 0xFFFFFF, false);
+                }
             }
         }
         super.render(g, mx, my, pt);

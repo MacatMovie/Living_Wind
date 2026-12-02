@@ -4,6 +4,7 @@ import com.macatmovie.livingwind.api.WindApi;
 
 import com.macatmovie.livingwind.network.WindNetworking;
 import com.macatmovie.livingwind.wind.WindSnapshot;
+import com.macatmovie.livingwind.wind.DailyWindProfile;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import java.util.Locale;
@@ -26,6 +27,11 @@ public final class ServerWindCommands {
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("status")
                     .executes(context -> status(context.getSource())))
+                .then(Commands.literal("day_mode")
+                    .then(Commands.literal("calm").executes(context -> dailyProfile(context.getSource(), DailyWindProfile.CALM)))
+                    .then(Commands.literal("ordinary").executes(context -> dailyProfile(context.getSource(), DailyWindProfile.ORDINARY)))
+                    .then(Commands.literal("breezy").executes(context -> dailyProfile(context.getSource(), DailyWindProfile.BREEZY)))
+                    .then(Commands.literal("reset").executes(context -> dailyProfile(context.getSource(), null))))
                 .then(Commands.literal("strength")
                     .then(Commands.argument("value", FloatArgumentType.floatArg(0.0f, 2.5f))
                         .executes(context -> strength(
@@ -72,6 +78,24 @@ public final class ServerWindCommands {
                 .then(Commands.literal("natural")
                     .executes(context -> natural(context.getSource())))
         );
+    }
+
+    private static int dailyProfile(CommandSourceStack source, DailyWindProfile profile) {
+        if (profile == DailyWindProfile.BREEZY && !com.macatmovie.livingwind.config.WindConfig.BREEZY_DAYS_ENABLED.get()) {
+            source.sendFailure(Component.literal("Breezy Days are disabled in Living Wind configuration."));
+            return 0;
+        }
+        ServerLevel level = source.getLevel();
+        WindSavedData data = WindSavedData.get(level);
+        boolean changed = profile == null ? data.commandRegenerateDailyProfile(level) : data.commandDailyProfile(level, profile);
+        if (!changed) {
+            source.sendFailure(Component.literal("Living Wind is disabled in this dimension."));
+            return 0;
+        }
+        refreshAndSync(level, data);
+        source.sendSuccess(() -> Component.literal("Living Wind Day Mode: " + data.commandCurrentDailyProfile().name()
+            + (profile == null ? " (natural day mode regenerated)." : " (manual, until the next Minecraft day).")), false);
+        return 1;
     }
 
     private static int strength(CommandSourceStack source, float value) {
@@ -147,15 +171,10 @@ public final class ServerWindCommands {
         ServerLevel level = source.getLevel();
         WindSavedData data = WindSavedData.get(level);
         WindSnapshot snapshot = WindApi.get(level);
-        long manualTicks = data.commandManualWindyTicksRemaining(level.getGameTime());
-        long forcedTicks = data.commandForcedStrengthTicksRemaining(level.getGameTime());
-        source.sendSuccess(() -> Component.literal(String.format(
-            Locale.ROOT,
-            "Living Wind | final %.2f @ %.1f° | base %.2f -> %.2f | turbulence %.2f | gust %.2f | windy %s | front %s | forced windy %.1fs | strength lock %s",
-            snapshot.strength(), snapshot.directionDegrees(), data.commandBaseStrength(), data.commandTargetBaseStrength(),
-            snapshot.turbulence(), snapshot.gustStrength(), snapshot.windyPeriod(), snapshot.stormFront(), manualTicks / 20.0f,
-            forcedTicks > 0L ? String.format(Locale.ROOT, "%.2f (%.1fs remaining)", data.commandForcedStrength(), forcedTicks / 20.0f) : "OFF"
-        )), false);
+        source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+            "Living Wind | server wind %.2f @ %.1f°\nTurbulence %.2f | gust %+.2f | windy %s | front %s\n%s\n%s",
+            snapshot.strength(), snapshot.directionDegrees(), snapshot.turbulence(), snapshot.gustStrength(),
+            snapshot.windyPeriod(), snapshot.stormFront(), data.debugSummary(level, false), data.debugFactors(level))), false);
         return 1;
     }
 

@@ -51,6 +51,10 @@ public final class GliderWindCompat {
      * wind); prevents adding normal Entity Wind to the same gliding player twice.
      */
     public static boolean tickClientPlayer(Player player) {
+        if (ImmersiveEngineeringGliderWind.tick(player)) {
+            reset();
+            return true;
+        }
         if (player != lastPlayer) reset();
         if (!ClientWindState.gliderWindEnabled() || ClientWindState.gliderWindInfluence() <= 0.0f
                 || !player.isAlive() || player.isSpectator() || player.getAbilities().flying

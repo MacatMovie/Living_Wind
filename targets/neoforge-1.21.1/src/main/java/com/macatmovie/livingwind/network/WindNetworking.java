@@ -2,6 +2,7 @@ package com.macatmovie.livingwind.network;
 
 import com.macatmovie.livingwind.client.ClientWindState;
 import com.macatmovie.livingwind.wind.WindSnapshot;
+import com.macatmovie.livingwind.server.WindSavedData;
 import com.macatmovie.livingwind.wind.WindDimensionBlacklist;
 import com.macatmovie.livingwind.wind.BeyondEndWindCompat;
 import com.macatmovie.livingwind.api.WindApi;
@@ -15,7 +16,7 @@ public final class WindNetworking {
     private WindNetworking() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("7");
+        PayloadRegistrar registrar = event.registrar("13");
         registrar.playToClient(
             WindSyncPayload.TYPE,
             WindSyncPayload.STREAM_CODEC,
@@ -49,6 +50,6 @@ public final class WindNetworking {
             : BeyondEndWindCompat.scopedEnd(player.serverLevel())
                 ? WindApi.getAt(player.serverLevel(), player.blockPosition())
                 : withLocalWeather(player, snapshot);
-        PacketDistributor.sendToPlayer(player, WindSyncPayload.from(effective, blocked));
+        PacketDistributor.sendToPlayer(player, WindSyncPayload.from(player, effective, blocked, blocked ? "Day Mode: wind disabled" : WindSavedData.get(player.serverLevel()).debugSummary(player.serverLevel())));
     }
 }

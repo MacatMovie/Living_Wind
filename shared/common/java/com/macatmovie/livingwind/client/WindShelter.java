@@ -13,8 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -278,7 +276,7 @@ public final class WindShelter {
             at.set(x + WALL_SAMPLE_OFFSETS[i],
                 y + WALL_SAMPLE_OFFSETS[i + 1], z + WALL_SAMPLE_OFFSETS[i + 2]);
             BlockState state = level.getBlockState(at);
-            if (!state.getCollisionShape(level, at).isEmpty()) continue;
+            if (!state.getCollisionShape(level, at).isEmpty() || ShelterBlockOverrides.blocksWind(level, at, state, false)) continue;
             checked++;
             if (survey(level, at, lowCost) >= WALL_CELL_SHELTER_THRESHOLD) return false;
         }
@@ -644,8 +642,13 @@ public final class WindShelter {
      * must not expire just because the user is sitting in the ESC menu.
      */
     public static void tick(ClientLevel level, int gameTick) {
-        if (currentLevel != level) {
+        boolean overridesChanged = ShelterBlockOverrides.refresh();
+        if (currentLevel != level || overridesChanged) {
+            // ClientWindEvents publishes the current observer just before this tick.
+            // Clearing measurements must not discard that fresh observation.
+            boolean observerWasReady = observerReady;
             clear();
+            observerReady = observerWasReady;
             currentLevel = level;
         }
         tick = gameTick;
@@ -794,30 +797,38 @@ public final class WindShelter {
         }
     }
 
+    // Snapshot the access timestamp exactly once per entry. Particle workers may
+    // refresh lastUsedTick during trimming; comparing live timestamps can violate
+    // the comparator contract and crash TimSort.
+    private record TrimCandidate(Long key, Entry entry, int lastUsedTick) {}
+
+    private static void trimOldest(ConcurrentHashMap<Long, Entry> cache, int excess) {
+        ArrayList<TrimCandidate> sorted = new ArrayList<>(cache.size());
+        for (Map.Entry<Long, Entry> e : cache.entrySet()) {
+            Entry entry = e.getValue();
+            sorted.add(new TrimCandidate(e.getKey(), entry, entry.lastUsedTick));
+        }
+        sorted.sort(Comparator.comparingInt(TrimCandidate::lastUsedTick));
+        for (TrimCandidate candidate : sorted) {
+            if (excess <= 0) break;
+            if (cache.remove(candidate.key(), candidate.entry())) excess--;
+        }
+    }
+
     private static void trimLocal(int gameTick) {
         // Removal is on the client thread and at most once per 20 ticks normally.
         // Worker lookups are lock-free and only update a volatile access timestamp.
         LOCAL_CACHE.entrySet().removeIf(e -> gameTick - e.getValue().lastUsedTick > MAX_AGE_TICKS * 3);
         int excess = LOCAL_CACHE.size() - MAX_LOCAL_ZONES;
         if (excess <= 0) return;
-        ArrayList<Map.Entry<Long, Entry>> sorted = new ArrayList<>(LOCAL_CACHE.entrySet());
-        sorted.sort(Comparator.comparingInt(e -> e.getValue().lastUsedTick));
-        for (Map.Entry<Long, Entry> e : sorted) {
-            if (excess <= 0) break;
-            if (LOCAL_CACHE.remove(e.getKey(), e.getValue())) excess--;
-        }
+        trimOldest(LOCAL_CACHE, excess);
     }
 
     private static void trimNear(int gameTick) {
         NEAR_CACHE.entrySet().removeIf(e -> gameTick - e.getValue().lastUsedTick > MAX_AGE_TICKS * 3);
         int excess = NEAR_CACHE.size() - MAX_NEAR_ZONES;
         if (excess <= 0) return;
-        ArrayList<Map.Entry<Long, Entry>> sorted = new ArrayList<>(NEAR_CACHE.entrySet());
-        sorted.sort(Comparator.comparingInt(e -> e.getValue().lastUsedTick));
-        for (Map.Entry<Long, Entry> e : sorted) {
-            if (excess <= 0) break;
-            if (NEAR_CACHE.remove(e.getKey(), e.getValue())) excess--;
-        }
+        trimOldest(NEAR_CACHE, excess);
     }
 
     public static void clear() {
@@ -864,9 +875,7 @@ public final class WindShelter {
                 BlockState state = level.getBlockState(sample);
                 // Glass panes and closed doors have non-full collision shapes but block airflow.
                 // Leaves are porous, and a genuinely open door should pass wind.
-                boolean porous = state.is(BlockTags.LEAVES)
-                    || (state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN));
-                if (!porous && !state.getCollisionShape(level, sample).isEmpty()) break;
+                if (ShelterBlockOverrides.blocksWind(level, sample, state, false)) break;
                 if (canSeeSkyIgnoringLeaves(level, sample)) {
                     visible++;
                     openness = 1.0f - (step - 1) * 0.055f;
@@ -901,8 +910,7 @@ public final class WindShelter {
             probe.set(at.getX(), at.getY() + step, at.getZ());
             if (level.isOutsideBuildHeight(probe) || !level.hasChunkAt(probe)) return 1.0f;
             BlockState state = level.getBlockState(probe);
-            if (state.is(BlockTags.LEAVES)) continue;
-            if (!state.getCollisionShape(level, probe).isEmpty()) {
+            if (ShelterBlockOverrides.blocksWind(level, probe, state, false)) {
                 nearRoof = true;
                 break;
             }
@@ -922,9 +930,7 @@ public final class WindShelter {
                     break;
                 }
                 BlockState state = level.getBlockState(probe);
-                boolean porous = state.is(BlockTags.LEAVES)
-                    || (state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN));
-                if (!porous && !state.getCollisionShape(level, probe).isEmpty()) {
+                if (ShelterBlockOverrides.blocksWind(level, probe, state, false)) {
                     blocked = true;
                     break;
                 }
@@ -955,17 +961,17 @@ public final class WindShelter {
      * Never invoked by particle worker threads or per rendered frame.
      */
     private static boolean canSeeSkyIgnoringLeaves(ClientLevel level, BlockPos at) {
-        if (level.canSeeSky(at)) return true;
         if (level.isOutsideBuildHeight(at) || !level.hasChunkAt(at)) return false;
         final int x = at.getX(), z = at.getZ();
         final int roofTop = Math.min(level.getMaxBuildHeight(),
-            level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z));
+            level.getHeight(ShelterBlockOverrides.hasOverrides() ? Heightmap.Types.WORLD_SURFACE
+                : Heightmap.Types.MOTION_BLOCKING, x, z));
+        if (roofTop <= at.getY()) return true;
         BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
         for (int y = at.getY(); y < roofTop; y++) {
             probe.set(x, y, z);
             BlockState block = level.getBlockState(probe);
-            if (block.is(BlockTags.LEAVES)) continue;
-            if (!block.getCollisionShape(level, probe).isEmpty() || block.canOcclude()) return false;
+            if (ShelterBlockOverrides.blocksWind(level, probe, block, true)) return false;
         }
         return true;
     }

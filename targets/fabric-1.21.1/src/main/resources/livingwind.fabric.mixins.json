@@ -4,6 +4,7 @@
   "package": "com.macatmovie.livingwind.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ImmersiveAircraftWindMixin",
     "EntityWindMovementMixin",
     "IcyHorseGliderWindMixin"
   ],
@@ -45,7 +46,10 @@
     "DynamicSurroundingsParticleWindMixin",
     "FallingLeavesPlusWindAccess",
     "FallingLeavesPlusParticleMixin",
-    "FallingLeavesPlusSpawnMixin"
+    "FallingLeavesPlusSpawnMixin",
+    "IrisCommonUniformsMixin",
+    "IrisIncludeGraphShaderMixin",
+    "EuphoriaUniformsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

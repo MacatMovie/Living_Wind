@@ -4,6 +4,7 @@
   "package": "com.macatmovie.livingwind.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "ImmersiveAircraftWindMixin",
     "EntityWindMovementMixin",
     "IcyHorseGliderWindMixin",
     "CreateWindmillBearingMixin",
@@ -43,7 +44,12 @@
     "FabricInteractiveFoliageShelterMixin",
     "AmbientSoundsWindCategoryMixin",
     "AmbiWindSoundMixin",
-    "SupplementariesWindVaneMixin"
+    "SupplementariesWindVaneMixin",
+    "IrisCommonUniformsMixin",
+    "IrisIncludeGraphShaderMixin",
+    "EuphoriaUniformsMixin",
+    "OculusCommonUniformsMixin",
+    "OculusIncludeGraphShaderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -106,14 +106,14 @@ public final class WindmillBlock extends Block implements EntityBlock {
     /** Bounded server-side exposure estimate. Client propellers use the full cached shelter survey. */
     private static float shelter(ServerLevel level, BlockPos pos) {
         BlockPos center = pos.above(1);
-        if (level.canSeeSky(center)) return 1.0f;
+        if (com.macatmovie.livingwind.wind.GameplayShelter.openSky(level, center)) return 1.0f;
         int exposed = 0;
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             for (int distance = 1; distance <= 3; distance++) {
                 BlockPos candidate = center.relative(dir, distance);
                 if (!level.hasChunkAt(candidate)) break;
                 if (!level.getBlockState(candidate).getCollisionShape(level, candidate).isEmpty()) break;
-                if (level.canSeeSky(candidate)) { exposed++; break; }
+                if (com.macatmovie.livingwind.wind.GameplayShelter.openSky(level, candidate)) { exposed++; break; }
             }
         }
         return exposed >= 3 ? 0.60f : exposed > 0 ? 0.25f : 0.0f;

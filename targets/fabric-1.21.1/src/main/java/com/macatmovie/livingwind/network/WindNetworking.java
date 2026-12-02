@@ -1,6 +1,7 @@
 package com.macatmovie.livingwind.network;
 
 import com.macatmovie.livingwind.wind.WindSnapshot;
+import com.macatmovie.livingwind.server.WindSavedData;
 import com.macatmovie.livingwind.wind.WindDimensionBlacklist;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -19,6 +20,6 @@ public final class WindNetworking {
         boolean blocked = WindDimensionBlacklist.contains(player.serverLevel());
         WindSnapshot effective = blocked ? WindDimensionBlacklist.calm(player.serverLevel().getGameTime()) : snapshot;
         if (ServerPlayNetworking.canSend(player, WindSyncPayload.TYPE))
-            ServerPlayNetworking.send(player, WindSyncPayload.from(effective, blocked, player.serverLevel().dimension().location()));
+            ServerPlayNetworking.send(player, WindSyncPayload.from(player, effective, blocked, player.serverLevel().dimension().location(), blocked ? "Day Mode: wind disabled" : WindSavedData.get(player.serverLevel()).debugSummary(player.serverLevel())));
     }
 }

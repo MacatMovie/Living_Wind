@@ -30,10 +30,11 @@ import org.jetbrains.annotations.Nullable;
 public final class LivingWindConfigurationSectionScreen extends ConfigurationScreen.ConfigurationSectionScreen {
     // UI-only grouping: keep the existing TOML paths untouched for existing worlds.
     private static final List<String> COMMON_COMPAT = List.of(
-        "fallingLeavesPlus", "theBeyond", "seasonalCompatibility", "createWindmills", "aeronautics", "highSeas", "createAtmospherics", "smallShips", "treasureBalloons", "delightOfFlight", "superbWarfare", "gliderWind"
+        "fallingLeavesPlus", "theBeyond", "seasonalCompatibility", "createWindmills", "aeronautics", "highSeas", "createAtmospherics", "smallShips", "treasureBalloons", "delightOfFlight", "superbWarfare", "gliderWind", "immersiveAircraft"
     );
     private record SectionInfo(Map<String, Object> specs, Set<? extends Entry> entries, Component title) {}
     private final Map<String, SectionInfo> commonSections = new LinkedHashMap<>();
+    private SectionInfo weatherBlocks;
 
     public LivingWindConfigurationSectionScreen(Screen parent, ModConfig.Type type, ModConfig modConfig, Component title) {
         super(parent, type, modConfig, title);
@@ -56,6 +57,32 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
         if (subconfig.isEmpty()) return null;
 
         Component sectionName = getTranslationComponent(key);
+        if (context.keylist().isEmpty() && "entityWind".equals(key)) {
+            var entries = subsection.entrySet();
+            var specs = subconfig.valueMap();
+            var names = List.of("entityGeneral", "entityPlayers", "entityMobs", "entityOther", "entityWeather", "entityFilters");
+            Button open = Button.builder(Component.translatable("livingwind.config.configure"), b ->
+                minecraft.setScreen(new LivingWindCommonCompatibilityScreen(this, names, (group, back) -> {
+                    var subset = new java.util.LinkedHashSet<Entry>();
+                    for (Entry entry : entries) if (group.equals(com.macatmovie.livingwind.wind.EntityWindPresentation.group(entry.getKey()))) subset.add(entry);
+                    minecraft.setScreen(new LivingWindConfigurationSectionScreen(context, back, specs, key, subset,
+                        Component.translatable("livingwind.config.section." + group)));
+                }, sectionName))).width(Button.DEFAULT_WIDTH).build();
+            return new Element(sectionName, Component.literal("Configure physical wind and entity filters."), open, false);
+        }
+        if (context.keylist().isEmpty() && "exposure".equals(key)) {
+            var shelter = new java.util.LinkedHashSet<Entry>();
+            var blocks = new java.util.LinkedHashSet<Entry>();
+            for (Entry entry : subsection.entrySet()) {
+                if (com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(entry.getKey())) blocks.add(entry);
+                else shelter.add(entry);
+            }
+            weatherBlocks = new SectionInfo(subconfig.valueMap(), blocks, Component.translatable("livingwind.config.section.weatherBlocks"));
+            Button open = Button.builder(Component.translatable("livingwind.config.configure"), b ->
+                minecraft.setScreen(new LivingWindConfigurationSectionScreen(context, this, subconfig.valueMap(), key, shelter, sectionName)))
+                .width(Button.DEFAULT_WIDTH).build();
+            return new Element(sectionName, shortTooltip(key, null), open, false);
+        }
         if (context.keylist().isEmpty() && "dimensions".equals(key)) {
             Component help = Component.literal("Configure wind behavior in each dimension.");
             Button open = Button.builder(Component.translatable("livingwind.config.configure"), button ->
@@ -82,14 +109,25 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
 
     @Override
     protected Collection<? extends Element> createSyntheticValues() {
-        if (commonSections.isEmpty()) return super.createSyntheticValues();
+        if (commonSections.isEmpty() && weatherBlocks == null) return super.createSyntheticValues();
+        List<Element> values = new ArrayList<>();
+        if (weatherBlocks != null) {
+            SectionInfo info = weatherBlocks;
+            Component tip = Component.literal("Visual direction of Living Wind weather instruments.");
+            Button button = Button.builder(Component.translatable("livingwind.config.configure"), b ->
+                minecraft.setScreen(new LivingWindConfigurationSectionScreen(context, this, info.specs(), "exposure", info.entries(), info.title())))
+                .width(Button.DEFAULT_WIDTH).tooltip(Tooltip.create(tip)).build();
+            values.add(new Element(info.title(), tip, button, false));
+        }
+        if (commonSections.isEmpty()) return values;
         Component label = Component.translatable("livingwind.config.section.compatibility");
         Component help = Component.literal("Configure integrations with other mods.");
         Button open = Button.builder(Component.translatable("livingwind.config.configure"), b ->
             minecraft.setScreen(new LivingWindCommonCompatibilityScreen(this,
                 new ArrayList<>(commonSections.keySet()), this::openCommonSection))
         ).tooltip(Tooltip.create(help)).width(Button.DEFAULT_WIDTH).build();
-        return List.of(new Element(label, help, open, false));
+        values.add(new Element(label, help, open, false));
+        return values;
     }
 
     private void openCommonSection(String key, Screen backScreen) {
@@ -101,9 +139,22 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
         }
     }
 
+    @Override
+    protected net.minecraft.network.chat.MutableComponent getTranslationComponent(String key) {
+        String translation = getTranslationKey(key);
+        String fallback = key.replaceAll("([a-z0-9])([A-Z])", "$1 $2").replace('_', ' ');
+        if (!fallback.isEmpty()) fallback = Character.toUpperCase(fallback.charAt(0)) + fallback.substring(1);
+        if (context.keylist().contains("gliderWind")) {
+            if ("enabled".equals(key)) fallback = "Wind Affects Gliding";
+            if ("influence".equals(key)) fallback = "Glider Wind Influence";
+        }
+        return Component.translatableWithFallback(translation, fallback);
+    }
+
     // Keep tooltips brief across all standard NeoForge controls as well as custom ones.
     @Override
     protected Component getTooltipComponent(String key, ModConfigSpec.Range<?> range) {
+        if ("playerGroundedWindMode".equals(key) || "mobGroundedWindMode".equals(key)) return Component.literal(com.macatmovie.livingwind.wind.GroundedWindMode.HELP);
         if ("checkShelter".equals(key) && context.keylist().contains("entityWind")) {
             return Component.translatableWithFallback("livingwind.config.entityWindCheckShelter.tooltip",
                 "ON: Keep entity wind limited to exposed areas. OFF: Skip per-entity shelter checks for better performance, allowing wind to move entities indoors and underground. Particle and sound shelter are unaffected.");
@@ -138,6 +189,14 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
         Supplier<Boolean> source,
         Consumer<Boolean> target
     ) {
+        if ("playerDirectionalWind".equals(key) && context.keylist().contains("entityWind")) return null;
+        if (com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(key)) {
+            Button button = Button.builder(Component.literal(com.macatmovie.livingwind.wind.EntityWindPresentation.directionLabel(source.get())), b -> {
+                boolean next = !source.get(); target.accept(next); onChanged(key);
+                b.setMessage(Component.literal(com.macatmovie.livingwind.wind.EntityWindPresentation.directionLabel(next)));
+            }).width(Button.DEFAULT_WIDTH).tooltip(Tooltip.create(shortTooltip(key, null))).build();
+            return new Element(getTranslationComponent(key), shortTooltip(key, null), button, false);
+        }
         if ("streamsReflowingDefaultsMigrated".equals(key) && context.keylist().contains("particleWind")) return null;
         if ("showHud".equals(key) && context.keylist().contains("debug")) return null;
         return super.createBooleanValue(key, spec, source, target);
@@ -153,6 +212,15 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
         Supplier<T> source,
         Consumer<T> target
     ) {
+        if (source.get() instanceof com.macatmovie.livingwind.wind.GroundedWindMode mode) {
+            boolean oldDirectional = "playerGroundedWindMode".equals(key) && com.macatmovie.livingwind.config.WindConfig.PLAYER_DIRECTIONAL_WIND.get();
+            Button button = Button.builder(Component.literal(mode.visible(oldDirectional).name()), b -> {
+                var current = (com.macatmovie.livingwind.wind.GroundedWindMode) source.get();
+                var next = current.nextVisible(oldDirectional);
+                target.accept((T) next); onChanged(key); b.setMessage(Component.literal(next.name()));
+            }).width(Button.DEFAULT_WIDTH).tooltip(Tooltip.create(shortTooltip(key, null))).build();
+            return new Element(getTranslationComponent(key), shortTooltip(key, null), button, false);
+        }
         if (context.keylist().contains("dimensions") && ("netherWindMode".equals(key) || "endWindMode".equals(key) || "defaultDimensionMode".equals(key))) return null;
         if ("hudMode".equals(key) && context.keylist().contains("debug")) {
             return super.createEnumValue(key, spec,
@@ -175,19 +243,19 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
     ) {
         if ((("volume".equals(key) || "directionalWindVolume".equals(key)) && context.keylist().contains("windAudio"))
                 || ("windImpact".equals(key) && context.keylist().contains("fancyWorldAnimations"))
-                || ("forceMultiplier".equals(key) && context.keylist().contains("aeronautics"))
+                || (("forceMultiplier".equals(key) || "ordinaryForceMultiplier".equals(key)) && context.keylist().contains("aeronautics"))
+                || ("windmillInfluence".equals(key) && context.keylist().contains("immersiveEngineering"))
                 || ("windMultiplier".equals(key) && (context.keylist().contains("treasureBalloons")
                     || context.keylist().contains("delightOfFlight")
                     || context.keylist().contains("superbWarfare")
                     || context.keylist().contains("createAtmospherics")))
                 || ("strengthFluctuation".equals(key) && context.keylist().contains("weather"))
-                || (context.keylist().contains("entityWind")
-                    && ("clearWeatherMultiplier".equals(key) || "rainMultiplier".equals(key)
-                        || "thunderMultiplier".equals(key)))) {
+                || context.keylist().contains("entityWind")) {
             final boolean percent = "strengthFluctuation".equals(key);
-            final double maxVolume = context.keylist().contains("createAtmospherics") ? 3.0 : percent ? 1.0
+            final double maxVolume = context.keylist().contains("entityWind") ? (key.endsWith("DirectionalMultiplier") ? 3.0 : 5.0)
+                    : context.keylist().contains("createAtmospherics") ? 3.0 : percent ? 1.0
                     : "windImpact".equals(key) ? 12.0
-                    : ("forceMultiplier".equals(key) || "windMultiplier".equals(key)
+                    : ("forceMultiplier".equals(key) || "ordinaryForceMultiplier".equals(key) || "windMultiplier".equals(key)
                         || (context.keylist().contains("entityWind")
                             && ("clearWeatherMultiplier".equals(key) || "rainMultiplier".equals(key)
                                 || "thunderMultiplier".equals(key)))) ? 5.0 : 3.0;
@@ -229,6 +297,23 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
         ModConfigSpec.ListValueSpec spec,
         ModConfigSpec.ConfigValue<List<T>> list
     ) {
+        if ("entityBlacklistExceptions".equals(key) && context.keylist().contains("entityWind")) return null;
+        if ("entityBlacklist".equals(key) && context.keylist().contains("entityWind")) {
+            Component name = getTranslationComponent(key);
+            Component help = Component.literal("Protect selected entity types from generic wind movement.");
+            Button open = Button.builder(Component.translatable("livingwind.config.edit"), button ->
+                minecraft.setScreen(new EntityBlacklistScreen(this)))
+                .tooltip(Tooltip.create(help)).build();
+            return new Element(name, help, open, false);
+        }
+        if ("entityMultipliers".equals(key) && context.keylist().contains("entityWind")) {
+            Component name = getTranslationComponent(key);
+            Component help = Component.literal("Adjust generic wind response per entity type.");
+            Button open = Button.builder(Component.translatable("livingwind.config.edit"), button ->
+                minecraft.setScreen(new EntityResponseMultiplierListScreen(this)))
+                .tooltip(Tooltip.create(help)).build();
+            return new Element(name, help, open, false);
+        }
         if ("projectileBlacklistExceptions".equals(key) && context.keylist().contains("entityWind")) return null;
         if ("projectileBlacklist".equals(key) && context.keylist().contains("entityWind")) {
             Component name = getTranslationComponent(key);
@@ -267,6 +352,20 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
             ).tooltip(net.minecraft.client.gui.components.Tooltip.create(shortTooltip(key, null)))
              .build();
             return new Element(name, shortTooltip(key, null), open, false);
+        }
+        if ("shelterBlockOverrides".equals(key) && context.keylist().contains("exposure")) {
+            Component name = getTranslationComponent(key);
+            Component help = Component.literal("Override automatic shelter detection for selected blocks (client-side).");
+            Button open = Button.builder(Component.translatable("livingwind.config.edit"), button ->
+                minecraft.setScreen(new ShelterBlockOverrideScreen(this))).tooltip(Tooltip.create(help)).build();
+            return new Element(name, help, open, false);
+        }
+        if ("serverShelterBlockOverrides".equals(key) && context.keylist().contains("entityWind")) {
+            Component name = getTranslationComponent(key);
+            Component help = Component.literal("Server shelter rules. Dedicated server administrators edit livingwind-common.toml.");
+            Button open = Button.builder(Component.translatable("livingwind.config.edit"), button ->
+                minecraft.setScreen(new ShelterBlockOverrideScreen(this, true))).tooltip(Tooltip.create(help)).build();
+            return new Element(name, help, open, false);
         }
         if ("blockEmitterOverrides".equals(key) && context.keylist().contains("ambientParticles")) {
             Component name = getTranslationComponent(key);

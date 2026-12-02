@@ -15,7 +15,7 @@ public final class ClientWindConfig {
     public enum EclipticLeavesSource { LIVING_WIND, ECLIPTIC_SEASONS, BOTH }
     /** Foliage source independently selected for Falling Leaves Plus on Minecraft 1.21.1. */
     public enum FallingLeavesPlusSource { LIVING_WIND, FALLING_LEAVES_PLUS, BOTH }
-    public enum DebugHudMode { OFF, SIMPLE, ALL }
+    public enum DebugHudMode { OFF, SIMPLE, ALL, PARTICLES, AUDIO }
     /** Diagnostic-only isolation of Living Wind's stereo and spatial wind audio. */
     public enum WindAudioDebugMode { NORMAL, STEREO_ONLY, DIRECTIONAL_ONLY }
     /** Which mod should supply the general wind soundscape when AmbientSounds is installed. */
@@ -33,6 +33,7 @@ public final class ClientWindConfig {
     public static final FabricConfigSpec.ConfigValue<List<? extends String>> PARTICLE_RESPONSE_MULTIPLIERS;
     public static final FabricConfigSpec.BooleanValue STREAMS_REFLOWING_DEFAULTS_MIGRATED;
     public static final FabricConfigSpec.ConfigValue<List<? extends String>> AMBIENT_BLOCK_EMITTER_OVERRIDES;
+    public static final FabricConfigSpec.ConfigValue<List<? extends String>> SHELTER_BLOCK_OVERRIDES;
     public static final FabricConfigSpec.BooleanValue AMBIENT_PARTICLES;
     public static final FabricConfigSpec.IntValue AMBIENT_SAMPLES_PER_TICK;
     public static final FabricConfigSpec.IntValue AMBIENT_RADIUS;
@@ -87,6 +88,8 @@ public final class ClientWindConfig {
     public static final FabricConfigSpec.EnumValue<DynamicSurroundingsWindMode> DYNAMIC_SURROUNDINGS_WIND_MODE;
     public static final FabricConfigSpec.EnumValue<AmbiWindMode> AMBI_WIND_MODE;
     public static final FabricConfigSpec.BooleanValue REDUCE_WIND_INDOORS;
+    public static final FabricConfigSpec.BooleanValue WIND_VANE_POINTS_DOWNWIND;
+    public static final FabricConfigSpec.BooleanValue WINDMILL_POINTS_DOWNWIND;
     public static final FabricConfigSpec.DoubleValue SHELTER_EFFECTIVENESS;
     public static final FabricConfigSpec.DoubleValue INDOOR_AUDIO_ATTENUATION;
     public static final FabricConfigSpec.BooleanValue SHELTER_LOW_COST;
@@ -113,6 +116,8 @@ public final class ClientWindConfig {
     public static final FabricConfigSpec.DoubleValue FWA_LANTERN_INTENSITY;
     public static final FabricConfigSpec.BooleanValue DEBUG_HUD; // Legacy showHud value, retained for config migration.
     public static final FabricConfigSpec.EnumValue<DebugHudMode> DEBUG_HUD_MODE;
+    public static final FabricConfigSpec.BooleanValue SHADER_CLOUD_WIND_ENABLED;
+    public static final FabricConfigSpec.DoubleValue SHADER_CLOUD_WIND_MULTIPLIER;
     public static final FabricConfigSpec.BooleanValue SHADER_BRIDGE_ENABLED;
     public static final FabricConfigSpec.BooleanValue SHADER_AUTO_PATCH;
     public static final FabricConfigSpec.DoubleValue SHADER_WAVING_MULTIPLIER;
@@ -436,7 +441,7 @@ public final class ClientWindConfig {
             .defineEnum("fallingLeavesSource", FallingLeavesSource.LIVING_WIND);
         PARTICULAR_FALLING_LEAVES_COMPAT = b.comment(
                 "When Particular leaves are selected, scale their spawn density with Living Wind strength.",
-                "Weak air sheds fewer leaves, while strong wind and gusts shed substantially more.",
+                "Weak air sheds fewer leaves, while strong wind and gusts shed substantially more. Requires Affect Existing Particles to be enabled.",
                 "This is inert when Particular is not installed."
             )
             .translation("livingwind.config.particularLeavesCompat")
@@ -467,6 +472,10 @@ public final class ClientWindConfig {
             )
             .translation("livingwind.config.shaderAutoPatch")
             .define("autoPatchEuphoriaShaders", true);
+        SHADER_CLOUD_WIND_ENABLED = b.comment("Drive supported Complementary cloud movement using Living Wind. Experimental; disable to restore native cloud movement.")
+            .translation("livingwind.config.shaderCloudWindEnabled").define("cloudWind", true);
+        SHADER_CLOUD_WIND_MULTIPLIER = b.comment("Cloud drift speed multiplier applied to the shared cloud phase. Matching values keep players aligned; changing this value may shift the phase. 0 freezes Living Wind-driven translation.")
+            .translation("livingwind.config.shaderCloudWindMultiplier").defineInRange("cloudWindMultiplier", 1.0, 0.0, 3.0);
         SHADER_BRIDGE_ENABLED = b.comment(
                 "Publish synchronized Living Wind strength, direction, gusts and animation time to shader loaders.",
                 "Compatible Complementary packs support grass/leaves waving and Nether Storm drift."
@@ -636,9 +645,18 @@ public final class ClientWindConfig {
         b.comment("Reduce effective visual wind in enclosed spaces.")
             .translation("livingwind.config.section.exposure")
             .push("exposure");
+        WIND_VANE_POINTS_DOWNWIND = b.comment("Reverse Living Wind bird vane visuals to point downwind instead of toward the wind source. Does not change redstone output or third-party vanes.")
+            .translation("livingwind.config.windVanePointsDownwind")
+            .define("windVanePointsDownwind", false);
+        WINDMILL_POINTS_DOWNWIND = b.comment("Choose whether Living Wind windmill heads face into the wind or downwind. Visual only; redstone strength is unchanged.")
+            .translation("livingwind.config.windmillPointsDownwind")
+            .define("windmillPointsDownwind", false);
         REDUCE_WIND_INDOORS = b.comment("Enable location-aware wind shelter for indoor audio and particles. Uses a bounded cache; never scans rooms.")
             .translation("livingwind.config.reduceWindIndoors")
             .define("reduceWindIndoors", true);
+        SHELTER_BLOCK_OVERRIDES = b.comment("Client-side shelter overrides: modid:block=BLOCKING or PERMEABLE. Empty uses automatic collision detection. Affects visual wind, audio and client-local shelter sampling.")
+            .translation("livingwind.config.shelterBlockOverrides")
+            .defineListAllowEmpty("shelterBlockOverrides", List.of(), () -> "minecraft:glass=BLOCKING", com.macatmovie.livingwind.client.ShelterBlockOverrides::validEntry);
         SHELTER_EFFECTIVENESS = b.comment("How strongly shelter blocks wind (0 = off, 1 = fully sheltered in sealed rooms).")
             .translation("livingwind.config.shelterEffectiveness")
             .defineInRange("shelterEffectiveness", 1.0, 0.0, 1.0);
@@ -659,7 +677,7 @@ public final class ClientWindConfig {
         DEBUG_HUD = b.comment("Legacy debug HUD toggle for existing configuration files. Use hudMode instead.")
             .translation("livingwind.config.showHud")
             .define("showHud", false);
-        DEBUG_HUD_MODE = b.comment("OFF: no overlay; SIMPLE: wind strength, direction and gust status; ALL: full diagnostic overlay.")
+        DEBUG_HUD_MODE = b.comment("OFF: no overlay; SIMPLE: basic wind and daily profile; ALL: detailed wind simulation; PARTICLES: particle diagnostics; AUDIO: sound diagnostics.")
             .translation("livingwind.config.hudMode")
             .defineEnum("hudMode", DebugHudMode.OFF);
         WIND_AUDIO_DEBUG_MODE = b.comment(

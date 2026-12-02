@@ -1,7 +1,6 @@
 {
   "client": [
     "AmendmentsPendulumWindMixin",
-    "InteractiveFoliageSwayShaderMixin",
     "FabricInteractiveFoliageLegacyShaderMixin",
     "AmbiWindSoundMixin",
     "DynamicSurroundingsWindMixin",

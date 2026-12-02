@@ -113,15 +113,31 @@ public final class LivingWindShaderBridge {
         String normalized = path.toString().replace('\\', '/');
         boolean wave = normalized.endsWith(TARGET);
         boolean storm = normalized.endsWith(STORM);
-        if (!wave && !storm) return source;
+        boolean cloud = CloudShaderPatch.supportedPath(normalized);
+        boolean mcwind = EuphoriaMcwindPatch.markerPath(normalized);
+        if (!wave && !storm && !cloud && !mcwind) return source;
         if (isDisabled(resolveConfigDirectory(path))) return source;
+        if (mcwind) return EuphoriaMcwindPatch.patchMarker(source);
+        if (cloud) {
+            String result = CloudShaderPatch.patch(normalized, source);
+            if (!result.equals(source) && REPORTED_RUNTIME_FILES.add(normalized))
+                System.out.println("[Living Wind] Runtime-only Complementary cloud shader: " + normalized);
+            return result;
+        }
         byte[] patched = wave ? patchSource(source.getBytes(StandardCharsets.UTF_8))
                               : patchStormSource(source.getBytes(StandardCharsets.UTF_8));
         if (patched == null) return source;
         if (REPORTED_RUNTIME_FILES.add(normalized)) {
             System.out.println("[Living Wind] Runtime-only Complementary wind shader: " + normalized);
         }
-        return new String(patched, StandardCharsets.UTF_8);
+        String result = new String(patched, StandardCharsets.UTF_8);
+        if (wave) {
+            String nativeFoliage = EuphoriaMcwindPatch.patchWaving(result);
+            if (!nativeFoliage.equals(result) && REPORTED_RUNTIME_FILES.add(normalized + "#mcwind"))
+                System.out.println("[Living Wind] Euphoria MCWIND foliage adapter prepared: " + normalized);
+            return nativeFoliage;
+        }
+        return result;
     }
 
     private static Path findShaderpacksRoot(Path path) {

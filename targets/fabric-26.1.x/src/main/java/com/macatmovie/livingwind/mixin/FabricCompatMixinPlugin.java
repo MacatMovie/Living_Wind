@@ -29,6 +29,7 @@ public final class FabricCompatMixinPlugin implements IMixinConfigPlugin {
         else if (mixinClassName.endsWith("AmbiWindSoundMixin")) mod = "ambimod";
         else if (mixinClassName.endsWith("DynamicSurroundingsWindMixin") || mixinClassName.endsWith("DynamicSurroundingsParticleWindMixin")) mod = "dsurround";
         else if (mixinClassName.endsWith("SupplementariesWindVaneMixin")) mod = "supplementaries";
+        else if (mixinClassName.endsWith("ImmersiveAircraftWindMixin")) mod = "immersive_aircraft";
         return mod == null || FabricLoader.getInstance().isModLoaded(mod);
     }
     @Override public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}

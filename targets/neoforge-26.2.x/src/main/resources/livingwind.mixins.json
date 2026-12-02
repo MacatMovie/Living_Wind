@@ -19,6 +19,10 @@
     "GrassierGrassShaderWindMixin",
     "GrassierGrassDetachedBladeMixin",
     "InteractiveFoliageWindMixin",
+    "InteractiveFoliageResourceMixin",
+    "InteractiveFoliageSodiumShaderMixin",
+    "InteractiveFoliageSwayShaderMixin",
+    "InteractiveFoliageSublevelShaderMixin",
     "InteractiveFoliageUnderwaterMixin",
     "FallingLeavesPlus26SpawnMixin",
     "FallingLeavesPlus26WindMixin",
@@ -38,12 +42,16 @@
     "ChimesGlassAmbientMixin",
     "Chimes26GlassExtractMixin",
     "Chimes26GlassModelMixin",
-    "AdvancedChimneysSmokeMixin"
+    "AdvancedChimneysSmokeMixin",
+    "IrisCommonUniformsMixin",
+    "IrisIncludeGraphShaderMixin",
+    "EuphoriaUniformsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "mixins": [
+    "ImmersiveAircraftWindMixin",
     "EntityWindMovementMixin"
   ]
 }

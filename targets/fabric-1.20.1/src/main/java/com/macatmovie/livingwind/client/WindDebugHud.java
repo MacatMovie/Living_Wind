@@ -25,53 +25,38 @@ public final class WindDebugHud {
         if (mc.level == null || mc.player == null || mc.options.hideGui) return;
 
         List<String> lines = new ArrayList<>();
+        String[] diagnostics = ClientWindState.debugSummary().split("\\n");
         if (mode == ClientWindConfig.DebugHudMode.SIMPLE) {
             lines.add("Living Wind");
-            lines.add(String.format(Locale.ROOT, "Wind: %.2f  [%s]",
-                ClientWindState.localStrength(), strengthName(ClientWindState.localStrength())));
-            lines.add(String.format(Locale.ROOT, "Direction: %.0f° %s",
+            lines.add(String.format(Locale.ROOT, "Wind %.2f [%s] | %.0f° %s",
+                ClientWindState.localStrength(), strengthName(ClientWindState.localStrength()),
                 ClientWindState.directionDegrees(), compass(ClientWindState.directionDegrees())));
-            float gust = ClientWindState.gustStrength();
-            lines.add(gust > 0.005f
-                ? String.format(Locale.ROOT, "Gust: ACTIVE (+%.2f)", gust)
-                : "Gust: inactive");
-            lines.add("Windy Period: " + (ClientWindState.windyPeriod() ? "ON" : "OFF"));
-        } else {
-            lines.add("Living Wind Debug");
-            lines.add("Synced: " + yesNo(ClientWindState.hasServerState()));
-            lines.add(String.format(Locale.ROOT, "Global: %.3f  [%s]", ClientWindState.strength(), strengthName(ClientWindState.strength())));
-            lines.add(String.format(Locale.ROOT, "Synced target: %.3f", ClientWindState.targetStrength()));
-            lines.add(String.format(Locale.ROOT, "Altitude: %.3f (x%.2f)", ClientWindState.altitudeStrength(), ClientWindState.altitudeMultiplier()));
-            lines.add(String.format(Locale.ROOT, "Local: %.3f   Exposure: %.2f", ClientWindState.localStrength(), ClientWindState.exposure()));
-            lines.add(String.format(Locale.ROOT, "Direction: %.1f° %s", ClientWindState.directionDegrees(), compass(ClientWindState.directionDegrees())));
-            lines.add(String.format(Locale.ROOT, "Target dir: %.1f°", ClientWindState.targetDirectionDegrees()));
-            lines.add(String.format(Locale.ROOT, "Vector X/Z: %+.3f / %+.3f", ClientWindState.localWindX(), ClientWindState.localWindZ()));
-            lines.add(String.format(Locale.ROOT, "Turbulence: %.3f", ClientWindState.turbulence()));
-            lines.add(String.format(Locale.ROOT, "Dir instability: %.3f", ClientWindState.directionInstability()));
-            lines.add(String.format(Locale.ROOT, "Gust contribution: %+.3f", ClientWindState.gustStrength()));
-            lines.add("Weather: " + weatherName(mc));
-            lines.add("Windy period: " + yesNo(ClientWindState.windyPeriod()));
-            lines.add("Pre-storm front: " + yesNo(ClientWindState.stormFront()));
+            lines.add(diagnostics[0]);
+            lines.add(String.format(Locale.ROOT, "Gust %+.2f | Windy period %s",
+                ClientWindState.gustStrength(), yesNo(ClientWindState.windyPeriod())));
+        } else if (mode == ClientWindConfig.DebugHudMode.PARTICLES) {
+            lines.add("Living Wind - Particles");
             lines.add(String.format(Locale.ROOT, "Particle force: %.3f", ClientWindConfig.PARTICLE_WIND_FORCE.get()));
             float threshold = ClientWindConfig.AMBIENT_MIN_WIND.get().floatValue();
             lines.add(String.format(Locale.ROOT, "Ambient min: %.3f  [%s]", threshold,
                 ClientWindConfig.AMBIENT_PARTICLES.get() && ClientWindState.localStrength() >= threshold ? "ACTIVE" : "inactive"));
-            lines.add(String.format(Locale.ROOT, "Ambient density: x%.2f", ClientWindConfig.AMBIENT_DENSITY_MULTIPLIER.get()));
-            lines.add(String.format(Locale.ROOT, "Ambient wind response: x%.2f", ClientWindConfig.AMBIENT_WIND_RESPONSE_SCALE.get()));
-            lines.add("Falling leaves source: " + ClientWindConfig.FALLING_LEAVES_SOURCE.get().name());
-            lines.add(String.format(Locale.ROOT, "Particular leaves density: x%.2f", ParticleWindFilter.particularLeafSpawnMultiplier()));
+            lines.add(String.format(Locale.ROOT, "Ambient density x%.2f | response x%.2f",
+                ClientWindConfig.AMBIENT_DENSITY_MULTIPLIER.get(), ClientWindConfig.AMBIENT_WIND_RESPONSE_SCALE.get()));
+            lines.add(String.format(Locale.ROOT, "Leaves %s | Particular x%.2f",
+                ClientWindConfig.FALLING_LEAVES_SOURCE.get().name(), ParticleWindFilter.particularLeafSpawnMultiplier()));
             lines.add(String.format(Locale.ROOT, "Ambient lift / sway: x%.2f / x%.2f", ClientWindConfig.AMBIENT_LIFT_MULTIPLIER.get(), ClientWindConfig.AMBIENT_SWAY_MULTIPLIER.get()));
             lines.add(String.format(Locale.ROOT, "Pretty Rain wind: %s  x%.2f", yesNo(ClientWindConfig.PRETTY_RAIN_COMPAT.get()), ClientWindConfig.PRETTY_RAIN_WIND_MULTIPLIER.get()));
             lines.add(String.format(Locale.ROOT, "Particle Rain wind: %s  x%.2f", yesNo(ClientWindConfig.PARTICLE_RAIN_COMPAT.get()), ClientWindConfig.PARTICLE_RAIN_WIND_MULTIPLIER.get()));
-            lines.add("Ambient samples/tick: " + ClientWindConfig.AMBIENT_SAMPLES_PER_TICK.get());
-            lines.add("Wind foliage: " + (ClientWindConfig.LEAF_PARTICLES_ENABLED.get() ? "ON" : "OFF"));
+            lines.add("Samples/tick: " + ClientWindConfig.AMBIENT_SAMPLES_PER_TICK.get()
+                + " | Foliage: " + (ClientWindConfig.LEAF_PARTICLES_ENABLED.get() ? "ON" : "OFF"));
             lines.add(String.format(Locale.ROOT, "  Sources: canopy %d / plants %d / grass %d",
                 WindLeafSpawner.debugSourceCount(), WindLeafSpawner.debugPlantSourceCount(), WindLeafSpawner.debugGrassSourceCount()));
             lines.add(String.format(Locale.ROOT, "  Ready (cooldown): C %d / P %d / G %d",
                 WindLeafSpawner.debugReadyCanopyCount(), WindLeafSpawner.debugReadyPlantCount(), WindLeafSpawner.debugReadyGrassCount()));
             lines.add(String.format(Locale.ROOT, "  Emission: %.2f/tick", WindLeafSpawner.debugEmissionRate()));
-            lines.add("Audio mode: " + ClientWindConfig.WIND_AUDIO_MODE.get());
-            lines.add("Audio test: " + ClientWindConfig.WIND_AUDIO_DEBUG_MODE.get());
+        } else if (mode == ClientWindConfig.DebugHudMode.AUDIO) {
+            lines.add("Living Wind - Audio");
+            lines.add("Audio: " + ClientWindConfig.WIND_AUDIO_MODE.get() + " | Test: " + ClientWindConfig.WIND_AUDIO_DEBUG_MODE.get());
             addSoundLines(lines, "Audio base", WindAudioManager.debugBaseClips());
             addSoundLines(lines, "Audio env", WindAudioManager.debugEnvironmentClips());
             addSoundLines(lines, "Audio gust", WindAudioManager.debugGustClip());
@@ -79,6 +64,20 @@ public final class WindDebugHud {
             lines.add(String.format(Locale.ROOT, "Audio directional: %s / gain %.3f",
                 ClientWindConfig.WIND_AUDIO_DIRECTIONAL_ENABLED.get() ? "ON" : "OFF",
                 WindAudioManager.debugDirectionalGain()));
+        } else {
+            lines.add("Living Wind - Simulation " + (ClientWindState.hasServerState() ? "[synced]" : "[waiting]"));
+            lines.add(String.format(Locale.ROOT, "Global %.2f -> %.2f | Local %.2f [%s]",
+                ClientWindState.strength(), ClientWindState.targetStrength(), ClientWindState.localStrength(), strengthName(ClientWindState.localStrength())));
+            lines.add(String.format(Locale.ROOT, "Altitude %.2f (x%.2f) | Exposure %.2f",
+                ClientWindState.altitudeStrength(), ClientWindState.altitudeMultiplier(), ClientWindState.exposure()));
+            lines.add(String.format(Locale.ROOT, "Direction %.0f° %s -> %.0f° | X/Z %+.2f/%+.2f",
+                ClientWindState.directionDegrees(), compass(ClientWindState.directionDegrees()), ClientWindState.targetDirectionDegrees(),
+                ClientWindState.localWindX(), ClientWindState.localWindZ()));
+            lines.add(String.format(Locale.ROOT, "Turbulence %.2f | Instability %.2f | Gust %+.2f",
+                ClientWindState.turbulence(), ClientWindState.directionInstability(), ClientWindState.gustStrength()));
+            lines.add(String.format(Locale.ROOT, "%s | Windy %s | Front %s", weatherName(mc),
+                yesNo(ClientWindState.windyPeriod()), yesNo(ClientWindState.stormFront())));
+            for (String line : diagnostics) lines.add(line);
         }
 
         Font font = mc.font;

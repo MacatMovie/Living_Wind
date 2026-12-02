@@ -3,14 +3,14 @@ package com.macatmovie.livingwind.client;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -93,23 +93,36 @@ public final class ParticularLeafCompat {
         CREATING_EXTRA.set(true);
         try {
             ThreadLocalRandom random = ThreadLocalRandom.current();
+            // Particular's native leaves start with zero velocity. Spread extra
+            // leaves over the same source block footprint instead of overlapping.
+            // The speed arguments are RGB; preserve them, never use as velocity.
+            double blockX = Math.floor(ctx.x), blockZ = Math.floor(ctx.z);
+            double[] placedX = new double[extras + 1], placedZ = new double[extras + 1];
+            placedX[0] = ctx.x; placedZ[0] = ctx.z;
+            int placed = 1;
             for (int i = 0; i < extras; i++) {
-                double jitterX = (random.nextDouble() - 0.5) * 0.22;
-                double jitterY = (random.nextDouble() - 0.5) * 0.06;
-                double jitterZ = (random.nextDouble() - 0.5) * 0.22;
-                Particle extra = engine.createParticle(
-                    ctx.options,
-                    ctx.x + jitterX,
-                    ctx.y + jitterY,
-                    ctx.z + jitterZ,
-                    ctx.xSpeed,
-                    ctx.ySpeed,
-                    ctx.zSpeed
-                );
-                if (extra != null) extra.setColor(red, green, blue);
+                for (int attempt = 0; attempt < 12; attempt++) {
+                    double x = blockX + 0.04 + random.nextDouble() * 0.92;
+                    double z = blockZ + 0.04 + random.nextDouble() * 0.92;
+                    boolean separated = true;
+                    for (int j = 0; j < placed; j++) {
+                        double dx = x - placedX[j], dz = z - placedZ[j];
+                        if (dx * dx + dz * dz < 0.26 * 0.26) { separated = false; break; }
+                    }
+                    if (!separated) continue;
+                    Particle extra = engine.createParticle(ctx.options, x, ctx.y, z,
+                        ctx.xSpeed, ctx.ySpeed, ctx.zSpeed);
+                    // Upstream sets the original leaf's color after createParticle
+                    // returns; retain the existing foliage-color fallback for extras.
+                    if (extra != null) extra.setColor(red, green, blue);
+                    if (extra != null) {
+                        placedX[placed] = x; placedZ[placed++] = z;
+                    }
+                    break;
+                }
             }
         } finally {
-            CREATING_EXTRA.set(false);
+            CREATING_EXTRA.remove();
         }
     }
 

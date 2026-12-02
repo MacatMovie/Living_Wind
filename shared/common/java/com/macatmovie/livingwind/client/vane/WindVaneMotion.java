@@ -45,8 +45,11 @@ public final class WindVaneMotion {
         }
 
         // Wind directions in Living Wind represent the direction the air flows TO.
-        // Preserve the orientation confirmed in-game for the single-plane bird arrow.
-        float base = WindMath.normalizeDegrees(frame.localBearing(ClientWindState.directionDegrees()) + 180.0f);
+        // The bird/arrow artwork points toward local -Z at zero renderer yaw,
+        // while a zero wind bearing flows toward +Z. Matching the flow bearing
+        // therefore points the bird into the wind, without an extra half turn.
+        float base = WindMath.normalizeDegrees(frame.localBearing(ClientWindState.directionDegrees())
+            + (com.macatmovie.livingwind.config.ClientWindConfig.WIND_VANE_POINTS_DOWNWIND.get() ? 180.0f : 0.0f));
         float windScale = Mth.clamp(strength / 2.0f, 0.0f, 1.0f);
 
         // Small, deterministic swaying of a physical weather vane. The phase depends on its

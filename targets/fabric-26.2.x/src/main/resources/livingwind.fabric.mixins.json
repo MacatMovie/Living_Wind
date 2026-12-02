@@ -4,6 +4,7 @@
   "package": "com.macatmovie.livingwind.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "ImmersiveAircraftWindMixin",
     "EntityWindMovementMixin",
     "IcyHorseGliderWindMixin"
   ],
@@ -24,6 +25,10 @@
     "GrassierGrassShaderWindMixin",
     "GrassierGrassDetachedBladeMixin",
     "InteractiveFoliageWindMixin",
+    "InteractiveFoliageResourceMixin",
+    "InteractiveFoliageSodiumShaderMixin",
+    "InteractiveFoliageSwayShaderMixin",
+    "InteractiveFoliageSublevelShaderMixin",
     "InteractiveFoliageUnderwaterMixin",
     "FallingLeavesPlus26SpawnMixin",
     "FallingLeavesPlus26WindMixin",
@@ -44,7 +49,10 @@
     "Chimes26GlassExtractMixin",
     "Chimes26GlassModelMixin",
     "AdvancedChimneysSmokeMixin",
-    "Ambi26LegacyWindMixin"
+    "Ambi26LegacyWindMixin",
+    "IrisCommonUniformsMixin",
+    "IrisIncludeGraphShaderMixin",
+    "EuphoriaUniformsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

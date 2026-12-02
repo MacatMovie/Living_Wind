@@ -105,10 +105,28 @@ public final class AmbientWindParticles {
             if (random.nextFloat() > chance) continue;
 
             double[] spawn = spawnOnFace(pos, face, random);
+            boolean terrainSlab = "terrain_slabs".equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace());
+            if (terrainSlab) {
+                var shape = state.getCollisionShape(level, pos);
+                if (shape.isEmpty()) shape = state.getShape(level, pos);
+                if (!shape.isEmpty()) {
+                    var bounds = shape.bounds();
+                    spawn[0] = pos.getX() + (face.getStepX() > 0 ? bounds.maxX + 0.015
+                        : face.getStepX() < 0 ? bounds.minX - 0.015
+                        : bounds.minX + (bounds.maxX - bounds.minX) * (spawn[0] - pos.getX()));
+                    spawn[1] = pos.getY() + (face.getStepY() > 0 ? bounds.maxY + 0.015
+                        : face.getStepY() < 0 ? bounds.minY - 0.015
+                        : bounds.minY + (bounds.maxY - bounds.minY) * (spawn[1] - pos.getY()));
+                    spawn[2] = pos.getZ() + (face.getStepZ() > 0 ? bounds.maxZ + 0.015
+                        : face.getStepZ() < 0 ? bounds.minZ - 0.015
+                        : bounds.minZ + (bounds.maxZ - bounds.minZ) * (spawn[2] - pos.getZ()));
+                }
+            }
             // Check the actual emission position before performing any potentially
             // expensive biome/texture color calculation. Unknown shelter is not
             // evidence of outside wind; underwater ambient motes never spawn.
-            float exposure = WindShelter.nativeEmitterExposureAt(level, spawn[0], spawn[1], spawn[2]);
+            float exposure = WindShelter.nativeEmitterExposureAt(level, spawn[0],
+                terrainSlab && face == Direction.UP ? Math.max(spawn[1], pos.getY() + 1.015) : spawn[1], spawn[2]);
             if (exposure < 0.20f) continue;
             if (ParticleWaterProtection.isSubmergedAtEmitter(level, spawn[0], spawn[1], spawn[2])) continue;
 

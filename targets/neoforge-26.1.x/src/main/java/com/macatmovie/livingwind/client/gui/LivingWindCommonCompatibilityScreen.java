@@ -17,7 +17,11 @@ public final class LivingWindCommonCompatibilityScreen extends Screen {
 
     public LivingWindCommonCompatibilityScreen(Screen parent, List<String> sectionKeys,
             BiConsumer<String, Screen> openSection) {
-        super(Component.translatable("livingwind.config.section.compatibility"));
+        this(parent, sectionKeys, openSection, Component.translatable("livingwind.config.section.compatibility"));
+    }
+    public LivingWindCommonCompatibilityScreen(Screen parent, List<String> sectionKeys,
+            BiConsumer<String, Screen> openSection, Component title) {
+        super(title);
         this.parent = parent;
         this.sectionKeys = List.copyOf(sectionKeys);
         this.openSection = openSection;
@@ -35,7 +39,8 @@ public final class LivingWindCommonCompatibilityScreen extends Screen {
             // Labels on the left, action button on the right.
             int y = top + (i - scroll) * 26;
             addRenderableWidget(Button.builder(Component.translatable("livingwind.config.configure"), b ->
-                openSection.accept(key, this)).bounds(width / 2 + 15, y, 125, 20).build());
+                openSection.accept(key, this)).bounds(width / 2 + 15, y, Math.min(125, Math.max(60, width / 2 - 22)), 20)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("livingwind.config.section." + key))).build());
         }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
             .bounds(width / 2 - 75, height - 28, 150, 20).build());
@@ -61,7 +66,19 @@ public final class LivingWindCommonCompatibilityScreen extends Screen {
         int end = Math.min(sectionKeys.size(), scroll + visible);
         for (int i = scroll; i < end; i++) {
             Component name = Component.translatable("livingwind.config.section." + sectionKeys.get(i));
-            g.text(font, name, width / 2 - 150, 52 + (i - scroll) * 26, 0xFFFFFFFF);
+            int left = Math.max(8, width / 2 - 150);
+            int available = Math.max(10, width / 2 + 15 - left - 7);
+            int y = 52 + (i - scroll) * 26;
+            String label = name.getString();
+            if (font.width(label) <= available) {
+                g.text(font, label, left, y, 0xFFFFFFFF);
+            } else {
+                String first = font.plainSubstrByWidth(label, available);
+                int space = first.lastIndexOf(' ');
+                if (space > 0) first = first.substring(0, space);
+                g.text(font, first, left, y - 5, 0xFFFFFFFF);
+                g.text(font, font.plainSubstrByWidth(label.substring(first.length()).trim(), available), left, y + 5, 0xFFFFFFFF);
+            }
         }
     }
 

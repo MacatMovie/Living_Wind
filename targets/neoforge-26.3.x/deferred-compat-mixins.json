@@ -2,18 +2,14 @@
   "client": [
     "PrettyRainShrubMixin",
     "OculusCommonUniformsMixin",
-    "IrisCommonUniformsMixin",
     "AtmosphericsWindStreakMixin",
     "AmbiWindSoundMixin",
-    "EuphoriaUniformsMixin",
     "EuphoriaAutoShaderMixin",
-    "IrisIncludeGraphShaderMixin",
     "OculusIncludeGraphShaderMixin",
     "AmendmentsPendulumWindMixin",
     "SupplementariesWindVaneMixin",
     "HighSeasWindVaneSmoothingMixin",
     "BeyondWindParticleMixin",
-    "InteractiveFoliageSwayShaderMixin",
     "InteractiveFoliageLegacyShaderMixin",
     "SmallShipsClientWindManagerMixin"
   ],

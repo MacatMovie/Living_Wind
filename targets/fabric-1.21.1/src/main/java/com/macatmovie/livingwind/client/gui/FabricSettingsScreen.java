@@ -33,7 +33,7 @@ public final class FabricSettingsScreen extends Screen {
     private static final int TOP = 36, BOTTOM = 39, ROW_HEIGHT = 26;
     private static final List<String> COMMON_COMPAT = List.of(
         "seasonalCompatibility", "createWindmills", "valkyrienSkies", "aeronautics",
-        "highSeas", "smallShips", "alekiShips", "treasureBalloons", "gliderWind");
+        "highSeas", "smallShips", "alekiShips", "treasureBalloons", "gliderWind", "immersiveAircraft");
 
     // Forge 1.20.1 introduced these client integrations before they were
     // reorganized under compatibility in NeoForge 1.21.1. Keep their original
@@ -98,11 +98,20 @@ public final class FabricSettingsScreen extends Screen {
                     if (section != null) groups.add(section);
                 }
             }
+            String leaf = pieces[pieces.length - 1];
+            if (common && groups.equals(List.of("entityWind")) && !"entityGeneral".equals(com.macatmovie.livingwind.wind.EntityWindPresentation.group(leaf))) {
+                groups.add(com.macatmovie.livingwind.wind.EntityWindPresentation.group(leaf));
+            } else if (!common && com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(leaf)) {
+                groups.clear(); groups.add("weatherBlocks");
+            }
             Node n = root;
             for (String group : groups) n = n.children.computeIfAbsent(group, x -> new Node());
             n.settings.add(setting);
         }
-        if (common) root.children.putIfAbsent("dimensions", new Node());
+        if (common) {
+            root.children.putIfAbsent("dimensions", new Node());
+            if (root.children.containsKey("entityWind")) reorderSections(root.children.get("entityWind"), List.of("entityPlayers", "entityMobs", "entityOther", "entityWeather", "entityFilters"));
+        }
         if (!common && root.children.containsKey("compatibility")) {
             reorderSections(root.children.get("compatibility"), CLIENT_COMPAT_ORDER);
         }
@@ -110,7 +119,7 @@ public final class FabricSettingsScreen extends Screen {
         // of the declaration order in the TOML/JSON schema.
         List<String> preferred = common
             ? List.of("wind", "weather", "events", "altitude", "dimensions", "entityWind", "network", "compatibility")
-            : List.of("particleWind", "ambientParticles", "windStreaks", "windLeaves", "windAudio", "exposure", "debug", "compatibility");
+            : List.of("particleWind", "ambientParticles", "windStreaks", "windLeaves", "windAudio", "exposure", "weatherBlocks", "debug", "compatibility");
         Map<String, Node> sorted = new LinkedHashMap<>();
         for (String key : preferred) if (root.children.containsKey(key)) sorted.put(key, root.children.get(key));
         root.children.forEach(sorted::putIfAbsent);
@@ -154,6 +163,8 @@ public final class FabricSettingsScreen extends Screen {
             || key.equals("dimensions.netherWindMode")
             || key.equals("dimensions.endWindMode")
             || key.equals("dimensions.defaultDimensionMode")
+            || key.equals("entityWind.playerDirectionalWind")
+            || key.equals("entityWind.entityBlacklistExceptions")
             || key.equals("entityWind.projectileBlacklistExceptions");
     }
 
@@ -227,7 +238,7 @@ public final class FabricSettingsScreen extends Screen {
     private void navigation(String name, Runnable action, boolean enabled, String help) {
         Button.Builder builder = Button.builder(Component.translatable("livingwind.config.configure"), b -> action.run())
             .bounds(0, 0, 150, 20);
-        if (help != null) builder.tooltip(Tooltip.create(Component.literal(help)));
+        builder.tooltip(Tooltip.create(Component.literal(help == null ? name : name + "\n" + help)));
         Button button = addRenderableWidget(builder.build());
         button.active = enabled;
         rows.add(new Row(Component.literal(name), button, null, null, null, enabled));
@@ -238,11 +249,18 @@ public final class FabricSettingsScreen extends Screen {
         Component label = Component.literal(name);
         Object current = setting.get();
         String tooltipText = setting.description == null ? "" : setting.description;
-        if (tooltipText.isBlank()) tooltipText = setting.path;
+        if (tooltipText.isBlank()) tooltipText = name;
+        else tooltipText = name + "\n" + tooltipText;
         Tooltip tooltip = Tooltip.create(Component.literal(tooltipText));
         AbstractWidget control;
         Runnable commit = null;
-        if (current instanceof Boolean) {
+        if (current instanceof Boolean && com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(setting.path.substring(setting.path.lastIndexOf('.') + 1))) {
+            control = Button.builder(Component.literal(com.macatmovie.livingwind.wind.EntityWindPresentation.directionLabel((Boolean) current)), b -> {
+                set(setting, !(Boolean) setting.get());
+                b.setMessage(Component.literal(com.macatmovie.livingwind.wind.EntityWindPresentation.directionLabel((Boolean) setting.get())));
+                updateResetButtons();
+            }).bounds(0, 0, 150, 20).tooltip(tooltip).build();
+        } else if (current instanceof Boolean) {
             control = Button.builder(boolName((Boolean) current), b -> {
                 set(setting, !(Boolean) setting.get());
                 b.setMessage(boolName((Boolean) setting.get()));
@@ -252,7 +270,9 @@ public final class FabricSettingsScreen extends Screen {
             control = Button.builder(Component.literal(enumName(setting)), b -> {
                 Enum<?> e = (Enum<?>) setting.get();
                 Enum<?>[] candidates = (Enum<?>[]) e.getDeclaringClass().getEnumConstants();
-                Object choice = candidates[(e.ordinal() + 1) % candidates.length];
+                Object choice = e instanceof com.macatmovie.livingwind.wind.GroundedWindMode mode
+                    ? mode.nextVisible(setting == WindConfig.PLAYER_GROUNDED_WIND_MODE && WindConfig.PLAYER_DIRECTIONAL_WIND.get())
+                    : candidates[(e.ordinal() + 1) % candidates.length];
                 if (setting == ClientWindConfig.DEBUG_HUD_MODE) {
                     ClientWindConfig.setDebugHudMode((ClientWindConfig.DebugHudMode) choice);
                 } else {
@@ -306,8 +326,12 @@ public final class FabricSettingsScreen extends Screen {
         String key = setting.path;
         if (key.equals("particleWind.filter")) minecraft.setScreen(new ParticleFilterListScreen(this));
         else if (key.equals("particleWind.responseMultipliers")) minecraft.setScreen(new ParticleResponseMultiplierListScreen(this));
+        else if (key.equals("exposure.shelterBlockOverrides")) minecraft.setScreen(new ShelterBlockOverrideScreen(this));
+        else if (key.equals("entityWind.serverShelterBlockOverrides")) minecraft.setScreen(new ShelterBlockOverrideScreen(this, true));
         else if (key.equals("ambientParticles.blockEmitterOverrides")) minecraft.setScreen(new AmbientEmitterListScreen(this));
         else if (key.equals("entityWind.projectileBlacklist")) minecraft.setScreen(new ProjectileBlacklistScreen(this));
+        else if (key.equals("entityWind.entityBlacklist")) minecraft.setScreen(new EntityBlacklistScreen(this));
+        else if (key.equals("entityWind.entityMultipliers")) minecraft.setScreen(new EntityResponseMultiplierListScreen(this));
         else if (key.equals("windLeaves.leafTypeOverrides")) {
             minecraft.setScreen(new com.macatmovie.livingwind.client.gui.LeafTypeMappingScreen(this,
                 ClientWindConfig.LEAF_TYPE_OVERRIDES.get(), values -> {
@@ -320,6 +344,7 @@ public final class FabricSettingsScreen extends Screen {
 
     private static String enumName(FabricConfigSpec.ConfigValue<?> setting) {
         Enum<?> v = (Enum<?>) setting.get();
+        if (v instanceof com.macatmovie.livingwind.wind.GroundedWindMode mode) return mode.visible(setting == WindConfig.PLAYER_GROUNDED_WIND_MODE && WindConfig.PLAYER_DIRECTIONAL_WIND.get()).name();
         if (v instanceof ClientWindConfig.EclipticLeavesSource || v instanceof ClientWindConfig.FallingLeavesSource) {
             return switch (v.name()) {
                 case "LIVING_WIND" -> "Living Wind Only";
@@ -361,7 +386,7 @@ public final class FabricSettingsScreen extends Screen {
 
     private static boolean isSlider(FabricConfigSpec.ConfigValue<?> entry) {
         String key = entry.path;
-        return key.endsWith("strengthFluctuation")
+        return key.startsWith("entityWind.") || key.endsWith("strengthFluctuation")
             || key.endsWith("windImpact")
             || key.endsWith("windMultiplier")
             || key.endsWith("forceMultiplier")
@@ -480,7 +505,18 @@ public final class FabricSettingsScreen extends Screen {
         for (int i = 0; i < rows.size(); i++) {
             int y = rowY(i);
             if (y >= TOP && y + ROW_HEIGHT <= height - BOTTOM) {
-                graphics.drawString(font, rows.get(i).label, labelLeft, y + 8, 0xFFFFFF, false);
+                String label = rows.get(i).label.getString();
+                int available = Math.max(10, controlX() - labelLeft - 7);
+                if (font.width(label) <= available) {
+                    graphics.drawString(font, label, labelLeft, y + 8, 0xFFFFFF, false);
+                } else {
+                    String first = font.plainSubstrByWidth(label, available);
+                    int space = first.lastIndexOf(' ');
+                    if (space > 0) first = first.substring(0, space);
+                    String rest = label.substring(first.length()).trim();
+                    graphics.drawString(font, first, labelLeft, y + 3, 0xFFFFFF, false);
+                    graphics.drawString(font, font.plainSubstrByWidth(rest, available), labelLeft, y + 13, 0xFFFFFF, false);
+                }
             }
         }
         graphics.drawCenteredString(font, pageTitle(), width / 2, 14, 0xFFFFFF);

@@ -23,6 +23,8 @@ public final class WindConfig {
     public static final FabricConfigSpec.DoubleValue THUNDER_WEATHER_MAX_STRENGTH;
     public static final FabricConfigSpec.DoubleValue WEATHER_STRENGTH_FLUCTUATION;
     public static final FabricConfigSpec.DoubleValue CALM_DAY_CHANCE;
+    public static final FabricConfigSpec.BooleanValue BREEZY_DAYS_ENABLED;
+    public static final FabricConfigSpec.DoubleValue INTRO_GRACE_PERIOD_DAYS;
     public static final FabricConfigSpec.DoubleValue BREEZY_DAY_CHANCE;
     public static final FabricConfigSpec.DoubleValue WINDY_PERIOD_CHANCE;
     public static final FabricConfigSpec.BooleanValue GUST_CLUSTERS_ENABLED;
@@ -56,6 +58,8 @@ public final class WindConfig {
 
     public static final FabricConfigSpec.BooleanValue GLIDER_WIND_ENABLED;
     public static final FabricConfigSpec.DoubleValue GLIDER_WIND_INFLUENCE;
+    public static final FabricConfigSpec.BooleanValue IMMERSIVE_AIRCRAFT_WIND_ENABLED;
+    public static final FabricConfigSpec.DoubleValue IMMERSIVE_AIRCRAFT_WIND_INFLUENCE;
     public static final FabricConfigSpec.BooleanValue ENTITY_WIND_ENABLED;
     public static final FabricConfigSpec.BooleanValue ENTITY_WIND_CHECK_SHELTER;
     public static final FabricConfigSpec.DoubleValue ENTITY_WIND_CLEAR_WEATHER_MULTIPLIER;
@@ -64,6 +68,17 @@ public final class WindConfig {
     public static final FabricConfigSpec.BooleanValue ENTITY_WIND_PLAYERS;
     public static final FabricConfigSpec.BooleanValue ENTITY_WIND_MOBS;
     public static final FabricConfigSpec.BooleanValue ENTITY_WIND_PROJECTILES;
+    public static final FabricConfigSpec.ConfigValue<List<? extends String>> ENTITY_WIND_BLACKLIST;
+    public static final FabricConfigSpec.ConfigValue<List<? extends String>> ENTITY_WIND_BLACKLIST_EXCEPTIONS;
+    public static final FabricConfigSpec.ConfigValue<List<? extends String>> ENTITY_WIND_MULTIPLIERS;
+    public static final FabricConfigSpec.DoubleValue PLAYER_GROUND_WIND_THRESHOLD;
+    public static final FabricConfigSpec.DoubleValue PLAYER_AIR_WIND_THRESHOLD;
+    public static final FabricConfigSpec.EnumValue<com.macatmovie.livingwind.wind.GroundedWindMode> PLAYER_GROUNDED_WIND_MODE;
+    public static final FabricConfigSpec.EnumValue<com.macatmovie.livingwind.wind.GroundedWindMode> MOB_GROUNDED_WIND_MODE;
+    public static final FabricConfigSpec.DoubleValue MOB_DIRECTIONAL_MULTIPLIER;
+    public static final FabricConfigSpec.ConfigValue<List<? extends String>> SERVER_SHELTER_BLOCK_OVERRIDES;
+    public static final FabricConfigSpec.BooleanValue PLAYER_DIRECTIONAL_WIND;
+    public static final FabricConfigSpec.DoubleValue PLAYER_DIRECTIONAL_MULTIPLIER;
     public static final FabricConfigSpec.ConfigValue<List<? extends String>> ENTITY_WIND_PROJECTILE_BLACKLIST;
     public static final FabricConfigSpec.ConfigValue<List<? extends String>> ENTITY_WIND_PROJECTILE_BLACKLIST_EXCEPTIONS;
     public static final FabricConfigSpec.BooleanValue ENTITY_WIND_BOATS;
@@ -172,9 +187,20 @@ public final class WindConfig {
             )
             .translation("livingwind.config.calmDayChance")
             .defineInRange("calmDayChance", 0.09, 0.0, 1.0);
+        INTRO_GRACE_PERIOD_DAYS = b.comment(
+                "Introductory grace period for worlds where Living Wind has never run before, measured in elapsed game ticks (24000 per day).",
+                "Suppresses natural Breezy Days and scheduled Windy Periods; ordinary wind, gusts, weather and commands still work.",
+                "Zero disables it. Fractional days are supported. Reducing this value shortens an active grace period; increasing it does not restart or extend one."
+            )
+            .translation("livingwind.config.introGracePeriodDays")
+            .defineInRange("introGracePeriodDays", 3.0, 0.0, 30.0);
+        BREEZY_DAYS_ENABLED = b.comment("Enable Breezy Days. Disabling this also ends an active Breezy Day and prevents manually forcing one.")
+            .translation("livingwind.config.breezyDaysEnabled")
+            .define("breezyDaysEnabled", true);
         BREEZY_DAY_CHANCE = b.comment(
                 "Chance each day of a sustained breezy atmospheric profile (after the calm-day roll).",
-                "Calm and breezy shares are mutually exclusive; their total should not exceed 1.0."
+                "Calm and breezy shares are mutually exclusive; their total should not exceed 1.0.",
+                "Natural Breezy Days cannot occur on the day after a Breezy Day. Set this chance to zero to disable natural Breezy Days."
             )
             .translation("livingwind.config.breezyDayChance")
             .defineInRange("breezyDayChance", 0.26, 0.0, 1.0);
@@ -228,7 +254,7 @@ public final class WindConfig {
             .translation("livingwind.config.dimensionBlacklist")
             .defineListAllowEmpty("dimensionBlacklist", List.<String>of(),
                 entry -> entry instanceof String id && ResourceLocation.tryParse(id) != null);
-        DIMENSION_MODES = b.comment("Dimension modes as modid:dimension=MODE. Valid modes: NORMAL, REDUCED_GUSTY, VERY_WEAK, DISABLED. Entries override the legacy blacklist and vanilla mode values.")
+        DIMENSION_MODES = b.comment("Dimension modes as modid:dimension=MODE. Valid modes: NORMAL, STRONG, VERY_STRONG, REDUCED_GUSTY, VERY_WEAK, DISABLED. Entries override the legacy blacklist and vanilla mode values.")
             .translation("livingwind.config.dimensionModes")
             .defineListAllowEmpty("dimensionModes", List.<String>of(), entry -> WindDimensionSettings.validEntry(entry));
         DEFAULT_DIMENSION_MODE = b.comment("Wind behavior of dimensions not explicitly listed (vanilla Nether and End retain their previous modes until overridden).")
@@ -251,8 +277,21 @@ public final class WindConfig {
             .translation("livingwind.config.section.gliderWind")
             .push("gliderWind");
         GLIDER_WIND_ENABLED = b.comment("Let wind push actively gliding players and horses equipped with Icy's stabilizer. Handles headwinds, tailwinds and sideways drift without stacking normal Entity Wind.")
+            .translation("livingwind.config.gliderWindEnabled")
             .define("enabled", true);
         GLIDER_WIND_INFLUENCE = b.comment("Strength of the glider-only wind effect. 0 disables movement, 1 is balanced; higher values are stronger. The effect is smooth and capped.")
+            .translation("livingwind.config.gliderWindInfluence")
+            .defineInRange("influence", 1.0, 0.0, 3.0);
+        b.pop();
+
+        b.comment("Optional wind integration for Immersive Aircraft. Independent of ordinary Entity Wind.")
+            .translation("livingwind.config.section.immersiveAircraft")
+            .push("immersiveAircraft");
+        IMMERSIVE_AIRCRAFT_WIND_ENABLED = b.comment("Replace native random aircraft wind with Living Wind direction and turbulence while airborne. Disable to restore the mod's original wind.")
+            .translation("livingwind.config.immersiveAircraftWindEnabled")
+            .define("enabled", true);
+        IMMERSIVE_AIRCRAFT_WIND_INFLUENCE = b.comment("Scale directional drift and turbulence. 0 restores original aircraft wind; 1 is the default.")
+            .translation("livingwind.config.immersiveAircraftWindInfluence")
             .defineInRange("influence", 1.0, 0.0, 3.0);
         b.pop();
 
@@ -292,6 +331,30 @@ public final class WindConfig {
         ENTITY_WIND_PLAYER_MULTIPLIER = b.comment("Wind force on jumping/falling players. Existing playerMultiplier values are preserved. 0 disables airborne player push.")
             .translation("livingwind.config.entityWindPlayerMultiplier")
             .defineInRange("playerMultiplier", 1.0, 0.0, 5.0);
+        PLAYER_GROUND_WIND_THRESHOLD = b.comment("Minimum local wind strength for grounded player movement.")
+            .translation("livingwind.config.playerGroundWindThreshold")
+            .defineInRange("playerGroundWindThreshold", 0.0, 0.0, 5.0);
+        PLAYER_AIR_WIND_THRESHOLD = b.comment("Minimum local wind strength for airborne player movement.")
+            .translation("livingwind.config.playerAirWindThreshold")
+            .defineInRange("playerAirWindThreshold", 0.0, 0.0, 5.0);
+        PLAYER_GROUNDED_WIND_MODE = b.comment("PUSH: wind physically moves you even when stationary, including sideways. DIRECTIONAL: walking with wind speeds you up; against wind slows you down; no passive drift. BOTH: combines both effects. OFF: no grounded wind. Airborne wind is independent.")
+            .translation("livingwind.config.playerGroundedWindMode")
+            .defineEnum("playerGroundedWindMode", com.macatmovie.livingwind.wind.GroundedWindMode.PUSH);
+        MOB_GROUNDED_WIND_MODE = b.comment("PUSH: physically moves mobs. DIRECTIONAL: speeds up movement with wind and slows movement against it, without passive drift. BOTH: combines both effects. OFF: no grounded wind. Airborne wind is independent.")
+            .translation("livingwind.config.mobGroundedWindMode")
+            .defineEnum("mobGroundedWindMode", com.macatmovie.livingwind.wind.GroundedWindMode.PUSH);
+        MOB_DIRECTIONAL_MULTIPLIER = b.comment("Scale headwind/tailwind effects on grounded mobs.")
+            .translation("livingwind.config.mobDirectionalMultiplier")
+            .defineInRange("mobDirectionalMultiplier", 1.0, 0.0, 3.0);
+        SERVER_SHELTER_BLOCK_OVERRIDES = b.comment("Server-authoritative shelter block overrides, synchronized to clients. Up to 128 entries: modid:block=BLOCKING or PERMEABLE.")
+            .translation("livingwind.config.serverShelterBlockOverrides")
+            .defineListAllowEmpty("serverShelterBlockOverrides", List.of(), com.macatmovie.livingwind.wind.ShelterRules::validEntry);
+        PLAYER_DIRECTIONAL_WIND = b.comment("Legacy option: used only when grounded player wind mode is LEGACY. Replace moving-player push with directional speed influence.")
+            .translation("livingwind.config.playerDirectionalWind")
+            .define("playerDirectionalWind", false);
+        PLAYER_DIRECTIONAL_MULTIPLIER = b.comment("Strength of directional grounded movement influence.")
+            .translation("livingwind.config.playerDirectionalMultiplier")
+            .defineInRange("playerDirectionalMultiplier", 1.0, 0.0, 3.0);
         ENTITY_WIND_MOBS = b.comment("Push mobs, especially while falling or jumping. Ground movement receives only a small push.")
             .translation("livingwind.config.entityWindMobs")
             .define("mobs", true);
@@ -307,6 +370,15 @@ public final class WindConfig {
         ENTITY_WIND_PROJECTILE_MULTIPLIER = b.comment("Multiplier for wind deflection of projectiles. 0 disables the force for projectiles.")
             .translation("livingwind.config.entityWindProjectileMultiplier")
             .defineInRange("projectileMultiplier", 1.0, 0.0, 5.0);
+        ENTITY_WIND_BLACKLIST = b.comment("Extra entity IDs exempt from wind movement. Built-in protections are applied separately. Only checked when generic entity wind is enabled.")
+            .translation("livingwind.config.entityBlacklist")
+            .defineListAllowEmpty("entityBlacklist", List.<String>of(), WindConfig::validProjectileId);
+        ENTITY_WIND_BLACKLIST_EXCEPTIONS = b.comment("Built-in entity exemptions to disable after unlocking defaults in the editor. These are no longer protected from wind.")
+            .translation("livingwind.config.entityBlacklistExceptions")
+            .defineListAllowEmpty("entityBlacklistExceptions", List.<String>of(), WindConfig::validProjectileId);
+        ENTITY_WIND_MULTIPLIERS = b.comment("Per-entity wind response: modid:entity=multiplier (0 to 10).")
+            .translation("livingwind.config.entityMultipliers")
+            .defineListAllowEmpty("entityMultipliers", List.<String>of(), WindConfig::validEntityMultiplier);
         ENTITY_WIND_PROJECTILE_BLACKLIST = b.comment("Extra projectile entity IDs exempt from wind movement. Built-in protections are applied separately. Only checked when entity and projectile wind are enabled.")
             .translation("livingwind.config.projectileBlacklist")
             .defineListAllowEmpty("projectileBlacklist", List.<String>of(), WindConfig::validProjectileId);
@@ -433,6 +505,16 @@ public final class WindConfig {
             .defineInRange("syncIntervalTicks", 40, 10, 200);
         b.pop();
         SPEC = b.build();
+    }
+
+    private static boolean validEntityMultiplier(Object value) {
+        if (!(value instanceof String text)) return false;
+        int eq = text.lastIndexOf('=');
+        if (eq <= 0 || !validProjectileId(text.substring(0, eq).trim())) return false;
+        try {
+            double n = Double.parseDouble(text.substring(eq + 1).trim());
+            return Double.isFinite(n) && n >= 0.0 && n <= 10.0;
+        } catch (NumberFormatException ignored) { return false; }
     }
 
     private static boolean validProjectileId(Object value) {

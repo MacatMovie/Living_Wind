@@ -11,7 +11,9 @@ import net.minecraft.world.level.Level;
 
 /** Per-dimension atmosphere. Lookup is cached whenever the config list changes. */
 public final class WindDimensionSettings {
-    public enum Mode { NORMAL, REDUCED_GUSTY, VERY_WEAK, DISABLED }
+    public enum Mode { NORMAL, REDUCED_GUSTY, VERY_WEAK, DISABLED, STRONG, VERY_STRONG;
+        public float strengthScale() { return this == STRONG ? 2.0f : this == VERY_STRONG ? 3.0f : 1.0f; }
+    }
 
     /** Optional dimension presets. They apply at runtime without polluting the user config. */
     public static final Map<String, Mode> BUILTIN_MOD_MODES = Map.of(

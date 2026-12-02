@@ -3,6 +3,7 @@ package com.macatmovie.livingwind.network;
 import com.macatmovie.livingwind.LivingWind;
 import com.macatmovie.livingwind.client.ClientWindState;
 import com.macatmovie.livingwind.wind.WindSnapshot;
+import com.macatmovie.livingwind.server.WindSavedData;
 import com.macatmovie.livingwind.wind.WindDimensionBlacklist;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +15,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class WindNetworking {
-    private static final String PROTOCOL = "8";
+    private static final String PROTOCOL = "14";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
         new ResourceLocation(LivingWind.MOD_ID, "main"),
         () -> PROTOCOL,
@@ -63,7 +64,7 @@ public final class WindNetworking {
     public static void sendToPlayer(ServerPlayer player, WindSnapshot snapshot) {
         boolean blocked = WindDimensionBlacklist.contains(player.serverLevel());
         WindSnapshot effective = blocked ? WindDimensionBlacklist.calm(player.serverLevel().getGameTime()) : withLocalWeather(player, snapshot);
-        sendToPlayer(player, WindSyncPayload.from(effective, blocked));
+        sendToPlayer(player, WindSyncPayload.from(player, effective, blocked, blocked ? "Day Mode: wind disabled" : WindSavedData.get(player.serverLevel()).debugSummary(player.serverLevel())));
     }
 
     private static void sendToPlayer(ServerPlayer player, WindSyncPayload payload) {

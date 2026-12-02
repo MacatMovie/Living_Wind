@@ -48,7 +48,7 @@ public abstract class SupplementariesWindVaneMixin {
 
     @Inject(method = "getYaw(F)F", at = @At("RETURN"), cancellable = true, remap = false, require = 0)
     private void livingwind$steerSupplementariesVane(float partialTicks, CallbackInfoReturnable<Float> cir) {
-        if (!ClientWindConfig.SUPPLEMENTARIES_WIND_VANE_COMPAT.get() || !ClientWindState.hasServerState()) {
+        if (!ClientWindConfig.SUPPLEMENTARIES_WIND_VANE_COMPAT.get()) {
             livingwind$suppVaneInitialized = false;
             livingwind$suppVaneVelocity = 0.0f;
             livingwind$suppVaneLastFrame = Double.NaN;
@@ -60,12 +60,19 @@ public abstract class SupplementariesWindVaneMixin {
         if (level == null || !level.isClientSide()) return;
         if (level.getGameTime() < livingwind$suppVaneSpecialSpinUntil) return;
 
+        // A temporary sync interruption must not expose the native bearing.
+        if (!ClientWindState.hasServerState()) {
+            livingwind$suppVaneVelocity = 0.0f;
+            livingwind$suppVaneLastFrame = Double.NaN;
+            if (livingwind$suppVaneInitialized) cir.setReturnValue(livingwind$suppVaneYaw);
+            return;
+        }
         double frame = level.getGameTime() + Mth.clamp(partialTicks, 0.0f, 1.0f);
         double elapsed = frame - livingwind$suppVaneLastFrame;
         if (!livingwind$suppVaneInitialized || !Double.isFinite(elapsed) || elapsed < -0.5 || elapsed > 40.0) {
-            // On first render (or after an extended pause / special spin),
-            // continue from the vane's real visual bearing instead of snapping.
-            livingwind$suppVaneYaw = WindMath.normalizeDegrees(cir.getReturnValue());
+            // Only initialize from native yaw on a new tile or after a special spin.
+            if (!livingwind$suppVaneInitialized)
+                livingwind$suppVaneYaw = WindMath.normalizeDegrees(cir.getReturnValue());
             livingwind$suppVaneVelocity = 0.0f;
             livingwind$suppVaneLastFrame = frame;
             livingwind$suppVaneInitialized = true;

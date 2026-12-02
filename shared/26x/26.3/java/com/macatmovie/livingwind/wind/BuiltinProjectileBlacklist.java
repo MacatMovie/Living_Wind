@@ -6,6 +6,30 @@ import java.util.Set;
 /** Registry IDs of scripted projectiles protected from gameplay wind by default. */
 public final class BuiltinProjectileBlacklist {
     public static final List<String> IDS = List.of(
+        // Scripted effects and precision trajectories; defaults remain editable.
+        "mekanism:flame",
+        "mowziesmobs:boulder_projectile",
+        "mowziesmobs:rock_sling",
+        "mowziesmobs:boulder_platform",
+        "mowziesmobs:boulder_platform_crumbling",
+        "mowziesmobs:ice_ball",
+        "mowziesmobs:poison_ball",
+        "mowziesmobs:sunstrike",
+        "mowziesmobs:solar_beam",
+        "mowziesmobs:ice_breath",
+        "mowziesmobs:axe_attack",
+        "mowziesmobs:super_nova",
+        "mowziesmobs:fissure",
+        "mowziesmobs:fissure_piece",
+        "mowziesmobs:earth_spike",
+        "immersiveengineering:railgun_shot",
+        "immersiveengineering:revolver_shot",
+        "immersiveengineering:revolver_shot_flare",
+        "immersiveengineering:revolver_shot_homing",
+        "immersiveengineering:revolver_shot_wolfpack",
+        "immersiveengineering:skyline_hook",
+        "immersiveengineering:sawblade",
+        "immersiveengineering:chemthrower_shot",
         // Iron's Spells 'n Spellbooks
         "irons_spellbooks:magic_missile",
         "irons_spellbooks:cone_of_cold",

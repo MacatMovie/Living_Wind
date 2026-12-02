@@ -112,7 +112,7 @@ public final class RedstoneWindVaneBlock extends Block implements EntityBlock {
     /** Small, server-side version of the existing shelter heuristic, checked only 2x per second. */
     private static float shelterExposure(ServerLevel level, BlockPos pos) {
         BlockPos center = pos.above();
-        if (level.canSeeSky(center)) return 1.0f;
+        if (com.macatmovie.livingwind.wind.GameplayShelter.openSky(level, center)) return 1.0f;
         int exposed = 0;
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             boolean clear = true;
@@ -121,7 +121,7 @@ public final class RedstoneWindVaneBlock extends Block implements EntityBlock {
                 if (!level.hasChunkAt(check)) { clear = false; break; }
                 var block = level.getBlockState(check);
                 if (!block.getCollisionShape(level, check).isEmpty()) { clear = false; break; }
-                if (level.canSeeSky(check)) { exposed++; break; }
+                if (com.macatmovie.livingwind.wind.GameplayShelter.openSky(level, check)) { exposed++; break; }
             }
         }
         return exposed >= 3 ? 0.55f : exposed >= 1 ? 0.25f : 0.0f;

@@ -1,7 +1,11 @@
 package com.macatmovie.livingwind.network;
 
 import com.macatmovie.livingwind.config.WindConfig;
+import com.macatmovie.livingwind.wind.EntityWindFilter;
+import net.minecraft.server.level.ServerPlayer;
 import com.macatmovie.livingwind.wind.WindSnapshot;
+import com.macatmovie.livingwind.wind.CloudDrift;
+import com.macatmovie.livingwind.server.WindSavedData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.FriendlyByteBuf;
 
@@ -31,13 +35,56 @@ public record WindSyncPayload(
     float entityWindBoatMultiplier,
     boolean gliderWindEnabled,
     float gliderWindInfluence,
-    ResourceLocation dimensionId
+    ResourceLocation dimensionId,
+    String debugSummary,
+    boolean immersiveAircraftWindEnabled,
+    float immersiveAircraftWindInfluence,
+    float playerGroundWindThreshold,
+    float playerAirWindThreshold,
+    boolean playerDirectionalWind,
+    float playerDirectionalMultiplier,
+    String shelterRules,
+    String cloudDimension,
+    CloudDrift.Sample cloudDrift
 ) {
     public static WindSyncPayload decode(FriendlyByteBuf buf) {
         return new WindSyncPayload(
-            buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-            buf.readVarInt(), buf.readVarLong(), buf.readBoolean(),
-            buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readBoolean(), buf.readFloat(), buf.readBoolean(), buf.readFloat(), buf.readResourceLocation()
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readVarInt(),
+            buf.readVarLong(),
+            buf.readBoolean(),
+            buf.readVarInt(),
+            buf.readVarInt(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readBoolean(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readBoolean(),
+            buf.readFloat(),
+            buf.readBoolean(),
+            buf.readFloat(),
+            buf.readResourceLocation(),
+            buf.readUtf(512),
+            buf.readBoolean(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readBoolean(),
+            buf.readFloat(),
+            buf.readUtf(32767),
+            buf.readUtf(32767),
+            CloudDrift.Sample.checked(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble())
         );
     }
 
@@ -68,10 +115,23 @@ public record WindSyncPayload(
         buf.writeBoolean(gliderWindEnabled);
         buf.writeFloat(gliderWindInfluence);
         buf.writeResourceLocation(dimensionId);
+        buf.writeUtf(debugSummary, 512);
+        buf.writeBoolean(immersiveAircraftWindEnabled);
+        buf.writeFloat(immersiveAircraftWindInfluence);
+        buf.writeFloat(playerGroundWindThreshold);
+        buf.writeFloat(playerAirWindThreshold);
+        buf.writeBoolean(playerDirectionalWind);
+        buf.writeFloat(playerDirectionalMultiplier);
+        buf.writeUtf(shelterRules, 32767);
+        buf.writeUtf(cloudDimension, 32767);
+        buf.writeDouble(cloudDrift.x());
+        buf.writeDouble(cloudDrift.z());
+        buf.writeDouble(cloudDrift.vx());
+        buf.writeDouble(cloudDrift.vz());
     }
 
-    public static WindSyncPayload from(WindSnapshot s, boolean windDisabled, ResourceLocation dimensionId) {
-        int flags = (s.windyPeriod() ? 1 : 0) | (s.stormFront() ? 2 : 0)
+    public static WindSyncPayload from(ServerPlayer player, WindSnapshot s, boolean windDisabled, ResourceLocation dimensionId, String debugSummary) {
+        int flags = (WindConfig.PLAYER_GROUNDED_WIND_MODE.get().visible(WindConfig.PLAYER_DIRECTIONAL_WIND.get()).flags()) | (s.windyPeriod() ? 1 : 0) | (s.stormFront() ? 2 : 0)
             | (WindConfig.CREATE_WINDMILLS_ENABLED.get() ? 4 : 0)
             | (WindConfig.SMALL_SHIPS_WIND_ENABLED.get() ? 16 : 0)
             | (WindConfig.VALKYRIEN_SAILS_WIND_ENABLED.get() ? 512 : 0)
@@ -79,6 +139,7 @@ public record WindSyncPayload(
             | (WindConfig.ALEKI_SHIPS_WIND_ENABLED.get() ? 128 : 0)
             | (windDisabled ? 64 : 0)
             | (WindConfig.ENTITY_WIND_CHECK_SHELTER.get() ? 256 : 0);
+        var clouds = WindSavedData.get(player.serverLevel()).cloudDrift();
         return new WindSyncPayload(
             s.strength(), s.directionDegrees(), s.turbulence(), s.directionInstability(),
             s.gustStrength(), flags, s.gameTime(),
@@ -94,13 +155,23 @@ public record WindSyncPayload(
             WindConfig.ENTITY_WIND_CLEAR_WEATHER_MULTIPLIER.get().floatValue(),
             WindConfig.ENTITY_WIND_RAIN_MULTIPLIER.get().floatValue(),
             WindConfig.ENTITY_WIND_THUNDER_MULTIPLIER.get().floatValue(),
-            WindConfig.ENTITY_WIND_PLAYER_MULTIPLIER.get().floatValue(),
-            WindConfig.ENTITY_WIND_PLAYER_GROUNDED_MULTIPLIER.get().floatValue(),
+            (float)(WindConfig.ENTITY_WIND_PLAYER_MULTIPLIER.get() * EntityWindFilter.multiplier(player)),
+            (float)(WindConfig.ENTITY_WIND_PLAYER_GROUNDED_MULTIPLIER.get() * EntityWindFilter.multiplier(player)),
             WindConfig.ENTITY_WIND_ENABLED.get() && WindConfig.ENTITY_WIND_BOATS.get(),
-            WindConfig.ENTITY_WIND_BOAT_MULTIPLIER.get().floatValue(),
+            (float)(WindConfig.ENTITY_WIND_BOAT_MULTIPLIER.get() * EntityWindFilter.multiplier(player.getVehicle())),
             WindConfig.GLIDER_WIND_ENABLED.get(),
             WindConfig.GLIDER_WIND_INFLUENCE.get().floatValue(),
-            dimensionId
+            dimensionId,
+            debugSummary,
+            WindConfig.IMMERSIVE_AIRCRAFT_WIND_ENABLED.get(),
+            WindConfig.IMMERSIVE_AIRCRAFT_WIND_INFLUENCE.get().floatValue(),
+            WindConfig.PLAYER_GROUND_WIND_THRESHOLD.get().floatValue(),
+            WindConfig.PLAYER_AIR_WIND_THRESHOLD.get().floatValue(),
+            WindConfig.PLAYER_DIRECTIONAL_WIND.get(),
+            WindConfig.PLAYER_DIRECTIONAL_MULTIPLIER.get().floatValue(),
+            com.macatmovie.livingwind.wind.ShelterRules.serverWire(),
+            player.serverLevel().dimension().location().toString(),
+            windDisabled ? clouds.stationary() : clouds
         );
     }
 
@@ -113,4 +184,8 @@ public record WindSyncPayload(
     public boolean valkyrienSailsWindEnabled() { return (flags & 512) != 0; }
     public boolean smallShipsWindEnabled() { return (flags & 16) != 0; }
     public boolean alekiShipsWindEnabled() { return (flags & 128) != 0; }
+    // These integrations are Forge/NeoForge-only; no additional wire fields on Fabric.
+    public float mekanismWindFactor() { return -1.0f; }
+    public float ieWindmillFactor() { return -1.0f; }
+    public float ieGliderWindInfluence() { return 0.0f; }
 }

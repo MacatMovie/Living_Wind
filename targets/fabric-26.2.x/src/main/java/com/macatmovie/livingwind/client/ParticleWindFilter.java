@@ -626,7 +626,10 @@ public final class ParticleWindFilter {
 
     public static float particularLeafSpawnMultiplier() {
         if (!shouldSpawnParticularLeaves()) return 0.0f;
-        if (!particularLeavesCompat || !ClientWindState.hasServerState()) return 1.0f;
+        // Disabling Affect Existing Particles also disables Living Wind's density edits.
+        // The leaf-source selector above remains independent.
+        if (!enabled || !particularLeavesCompat || !ClientWindState.hasServerState()
+                || ClientWindState.dimensionWindDisabled()) return 1.0f;
         float full = Math.max(0.10f, particularLeafFullWind);
         float normalized = Mth.clamp(ClientWindState.altitudeStrength() / full, 0.0f, 1.0f);
         float curved = (float) Math.pow(normalized, 1.35);

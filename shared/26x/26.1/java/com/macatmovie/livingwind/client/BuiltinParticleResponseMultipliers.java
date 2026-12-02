@@ -12,6 +12,15 @@ import net.minecraft.resources.Identifier;
  */
 public final class BuiltinParticleResponseMultipliers {
     public static final Map<Identifier, Float> DEFAULTS = Map.ofEntries(
+        Map.entry(Identifier.tryParse("mowziesmobs:sparkle"), 0.35f),
+        Map.entry(Identifier.tryParse("mowziesmobs:vanilla_cloud_extended"), 0.35f),
+        Map.entry(Identifier.tryParse("mowziesmobs:snowflake"), 0.55f),
+        Map.entry(Identifier.tryParse("mowziesmobs:cloud_soft"), 0.3f),
+        Map.entry(Identifier.tryParse("mowziesmobs:leaf"), 0.5f),
+        Map.entry(Identifier.tryParse("mekanism:jetpack_flame"), 0.15f),
+        Map.entry(Identifier.tryParse("mekanism:jetpack_smoke"), 0.4f),
+        Map.entry(Identifier.tryParse("mekanism:radiation"), 0.25f),
+        Map.entry(Identifier.tryParse("immersiveengineering:sparks"), 0.25f),
         // Biome ambience: let genuinely airborne spores, steam and soft natural
         // particles drift without overpowering their original movement patterns.
         // Falling-leaf particle types are intentionally left at their normal wind

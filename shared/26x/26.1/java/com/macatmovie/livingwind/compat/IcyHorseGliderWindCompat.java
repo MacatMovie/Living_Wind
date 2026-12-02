@@ -89,7 +89,7 @@ public final class IcyHorseGliderWindCompat {
 
         double windX, windZ, influence;
         if (horse.level() instanceof ServerLevel level) {
-            if (!enabledOnServer() || !level.canSeeSky(horse.blockPosition().above())) return;
+            if (!enabledOnServer() || !com.macatmovie.livingwind.wind.GameplayShelter.openSky(level, horse.blockPosition().above())) return;
             var wind = WindApi.getAt(level, horse.blockPosition().above());
             windX = wind.windX();
             windZ = wind.windZ();
@@ -98,7 +98,7 @@ public final class IcyHorseGliderWindCompat {
             // Wind is added only on the controlling rider's client. Neither the
             // server nor remote observers apply a competing horizontal force.
             if (!ClientWindState.gliderWindEnabled()
-                    || !horse.level().canSeeSky(horse.blockPosition().above())) return;
+                    || !com.macatmovie.livingwind.wind.GameplayShelter.openSky(horse.level(), horse.blockPosition().above())) return;
             windX = ClientWindState.windXAt(horse.getX(), horse.getY(), horse.getZ());
             windZ = ClientWindState.windZAt(horse.getX(), horse.getY(), horse.getZ());
             influence = ClientWindState.gliderWindInfluence();

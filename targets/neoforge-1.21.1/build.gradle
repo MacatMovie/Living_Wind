@@ -17,7 +17,7 @@ repositories {
 }
 dependencies {
     compileOnly 'nonamecrackers2:simplecloudsapi-neoforge:1.4-1.21.1'
-    compileOnly 'maven.modrinth:sable:U678xqle'
+    compileOnly 'maven.modrinth:sable:fg9dTRz9' // Sable NeoForge 2.0.6
     compileOnly 'dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0'
 }
 

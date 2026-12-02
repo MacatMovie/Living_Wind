@@ -187,7 +187,7 @@ public final class DimensionSettingsScreen extends Screen {
                 if (defaults().containsKey(id) && changed == defaults().get(id)) overrides.remove(id);
                 else overrides.put(id, changed);
                 b.setMessage(Component.literal(changed.name()));
-            }).tooltip(Tooltip.create(Component.literal("Click to cycle wind mode; edited entries are saved as custom overrides.")))
+            }).tooltip(Tooltip.create(Component.literal("Click to cycle wind mode. STRONG = 2x; VERY_STRONG = 3x natural strength.")))
               .bounds(left + panelWidth - 165, y, 134, 20).build();
             dynamicButtons.add(addRenderableWidget(modeButton));
             Button.OnPress reset = b -> {

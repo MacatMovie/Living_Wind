@@ -1,6 +1,5 @@
 {
   "client": [
-    "InteractiveFoliageSwayShaderMixin",
     "FabricInteractiveFoliageLegacyShaderMixin",
     "AmbiWindSoundMixin",
     "DynamicSurroundingsWindMixin",

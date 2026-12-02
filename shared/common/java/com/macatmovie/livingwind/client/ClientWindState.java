@@ -29,6 +29,8 @@ public final class ClientWindState {
     private static volatile int altitudeMaxY = 192;
     private static volatile float altitudeMinMultiplier = 1.0f;
     private static volatile float altitudeMaxMultiplier = 1.35f;
+    private static volatile String debugSummary = "Day Mode: waiting for server";
+    public static String debugSummary() { return debugSummary; }
     private static volatile boolean windyPeriod;
     private static volatile boolean stormFront;
     private static volatile boolean createWindmillsEnabled;
@@ -44,8 +46,21 @@ public final class ClientWindState {
     private static volatile float entityWindClearWeatherMultiplier = 1.0f;
     private static volatile float entityWindRainMultiplier = 1.0f;
     private static volatile float entityWindThunderMultiplier = 1.0f;
+    private static volatile float mekanismWindFactor = -1.0f;
+    private static volatile float ieWindmillFactor = -1.0f;
+    private static volatile float ieGliderWindInfluence;
     private static volatile boolean gliderWindEnabled;
     private static volatile float gliderWindInfluence;
+    private static volatile boolean immersiveAircraftWindEnabled;
+    private static volatile float immersiveAircraftWindInfluence;
+    private static volatile float playerGroundWindThreshold = 0.0f;
+    private static volatile float playerAirWindThreshold = 0.0f;
+    private static volatile com.macatmovie.livingwind.wind.GroundedWindMode playerGroundedWindMode = com.macatmovie.livingwind.wind.GroundedWindMode.LEGACY;
+    public record CloudState(String dimension, com.macatmovie.livingwind.wind.CloudDrift.Sample sample) {}
+    private static volatile CloudState cloudState;
+    public static CloudState cloudState() { return cloudState; }
+    private static volatile boolean playerDirectionalWind = false;
+    private static volatile float playerDirectionalMultiplier = 1.0f;
     private static volatile boolean entityWindPlayers;
     private static volatile float entityWindPlayerMultiplier;
     private static volatile float entityWindPlayerGroundedMultiplier;
@@ -61,8 +76,20 @@ public final class ClientWindState {
         entityWindClearWeatherMultiplier = payload.entityWindClearWeatherMultiplier();
         entityWindRainMultiplier = payload.entityWindRainMultiplier();
         entityWindThunderMultiplier = payload.entityWindThunderMultiplier();
+        mekanismWindFactor = payload.mekanismWindFactor();
+        ieWindmillFactor = payload.ieWindmillFactor();
+        ieGliderWindInfluence = payload.ieGliderWindInfluence();
         gliderWindEnabled = payload.gliderWindEnabled();
         gliderWindInfluence = payload.gliderWindInfluence();
+        immersiveAircraftWindEnabled = payload.immersiveAircraftWindEnabled();
+        immersiveAircraftWindInfluence = payload.immersiveAircraftWindInfluence();
+        playerGroundWindThreshold = payload.playerGroundWindThreshold();
+        playerAirWindThreshold = payload.playerAirWindThreshold();
+        playerGroundedWindMode = com.macatmovie.livingwind.wind.GroundedWindMode.fromFlags(payload.flags());
+        com.macatmovie.livingwind.wind.ShelterRules.accept(payload.shelterRules());
+        cloudState = new CloudState(payload.cloudDimension(), payload.cloudDrift());
+        playerDirectionalWind = payload.playerDirectionalWind();
+        playerDirectionalMultiplier = payload.playerDirectionalMultiplier();
         entityWindPlayers = payload.entityWindPlayers();
         entityWindPlayerMultiplier = payload.entityWindPlayerMultiplier();
         entityWindPlayerGroundedMultiplier = payload.entityWindPlayerGroundedMultiplier();
@@ -74,6 +101,7 @@ public final class ClientWindState {
         turbulence = dimensionWindDisabled ? 0.0f : payload.turbulence();
         directionInstability = dimensionWindDisabled ? 0.0f : payload.directionInstability();
         gustStrength = dimensionWindDisabled ? 0.0f : payload.gustStrength();
+        debugSummary = payload.debugSummary();
         windyPeriod = payload.windyPeriod();
         stormFront = payload.stormFront();
         createWindmillsEnabled = payload.createWindmillsEnabled();
@@ -112,19 +140,37 @@ public final class ClientWindState {
     }
     public static boolean entityWindPlayers() { return entityWindPlayers && hasServerState && !dimensionWindDisabled; }
     public static float entityWindPlayerMultiplier() { return entityWindPlayerMultiplier; }
+    public static float playerGroundWindThreshold() { return playerGroundWindThreshold; }
+    public static float playerAirWindThreshold() { return playerAirWindThreshold; }
+    public static com.macatmovie.livingwind.wind.GroundedWindMode playerGroundedWindMode() { return playerGroundedWindMode; }
+    public static boolean playerDirectionalWind() { return playerDirectionalWind; }
+    public static float playerDirectionalMultiplier() { return playerDirectionalMultiplier; }
     public static float entityWindPlayerGroundedMultiplier() { return entityWindPlayerGroundedMultiplier; }
     public static boolean entityWindBoats() { return entityWindBoats && hasServerState && !dimensionWindDisabled; }
     public static float entityWindBoatMultiplier() { return entityWindBoatMultiplier; }
 
     public static void reset() {
+        debugSummary = "Day Mode: waiting for server";
         entityWindCheckShelter = true;
         entityWindClearWeatherMultiplier = 1.0f;
         entityWindRainMultiplier = 1.0f;
         entityWindThunderMultiplier = 1.0f;
+        mekanismWindFactor = -1.0f;
+        ieWindmillFactor = -1.0f;
+        ieGliderWindInfluence = 0.0f;
         gliderWindEnabled = false;
         gliderWindInfluence = 0.0f;
+        immersiveAircraftWindEnabled = false;
+        immersiveAircraftWindInfluence = 0.0f;
         entityWindPlayers = false;
         entityWindPlayerMultiplier = 0.0f;
+        playerGroundWindThreshold = 0.0f;
+        playerAirWindThreshold = 0.0f;
+        playerGroundedWindMode = com.macatmovie.livingwind.wind.GroundedWindMode.LEGACY;
+        com.macatmovie.livingwind.wind.ShelterRules.accept("");
+        cloudState = null;
+        playerDirectionalWind = false;
+        playerDirectionalMultiplier = 1.0f;
         entityWindPlayerGroundedMultiplier = 0.0f;
         entityWindBoats = false;
         entityWindBoatMultiplier = 0.0f;
@@ -174,8 +220,13 @@ public final class ClientWindState {
     public static boolean stormFront() { return stormFront; }
     public static boolean createWindmillsEnabled() { return hasServerState && !dimensionWindDisabled && createWindmillsEnabled; }
     public static boolean hasServerState() { return hasServerState; }
+    public static float ieWindmillFactor() { return hasServerState ? ieWindmillFactor : -1.0f; }
+    public static float mekanismWindFactor() { return hasServerState ? mekanismWindFactor : -1.0f; }
+    public static float ieGliderWindInfluence() { return hasServerState && !dimensionWindDisabled ? ieGliderWindInfluence : 0.0f; }
     public static boolean gliderWindEnabled() { return hasServerState && !dimensionWindDisabled && gliderWindEnabled; }
     public static float gliderWindInfluence() { return gliderWindInfluence; }
+    public static boolean immersiveAircraftWindEnabled() { return hasServerState && immersiveAircraftWindEnabled; }
+    public static float immersiveAircraftWindInfluence() { return immersiveAircraftWindInfluence; }
     public static boolean dimensionWindDisabled() { return dimensionWindDisabled; }
     public static boolean highSeasWindEnabled() { return hasServerState && !dimensionWindDisabled && highSeasWindEnabled; }
     public static boolean treasureBalloonsWindEnabled() { return hasServerState && !dimensionWindDisabled && treasureBalloonsWindEnabled; }

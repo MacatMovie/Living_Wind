@@ -4,6 +4,8 @@ import com.macatmovie.livingwind.config.WindConfig;
 import com.macatmovie.livingwind.compat.SeasonalWindCompat;
 import com.macatmovie.livingwind.wind.WindDimensionSettings;
 import com.macatmovie.livingwind.wind.GustPulse;
+import com.macatmovie.livingwind.wind.DailyWindProfile;
+import java.util.Locale;
 import com.macatmovie.livingwind.wind.WindMath;
 import com.macatmovie.livingwind.wind.WeatherWindProfiles;
 import com.macatmovie.livingwind.wind.WindSnapshot;
@@ -52,7 +54,18 @@ public final class WindSavedData extends SavedData {
     private long clusterEndTick = -1L;
     private long clusterCooldownUntilTick = 0L;
 
+    // Only the overworld's installation clock is authoritative across dimensions.
+    // MIN_VALUE = new unsaved world, -1 = established/finished/disabled.
+    private long introGraceStartTick = Long.MIN_VALUE;
+    private long introGraceEndTick = Long.MIN_VALUE;
     private long profileDay = Long.MIN_VALUE;
+    private DailyWindProfile dailyProfile = DailyWindProfile.ORDINARY;
+    private boolean dailyProfileForced = false;
+    private long lastBreezyDay = Long.MIN_VALUE;
+    // Diagnostic samples of the actual simulation factors, not extra simulation state.
+    private float debugTimeMultiplier = 1.0f, debugSeasonMultiplier = 1.0f;
+    private float debugRawStrength, debugWeatherBias, debugStormBoost, debugFrontBoost;
+    private boolean debugWeatherRanges;
     private float dailyBaseOffset = 0.0f;
     private float nightMultiplier = 0.68f;
     private boolean dayHasWindyPeriod = false;
@@ -70,6 +83,11 @@ public final class WindSavedData extends SavedData {
     // Normal weather simulation continues underneath, ready to resume on expiry.
     private long forcedStrengthEndTick = -1L;
     private float forcedStrength = 0.0f;
+    private static final long STRENGTH_RETURN_TICKS = 100L;
+    private boolean restoredStrengthOverride = false;
+    private boolean legacyStrengthRecovery = false;
+    private float localWeatherInfluence = 1.0f;
+    private long forcedDirectionEndTick = -1L;
 
     private boolean stormFrontChecked = false;
     private boolean stormFrontPlanned = false;
@@ -77,6 +95,10 @@ public final class WindSavedData extends SavedData {
     private float upcomingStormBoost = 0.0f;
     private float activeStormBoost = 0.0f;
     private boolean wasRaining = false;
+
+    private volatile com.macatmovie.livingwind.wind.CloudDrift.Sample cloudDrift = com.macatmovie.livingwind.wind.CloudDrift.Sample.ZERO;
+    private long lastCloudTick = Long.MIN_VALUE;
+    public com.macatmovie.livingwind.wind.CloudDrift.Sample cloudDrift() { return cloudDrift; }
 
     private float effectiveStrength = 0.0f;
     private float effectiveDirection = 0.0f;
@@ -97,6 +119,11 @@ public final class WindSavedData extends SavedData {
 
     public static WindSavedData load(CompoundTag tag) {
         WindSavedData d = new WindSavedData();
+        // A pre-v1.4.2 saved state is an established world, not a first installation.
+        d.introGraceStartTick = (tag.contains("IntroGraceStartTick") ? tag.getLong("IntroGraceStartTick") : -1L);
+        d.introGraceEndTick = (tag.contains("IntroGraceEndTick") ? tag.getLong("IntroGraceEndTick") : -1L);
+        d.forcedDirectionEndTick = (tag.contains("ForcedDirectionEndTick") ? tag.getLong("ForcedDirectionEndTick") : -1L);
+        d.legacyStrengthRecovery = !tag.getBoolean("IndependentStrengthOverride");
         d.baseStrength = tag.getFloat("BaseStrength");
         d.targetBaseStrength = tag.getFloat("TargetBaseStrength");
         d.baseDirection = tag.getFloat("BaseDirection");
@@ -134,6 +161,10 @@ public final class WindSavedData extends SavedData {
         }
         d.profileDay = tag.getLong("ProfileDay");
         d.dailyBaseOffset = tag.getFloat("DailyBaseOffset");
+        d.dailyProfile = DailyWindProfile.fromSavedId(tag.contains("DailyProfile") ? tag.getInt("DailyProfile") : -1, d.dailyBaseOffset);
+        long legacyLastBreezy = d.dailyProfile == DailyWindProfile.BREEZY ? d.profileDay : Long.MIN_VALUE;
+        d.lastBreezyDay = tag.contains("LastBreezyDay") ? tag.getLong("LastBreezyDay") : legacyLastBreezy;
+        d.dailyProfileForced = tag.getBoolean("DailyProfileForced");
         d.nightMultiplier = tag.getFloat("NightMultiplier");
         d.dayHasWindyPeriod = tag.getBoolean("HasWindyPeriod");
         d.windyStartDayTick = tag.getInt("WindyStart");
@@ -143,17 +174,28 @@ public final class WindSavedData extends SavedData {
         d.manualWindyBoost = tag.getFloat("ManualWindyBoost");
         d.forcedStrengthEndTick = tag.contains("ForcedStrengthEndTick") ? tag.getLong("ForcedStrengthEndTick") : -1L;
         d.forcedStrength = Mth.clamp(tag.getFloat("ForcedStrength"), 0.0f, 2.5f);
+        d.restoredStrengthOverride = d.forcedStrengthEndTick >= 0L;
         d.stormFrontChecked = tag.getBoolean("StormFrontChecked");
         d.stormFrontPlanned = tag.getBoolean("StormFrontPlanned");
         d.stormFrontBoost = tag.getFloat("StormFrontBoost");
         d.upcomingStormBoost = tag.getFloat("UpcomingStormBoost");
         d.activeStormBoost = tag.getFloat("ActiveStormBoost");
         d.wasRaining = tag.getBoolean("WasRaining");
+        d.cloudDrift = com.macatmovie.livingwind.wind.CloudDrift.Sample.checked(tag.getDouble("CloudX"), tag.getDouble("CloudZ"), tag.getDouble("CloudVX"), tag.getDouble("CloudVZ"));
         return d;
     }
 
     @Override
     public CompoundTag save(CompoundTag tag) {
+        var clouds = cloudDrift;
+        tag.putDouble("CloudX", clouds.x());
+        tag.putDouble("CloudZ", clouds.z());
+        tag.putDouble("CloudVX", clouds.vx());
+        tag.putDouble("CloudVZ", clouds.vz());
+        tag.putLong("IntroGraceStartTick", introGraceStartTick);
+        tag.putLong("IntroGraceEndTick", introGraceEndTick);
+        tag.putLong("ForcedDirectionEndTick", forcedDirectionEndTick);
+        tag.putBoolean("IndependentStrengthOverride", !legacyStrengthRecovery);
         tag.putFloat("BaseStrength", baseStrength);
         tag.putFloat("TargetBaseStrength", targetBaseStrength);
         tag.putFloat("BaseDirection", baseDirection);
@@ -192,6 +234,9 @@ public final class WindSavedData extends SavedData {
         tag.put("OverlappingGusts", tails);
         tag.putLong("ProfileDay", profileDay);
         tag.putFloat("DailyBaseOffset", dailyBaseOffset);
+        tag.putInt("DailyProfile", dailyProfile.ordinal());
+        tag.putLong("LastBreezyDay", lastBreezyDay);
+        tag.putBoolean("DailyProfileForced", dailyProfileForced);
         tag.putFloat("NightMultiplier", nightMultiplier);
         tag.putBoolean("HasWindyPeriod", dayHasWindyPeriod);
         tag.putInt("WindyStart", windyStartDayTick);
@@ -210,12 +255,56 @@ public final class WindSavedData extends SavedData {
         return tag;
     }
 
+    /** Installation clock is shared by every dimension and independent of daylight time. */
+    private long graceTicksRemaining(ServerLevel level) {
+        WindSavedData clock = get(level.getServer().overworld());
+        long now = level.getGameTime();
+        long configured = Math.round(WindConfig.INTRO_GRACE_PERIOD_DAYS.get() * 24000.0);
+        if (clock.introGraceEndTick == Long.MIN_VALUE) {
+            clock.introGraceStartTick = now;
+            clock.introGraceEndTick = configured > 0L ? now + configured : -1L;
+            clock.setDirty();
+        }
+        if (clock.introGraceEndTick < 0L) return 0L;
+        long capped = Math.min(clock.introGraceEndTick, clock.introGraceStartTick + configured);
+        long end = capped > now ? capped : -1L;
+        if (end != clock.introGraceEndTick) {
+            clock.introGraceEndTick = end;
+            clock.setDirty();
+        }
+        return end < 0L ? 0L : end - now;
+    }
+
+    private void recoverLegacyStrength(long now) {
+        if (!legacyStrengthRecovery) return;
+        legacyStrengthRecovery = false;
+        float min = WindConfig.MIN_BASE_STRENGTH.get().floatValue();
+        float max = Math.max(min, WindConfig.MAX_BASE_STRENGTH.get().floatValue());
+        // The old command wrote its value into both natural base fields. A saved lock
+        // or out-of-range base/target is evidence that the old state needs recovery.
+        if (restoredStrengthOverride || !Float.isFinite(baseStrength) || !Float.isFinite(targetBaseStrength)
+                || baseStrength > max || targetBaseStrength > max || baseStrength < min || targetBaseStrength < min
+                || (forcedStrength > 0.0f && (Math.abs(baseStrength - forcedStrength) < 0.0001f
+                    || Math.abs(targetBaseStrength - forcedStrength) < 0.0001f))) {
+            baseStrength = targetBaseStrength = (min + max) * 0.5f;
+            nextTargetTick = now;
+        }
+        setDirty();
+    }
+
     public void tick(ServerLevel level) {
         long now = level.getGameTime();
-        // Check expiry before any dimension/weather early return. In particular, a forced
-        // command must work even when natural wind is disabled for a dimension.
-        if (forcedStrengthEndTick >= 0L && now >= forcedStrengthEndTick) {
+        recoverLegacyStrength(now);
+        graceTicksRemaining(level);
+        // Expire saved overrides even when this dimension has no natural wind.
+        if (forcedStrengthEndTick >= 0L && now >= forcedStrengthEndTick + STRENGTH_RETURN_TICKS) {
             forcedStrengthEndTick = -1L;
+            restoredStrengthOverride = false;
+            setDirty();
+        }
+        if (forcedDirectionEndTick >= 0L && now >= forcedDirectionEndTick) {
+            forcedDirectionEndTick = -1L;
+            nextTargetTick = Math.min(nextTargetTick, now);
             setDirty();
         }
         boolean forceStrength = forcedStrengthEndTick > now;
@@ -234,11 +323,6 @@ public final class WindSavedData extends SavedData {
         boolean weakEnd = dimensionMode == WindDimensionSettings.Mode.VERY_WEAK;
 
 
-        if (profileDay == Long.MIN_VALUE) {
-            phaseA = random.nextFloat() * (float) (Math.PI * 2.0);
-            phaseB = random.nextFloat() * (float) (Math.PI * 2.0);
-            baseDirection = targetDirection = random.nextFloat() * 360.0f;
-        }
 
         SeasonalWindCompat.Snapshot season = WindConfig.SEASONAL_WIND_ENABLED.get()
             ? SeasonalWindCompat.snapshot(level) : null;
@@ -329,10 +413,17 @@ public final class WindSavedData extends SavedData {
         if (reducedNether) raw *= 0.53f;
         if (weakEnd) raw *= 0.08f;
         raw += effectiveGust * (reducedNether ? 1.55f : 1.0f);
+        debugTimeMultiplier = timeMultiplier;
+        debugSeasonMultiplier = seasonalFactor;
+        debugRawStrength = raw;
+        debugWeatherRanges = weatherRangesActive;
+        debugWeatherBias = weatherBias;
+        debugStormBoost = activeStormBoost;
+        debugFrontBoost = effectiveStormFront ? stormFrontBoost : 0.0f;
         float simulatedStrength = Mth.clamp(raw, 0.0f, WindConfig.MAX_EFFECTIVE_STRENGTH.get().floatValue());
         // A final global scale keeps every consumer on the same stronger/weaker wind model: HUD,
         // particle drift, ambient motes and future gameplay/API integrations all receive this value.
-        effectiveStrength = simulatedStrength * WindConfig.GLOBAL_STRENGTH_MULTIPLIER.get().floatValue();
+        effectiveStrength = simulatedStrength * WindConfig.GLOBAL_STRENGTH_MULTIPLIER.get().floatValue() * dimensionMode.strengthScale();
 
         float directionWander = (
             (float) Math.sin(now * 0.014 + phaseB) * (8.0f + directionInstability * 28.0f) +
@@ -344,9 +435,22 @@ public final class WindSavedData extends SavedData {
         // Command strength takes final precedence, including over gust clusters, windy
         // periods, rain/thunder, storm fronts, nighttime and GLOBAL_STRENGTH_MULTIPLIER.
         // Do not report a gust contribution that would imply extra force while locked.
+        localWeatherInfluence = 1.0f;
         if (forceStrength) {
             effectiveStrength = forcedStrength;
             effectiveGust = 0.0f;
+            localWeatherInfluence = 0.0f;
+        } else if (forcedStrengthEndTick >= 0L) {
+            float progress = Mth.clamp((now - forcedStrengthEndTick) / (float) STRENGTH_RETURN_TICKS, 0.0f, 1.0f);
+            float blend = progress * progress * (3.0f - 2.0f * progress);
+            effectiveStrength = Mth.lerp(blend, forcedStrength, effectiveStrength);
+            effectiveGust *= blend;
+            localWeatherInfluence = blend;
+        }
+        if (lastCloudTick != now) {
+            cloudDrift = com.macatmovie.livingwind.wind.CloudDrift.step(cloudDrift, effectiveStrength, effectiveDirection);
+            lastCloudTick = now;
+            setDirty();
         }
     }
 
@@ -356,14 +460,12 @@ public final class WindSavedData extends SavedData {
      * Repeating the command replaces the strength and restarts the countdown.
      */
     public void commandPushStrength(float value, long now) {
+        recoverLegacyStrength(now);
         float clamped = Mth.clamp(value, 0.0f, 2.5f);
         forcedStrength = clamped;
         forcedStrengthEndTick = now + 600L;
-        // Retain the requested value in the background too, preventing an abrupt snap
-        // back to the pre-command base wind when the override expires.
-        baseStrength = clamped;
-        targetBaseStrength = clamped;
-        nextTargetTick = now + 600L;
+        // Natural base/targets and their scheduler are deliberately untouched.
+        restoredStrengthOverride = false;
         setDirty();
     }
 
@@ -372,7 +474,7 @@ public final class WindSavedData extends SavedData {
         float normalized = WindMath.normalizeDegrees(degrees);
         baseDirection = normalized;
         targetDirection = normalized;
-        nextTargetTick = Math.max(nextTargetTick, now + 600L);
+        forcedDirectionEndTick = now + 600L;
         setDirty();
     }
 
@@ -411,7 +513,9 @@ public final class WindSavedData extends SavedData {
 
     /** Clear test gust/event state and ask the natural system for a fresh target on the next tick. */
     public void commandReturnToNatural(long now) {
-        forcedStrengthEndTick = -1L;
+        if (forcedStrengthEndTick > now) forcedStrengthEndTick = now;
+        forcedDirectionEndTick = -1L;
+        restoredStrengthOverride = false;
         manualWindyEndTick = -1L;
         manualWindyBoost = 0.0f;
         cancelCluster();
@@ -428,12 +532,104 @@ public final class WindSavedData extends SavedData {
         setDirty();
     }
 
+    /** Force only the daily atmospheric profile until the next day; shorter events are independent. */
+    public boolean commandDailyProfile(ServerLevel level, DailyWindProfile profile) {
+        if (profile == DailyWindProfile.BREEZY && !WindConfig.BREEZY_DAYS_ENABLED.get()) return false;
+        if (WindDimensionSettings.mode(level) == WindDimensionSettings.Mode.DISABLED) return false;
+        RandomSource random = level.getRandom();
+        long day = Math.floorDiv(level.getDayTime(), 24000L);
+        // Initialize normally before changing an existing profile. Keep the night's multiplier.
+        updateDailyProfile(level, random);
+        dailyProfile = profile;
+        dailyProfileForced = true;
+        dailyBaseOffset = (random.nextFloat() - random.nextFloat()) * 0.045f;
+        if (profile == DailyWindProfile.BREEZY) {
+            dailyBaseOffset += 0.30f + random.nextFloat() * 0.10f;
+            lastBreezyDay = day;
+        } else if (profile == DailyWindProfile.CALM) {
+            dailyBaseOffset -= 0.17f + random.nextFloat() * 0.16f;
+            // As with a naturally calm day, suppress its scheduled (not manual) windy period.
+            dayHasWindyPeriod = false;
+            windyStartDayTick = windyEndDayTick = 0;
+            windyBoost = 0.0f;
+        }
+        setDirty();
+        return true;
+    }
+
+    public boolean commandRegenerateDailyProfile(ServerLevel level) {
+        if (WindDimensionSettings.mode(level) == WindDimensionSettings.Mode.DISABLED) return false;
+        generateDailyProfile(Math.floorDiv(level.getDayTime(), 24000L), level.getRandom(), graceTicksRemaining(level) > 0L);
+        return true;
+    }
+
+    public DailyWindProfile commandCurrentDailyProfile() { return dailyProfile; }
+
+    private String debugScheduledWind(long dayTime) {
+        if (!dayHasWindyPeriod) return "none";
+        int t = (int) Math.floorMod(dayTime, 24000L);
+        if (isWindyPeriod(dayTime)) {
+            int remaining = windyEndDayTick - t;
+            if (remaining < 0) remaining += 24000;
+            return String.format(Locale.ROOT, "+%.2f, ends in %.0fs", windyBoost, remaining / 20.0f);
+        }
+        if (t < windyStartDayTick) return String.format(Locale.ROOT, "+%.2f, starts in %.0fs", windyBoost, (windyStartDayTick - t) / 20.0f);
+        return "finished";
+    }
+
+    /** Compact server-authoritative diagnostic lines, sampled with the regular wind sync. */
+    public String debugSummary(ServerLevel level) {
+        return debugSummary(level, true);
+    }
+
+    public String debugSummary(ServerLevel level, boolean includeGrace) {
+        if (WindDimensionSettings.mode(level) == WindDimensionSettings.Mode.DISABLED) return "Day Mode: wind disabled";
+        long dayTime = level.getDayTime();
+        if (profileDay != Math.floorDiv(dayTime, 24000L)) return "Day Mode: awaiting simulation";
+        long now = level.getGameTime();
+        String profile = String.format(Locale.ROOT, "Day Mode: %s%s (%+.2f, %ds left)", dailyProfile.name(),
+            dailyProfileForced ? " [manual]" : "", dailyBaseOffset, (24000L - Math.floorMod(dayTime, 24000L) + 19L) / 20L);
+        long grace = graceTicksRemaining(level);
+        if (includeGrace && grace > 0L) profile += String.format(Locale.ROOT, " | Grace %dm %02ds", grace / 1200L, (grace / 20L) % 60L);
+        String base = String.format(Locale.ROOT, "Base %.2f -> %.2f | Night x%.2f", baseStrength, targetBaseStrength, debugTimeMultiplier);
+        String scheduled = "Scheduled: " + debugScheduledWind(dayTime);
+        long manual = commandManualWindyTicksRemaining(now), forced = commandForcedStrengthTicksRemaining(now);
+        String overrides = String.format(Locale.ROOT, "Forced period: %s | Lock: %s",
+            manual > 0 ? String.format(Locale.ROOT, "+%.2f/%ds", manualWindyBoost, (manual + 19L) / 20L) : "off",
+            forced > 0 ? String.format(Locale.ROOT, "%.2f/%ds%s", forcedStrength, (forced + 19L) / 20L,
+                restoredStrengthOverride ? " [restored]" : "")
+                : forcedStrengthEndTick >= 0L && now < forcedStrengthEndTick + STRENGTH_RETURN_TICKS ? (restoredStrengthOverride ? "returning [restored]" : "returning") : "off");
+        return profile + "\n" + base + "\n" + scheduled + "\n" + overrides;
+    }
+
+    public String debugFactors(ServerLevel level) {
+        if (WindDimensionSettings.mode(level) == WindDimensionSettings.Mode.DISABLED) return "Wind disabled in this dimension.";
+        long day = Math.floorDiv(level.getDayTime(), 24000L);
+        return String.format(Locale.ROOT,
+            "Night x%.2f (now x%.2f) | season x%.2f | global x%.2f | dimension %s x%.2f\nRaw %.2f | pre-scale cap %.2f | weather: %s\nStorm +%.2f | front +%.2f | tomorrow Breezy cooldown: %s\nGrace period: %s | Breezy Days: %s",
+            nightMultiplier, debugTimeMultiplier, debugSeasonMultiplier, WindConfig.GLOBAL_STRENGTH_MULTIPLIER.get().floatValue(),
+            WindDimensionSettings.mode(level).name(), WindDimensionSettings.mode(level).strengthScale(),
+            debugRawStrength, WindConfig.MAX_EFFECTIVE_STRENGTH.get().floatValue(),
+            debugWeatherRanges ? "custom ranges" : String.format(Locale.ROOT, "bonus +%.2f", debugWeatherBias),
+            debugStormBoost, debugFrontBoost, DailyWindProfile.breezyAllowed(day + 1L, lastBreezyDay) ? "no" : "yes",
+            formatGraceDays(graceTicksRemaining(level)),
+            WindConfig.BREEZY_DAYS_ENABLED.get() ? "enabled" : "disabled");
+    }
+
+    private static String formatGraceDays(long ticks) {
+        if (ticks <= 0L) return "inactive";
+        // Round up to avoid displaying zero while the period is still active.
+        return String.format(Locale.ROOT, "%.2f days remaining", Math.ceil(ticks / 240.0) / 100.0);
+    }
+
     public float commandBaseStrength() { return baseStrength; }
     public float commandTargetBaseStrength() { return targetBaseStrength; }
     public float commandBaseDirection() { return baseDirection; }
     public long commandManualWindyTicksRemaining(long now) { return Math.max(0L, manualWindyEndTick - now); }
     public long commandForcedStrengthTicksRemaining(long now) { return Math.max(0L, forcedStrengthEndTick - now); }
     public float commandForcedStrength() { return forcedStrength; }
+    /** Natural contribution weight for optional player-local weather adjustments. */
+    public float naturalWeatherInfluence() { return localWeatherInfluence; }
 
     private void chooseNewTargets(ServerLevel level, RandomSource random, long now) {
         float min = WindConfig.MIN_BASE_STRENGTH.get().floatValue();
@@ -459,7 +655,7 @@ public final class WindSavedData extends SavedData {
         float maxTurn = 18.0f + targetDirectionInstability * 85.0f;
         float delta = (random.nextFloat() - random.nextFloat()) * maxTurn;
         if (WindDimensionSettings.mode(level) == WindDimensionSettings.Mode.VERY_WEAK) delta *= 0.10f;
-        targetDirection = (!(WindDimensionSettings.mode(level) == WindDimensionSettings.Mode.VERY_WEAK)
+        if (forcedDirectionEndTick <= now) targetDirection = (!(WindDimensionSettings.mode(level) == WindDimensionSettings.Mode.VERY_WEAK)
             && random.nextFloat() < 0.025f)
             ? random.nextFloat() * 360.0f
             : WindMath.normalizeDegrees(targetDirection + delta);
@@ -615,23 +811,46 @@ public final class WindSavedData extends SavedData {
 
     private void updateDailyProfile(ServerLevel level, RandomSource random) {
         long day = Math.floorDiv(level.getDayTime(), 24000L);
-        if (day == profileDay) return;
-        profileDay = day;
+        boolean grace = graceTicksRemaining(level) > 0L;
+        if (day != profileDay) {
+            generateDailyProfile(day, random, grace);
+            return;
+        }
+        // Live config changes must not leave an active disabled event in the saved profile.
+        if (dailyProfile == DailyWindProfile.BREEZY && (!WindConfig.BREEZY_DAYS_ENABLED.get()
+                || (!dailyProfileForced && (grace || WindConfig.BREEZY_DAY_CHANCE.get() <= 0.0)))) {
+            dailyProfile = DailyWindProfile.ORDINARY;
+            dailyProfileForced = false;
+            dailyBaseOffset = (random.nextFloat() - random.nextFloat()) * 0.045f;
+            setDirty();
+        }
+        if (dayHasWindyPeriod && (grace || WindConfig.WINDY_PERIOD_CHANCE.get() <= 0.0)) {
+            dayHasWindyPeriod = false;
+            windyStartDayTick = windyEndDayTick = 0;
+            windyBoost = 0.0f;
+            setDirty();
+        }
+    }
 
-        // A shared daily atmosphere makes sunny days feel distinct rather than constantly
-        // returning to the same gentle middle range. Calm and breezy profiles are exclusive.
-        // They affect ordinary background wind only; thunderstorms, commands and gusts still work.
+    private void generateDailyProfile(long day, RandomSource random, boolean grace) {
+        if (profileDay == Long.MIN_VALUE) {
+            phaseA = random.nextFloat() * (float) (Math.PI * 2.0);
+            phaseB = random.nextFloat() * (float) (Math.PI * 2.0);
+            baseDirection = targetDirection = random.nextFloat() * 360.0f;
+        }
+        profileDay = day;
+        dailyProfileForced = false;
         dailyBaseOffset = (random.nextFloat() - random.nextFloat()) * 0.045f;
-        float profileRoll = random.nextFloat();
-        float calmChance = WindConfig.CALM_DAY_CHANCE.get().floatValue();
-        float breezyChance = WindConfig.BREEZY_DAY_CHANCE.get().floatValue();
-        boolean calmDay = profileRoll < calmChance;
+        dailyProfile = DailyWindProfile.roll(random.nextFloat(),
+            WindConfig.CALM_DAY_CHANCE.get().floatValue(),
+            grace || !WindConfig.BREEZY_DAYS_ENABLED.get() ? 0.0f : WindConfig.BREEZY_DAY_CHANCE.get().floatValue(), day, lastBreezyDay);
+        boolean calmDay = dailyProfile == DailyWindProfile.CALM;
         if (calmDay) {
             dailyBaseOffset -= 0.17f + random.nextFloat() * 0.16f;
-        } else if (profileRoll < Math.min(1.0f, calmChance + breezyChance)) {
+        } else if (dailyProfile == DailyWindProfile.BREEZY) {
             dailyBaseOffset += 0.30f + random.nextFloat() * 0.10f;
+            lastBreezyDay = day;
         } else if (random.nextFloat() < 0.12f) {
-            // Keep the occasional mildly windier day from the original simulation.
             dailyBaseOffset += 0.08f + random.nextFloat() * 0.13f;
         }
 
@@ -649,7 +868,7 @@ public final class WindSavedData extends SavedData {
 
         // Scheduled high-wind spells cannot overwrite a naturally calm day's identity.
         // A user-triggered windy spell and incoming weather can still override it.
-        dayHasWindyPeriod = !calmDay && random.nextFloat() < WindConfig.WINDY_PERIOD_CHANCE.get();
+        dayHasWindyPeriod = !grace && !calmDay && random.nextFloat() < WindConfig.WINDY_PERIOD_CHANCE.get();
         if (dayHasWindyPeriod) {
             int minDuration = WindConfig.WINDY_PERIOD_MIN_TICKS.get();
             int maxDuration = Math.max(minDuration, WindConfig.WINDY_PERIOD_MAX_TICKS.get());
@@ -797,8 +1016,8 @@ public final class WindSavedData extends SavedData {
     /** Only used for Simple Clouds' player-local weather; public WindApi stays unchanged. */
     public float localWeatherRangeDifference(float localRain, float localThunder) {
         if (!weatherRangesActive) return 0.0f;
-        return WeatherWindProfiles.sample(weatherRangePosition, localRain, localThunder)
-            - WeatherWindProfiles.sample(weatherRangePosition, weatherGlobalRain, weatherGlobalThunder);
+        return localWeatherInfluence * (WeatherWindProfiles.sample(weatherRangePosition, localRain, localThunder)
+            - WeatherWindProfiles.sample(weatherRangePosition, weatherGlobalRain, weatherGlobalThunder));
     }
 
     public WindSnapshot snapshot(long gameTime) {

@@ -54,5 +54,75 @@
     "java": 25,
     "gradle": "9.5.1",
     "status": "migration-pass-2-awaiting-compile"
+  },
+  "neoforge-1.21.1-client": {
+    "family": "neoforge-1.21.1",
+    "java": 21,
+    "gradle": "8.14.4",
+    "edition": "client",
+    "status": "prototype-tested-ui-change-awaiting-compile"
+  },
+  "forge-1.20.1-client": {
+    "family": "forge-1.20.1",
+    "java": 17,
+    "gradle": "8.8",
+    "edition": "client",
+    "status": "source-port-awaiting-compile"
+  },
+  "fabric-1.20.1-client": {
+    "family": "fabric-1.20.1",
+    "java": 21,
+    "gradle": "8.14.4",
+    "edition": "client",
+    "status": "source-port-awaiting-compile"
+  },
+  "fabric-1.21.1-client": {
+    "family": "fabric-1.21.1",
+    "java": 21,
+    "gradle": "8.14.4",
+    "edition": "client",
+    "status": "source-port-awaiting-compile"
+  },
+  "neoforge-26.1.x-client": {
+    "family": "neoforge-26.1.x",
+    "java": 25,
+    "gradle": "9.2.1",
+    "status": "source-port-awaiting-compile",
+    "edition": "client"
+  },
+  "fabric-26.1.x-client": {
+    "family": "fabric-26.1.x",
+    "java": 25,
+    "gradle": "9.5.1",
+    "status": "source-port-awaiting-compile",
+    "edition": "client"
+  },
+  "neoforge-26.2.x-client": {
+    "family": "neoforge-26.2.x",
+    "java": 25,
+    "gradle": "9.2.1",
+    "status": "source-port-awaiting-compile",
+    "edition": "client"
+  },
+  "fabric-26.2.x-client": {
+    "family": "fabric-26.2.x",
+    "java": 25,
+    "gradle": "9.5.1",
+    "status": "source-port-awaiting-compile",
+    "edition": "client"
+  },
+  "neoforge-26.3.x-client": {
+    "family": "neoforge-26.3.x",
+    "java": 25,
+    "gradle": "9.2.1",
+    "status": "source-port-awaiting-compile",
+    "edition": "client"
+  },
+  "fabric-26.3.x-client": {
+    "family": "fabric-26.3.x",
+    "java": 25,
+    "gradle": "9.5.1",
+    "status": "source-port-awaiting-compile",
+    "edition": "client"
   }
 }

@@ -11,8 +11,9 @@ assignees: MacatMovie
 A clear and concise description of what the bug is.
 
 **Version:**
- - Minecaft: 
+ - Minecraft: 
  - Modloader: 
+ - Living Wind Edition (Original / Client Edition):
  - Mod Version: 
 
 **Steps to reproduce the behavior:**
@@ -20,5 +21,5 @@ A clear and concise description of what the bug is.
 2.
 3.
 
-**Screenshots:**
-If applicable, add screenshots to help explain your problem.
+**Screenshots / Videos:**
+If applicable, add screenshots or a video to help explain your problem.

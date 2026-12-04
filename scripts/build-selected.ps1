@@ -20,6 +20,16 @@ $map = [ordered]@{
     'H' = 'fabric-26.2.x'
     'I' = 'neoforge-26.3.x'
     'J' = 'fabric-26.3.x'
+    'K' = 'neoforge-1.21.1-client'
+    'L' = 'forge-1.20.1-client'
+    'M' = 'fabric-1.20.1-client'
+    'N' = 'fabric-1.21.1-client'
+    'O' = 'neoforge-26.1.x-client'
+    'P' = 'fabric-26.1.x-client'
+    'Q' = 'neoforge-26.2.x-client'
+    'R' = 'fabric-26.2.x-client'
+    'S' = 'neoforge-26.3.x-client'
+    'T' = 'fabric-26.3.x-client'
 }
 
 # Accept A, A,C, A C, or AC. Each letter builds one target.
@@ -28,7 +38,7 @@ $targets = New-Object System.Collections.Generic.List[string]
 $invalid = New-Object System.Collections.Generic.List[string]
 
 foreach ($token in $tokens) {
-    if ($token -notmatch '^[A-J]+$') {
+    if ($token -notmatch '^[A-T]+$') {
         $invalid.Add($token)
         continue
     }
@@ -41,7 +51,7 @@ foreach ($token in $tokens) {
 # Refuse an invalid selection instead of silently building only part of it.
 if ($targets.Count -eq 0 -or $invalid.Count -gt 0) {
     Write-Host ""
-    Write-Host "Choose A through J (multiple letters are allowed)." -ForegroundColor Red
+    Write-Host "Choose A through T (multiple letters are allowed)." -ForegroundColor Red
     if ($invalid.Count -gt 0) {
         Write-Host ("Unknown selection(s): " + ($invalid -join ', ')) -ForegroundColor Red
     }

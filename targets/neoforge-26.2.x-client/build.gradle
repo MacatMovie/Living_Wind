@@ -1,0 +1,101 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.nio.charset.StandardCharsets
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+}
+// Legacy Sable and Simple Clouds compile dependencies are not used on 26.x.
+
+version = mod_version
+group = mod_group_id
+base { archivesName = "LivingWind-ClientEdition-NeoForge-${minecraft_display_version}" }
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// Shared, byte-identical Living Wind sources/resources used by both maintained targets.
+def repositoryRoot = file('../..')
+def manifestFile = file('edition-sources.json')
+def manifest = new JsonSlurper().parse(manifestFile)
+def generatedJava = layout.buildDirectory.dir('generated/clientEdition/java')
+def generateEditionSources = tasks.register('generateEditionSources') {
+    inputs.file(manifestFile)
+    inputs.files(manifest.collect { new File(repositoryRoot, it.source) })
+    outputs.dir(generatedJava)
+    doLast {
+        File output = generatedJava.get().asFile
+        project.delete(output)
+        manifest.each { entry ->
+            File upstream = new File(repositoryRoot, entry.source)
+            String text = upstream.getText('UTF-8').replace('\r\n', '\n').replace('\r', '\n')
+            if (entry.sha256 != null) {
+                String digest = MessageDigest.getInstance('SHA-256').digest(text.getBytes(StandardCharsets.UTF_8)).encodeHex().toString()
+                if (digest != entry.sha256) throw new GradleException("Client Edition adaptation needs review: ${entry.source}")
+                List<String> lines = new ArrayList<>(text.split('(?<=\\n)', -1).toList())
+                if (!lines.isEmpty() && lines.last().isEmpty()) lines.remove(lines.size()-1)
+                entry.edits.reverse().each { change ->
+                    int start = change.start as int, end = change.end as int
+                    lines.subList(start, end).clear()
+                    if (change.text) lines.add(start, change.text as String)
+                }
+                text = lines.join('')
+            }
+            File file = new File(output, entry.output)
+            file.parentFile.mkdirs()
+            file.setText(text, 'UTF-8')
+        }
+    }
+}
+sourceSets.main.java.srcDir(generatedJava)
+tasks.named('compileJava') { dependsOn(generateEditionSources) }
+
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client { client() }
+        configureEach { logLevel = org.slf4j.event.Level.INFO }
+    }
+    mods { "${mod_id}" { sourceSet(sourceSets.main) } }
+}
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+        minecraft_version: minecraft_version,
+        minecraft_version_range: minecraft_version_range,
+        neo_version: neo_version,
+        loader_version_range: loader_version_range,
+        mod_id: mod_id,
+        mod_name: mod_name,
+        mod_license: mod_license,
+        mod_version: mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar {
+    archiveFileName = "LivingWind-ClientEdition-NeoForge-${minecraft_display_version}-v${mod_version}.jar"
+}
+idea { module { downloadSources = true; downloadJavadoc = true } }
+
+// Migration diagnostics: avoid javac truncating cascading API errors at 100.
+tasks.withType(JavaCompile).configureEach { options.compilerArgs.addAll(["-Xmaxerrs", "1000", "-Xdiags:verbose"]) }
+
+ tasks.named('processResources', ProcessResources) {
+    from('../../shared/26x/resources') {
+        include 'assets/livingwind/**'
+        exclude 'assets/livingwind/particles/**', 'assets/livingwind/blockstates/**', 'assets/livingwind/items/**', 'assets/livingwind/models/**', 'assets/livingwind/textures/block/**', 'assets/livingwind/textures/item/**'
+    }
+    from('../../shared/26x/resources/data/livingwind/tags') {
+        include 'block/*.json', 'particle_type/wind_immune.json'
+        into 'assets/livingwind/local_tags'
+    }
+    from('../../shared/client-edition/resources') {
+        include 'livingwind-icon.png'
+    }
+    from('../../LICENSE.txt')
+}

@@ -1,0 +1,128 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.nio.charset.StandardCharsets
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.147'
+}
+
+repositories {
+    maven { name = 'SimpleCloudsOfficial'; url = 'https://maven.nonamecrackers2.dev/releases' }
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = "LivingWind-ClientEdition-Forge-${minecraft_version}" }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// Shared, byte-identical Living Wind sources/resources used by both maintained targets.
+def repositoryRoot = file('../..')
+def manifestFile = file('edition-sources.json')
+def editionManifest = new JsonSlurper().parse(manifestFile)
+def generatedJava = layout.buildDirectory.dir('generated/clientEdition/java')
+def generateEditionSources = tasks.register('generateEditionSources') {
+    inputs.file(manifestFile)
+    inputs.files(editionManifest.collect { new File(repositoryRoot, it.source) })
+    outputs.dir(generatedJava)
+    doLast {
+        File output = generatedJava.get().asFile
+        project.delete(output)
+        editionManifest.each { entry ->
+            File upstream = new File(repositoryRoot, entry.source)
+            String text = upstream.getText('UTF-8').replace('\r\n', '\n').replace('\r', '\n')
+            if (entry.sha256 != null) {
+                String digest = MessageDigest.getInstance('SHA-256').digest(text.getBytes(StandardCharsets.UTF_8)).encodeHex().toString()
+                if (digest != entry.sha256) throw new GradleException("Client Edition adaptation needs review: ${entry.source}")
+                List<String> lines = new ArrayList<>(text.split('(?<=\\n)', -1).toList())
+                if (!lines.isEmpty() && lines.last().isEmpty()) lines.remove(lines.size()-1)
+                entry.edits.reverse().each { change ->
+                    int start = change.start as int, end = change.end as int
+                    lines.subList(start, end).clear()
+                    if (change.text) lines.add(start, change.text as String)
+                }
+                text = lines.join('')
+            }
+            File file = new File(output, entry.output)
+            file.parentFile.mkdirs()
+            file.setText(text, 'UTF-8')
+        }
+    }
+}
+sourceSets.main.java.srcDir(generatedJava)
+tasks.named('compileJava') { dependsOn(generateEditionSources) }
+
+
+
+legacyForge {
+    // NeoFormRuntime's full Minecraft decompile/recompile pipeline is unnecessary
+    // for release JAR builds. Skipping it also avoids the observed JDK 21 C2
+    // compiler crash while rebuilding Minecraft 1.20.1's 5,452 sources.
+    // Supported by ModDevGradle's legacyforge plugin (2.0.124+).
+    enable {
+        forgeVersion = "${minecraft_version}-${forge_version}"
+        disableRecompilation = true
+    }
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+    runs {
+        client { client() }
+        configureEach { logLevel = org.slf4j.event.Level.INFO }
+    }
+    mods { "${mod_id}" { sourceSet(sourceSets.main) } }
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+        minecraft_version: minecraft_version,
+        minecraft_version_range: minecraft_version_range,
+        forge_version: forge_version,
+        forge_version_range: forge_version_range,
+        loader_version_range: loader_version_range,
+        mod_id: mod_id,
+        mod_name: mod_name,
+        mod_license: mod_license,
+        mod_version: mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+legacyForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+jar {
+    archiveFileName = "LivingWind-ClientEdition-Forge-${minecraft_version}-v${mod_version}.jar"
+    manifest.attributes(["MixinConfigs": "livingwind_client.mixins.json"])
+}
+
+idea { module { downloadSources = true; downloadJavadoc = true } }
+
+tasks.named('processResources', ProcessResources) {
+    from('../../shared/common/resources') {
+        include 'assets/livingwind/**'
+        exclude 'assets/livingwind/particles/**', 'assets/livingwind/blockstates/**', 'assets/livingwind/models/**', 'assets/livingwind/textures/block/**', 'assets/livingwind/textures/item/**'
+    }
+    from('../../shared/common/resources/data/livingwind/tags') {
+        include 'block/*.json', 'particle_type/wind_immune.json'
+        into 'assets/livingwind/local_tags'
+    }
+    from('../../shared/client-edition/resources') {
+        include 'livingwind-icon.png'
+    }
+    from('../../LICENSE.txt')
+}

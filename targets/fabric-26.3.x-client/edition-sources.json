@@ -1,0 +1,1777 @@
+[
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/api/ClientWindApi.java",
+    "output": "com/macatmovie/livingwind/api/ClientWindApi.java",
+    "sha256": "0125acf83c610717b474555df1d17a01f7ffd34c3a68784989f6e38701f2b80b",
+    "edits": [
+      {
+        "start": 33,
+        "end": 34,
+        "text": "    public static boolean hasWindState() { return ClientWindState.hasWindState(); }\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/api/ParticleWindApi.java",
+    "output": "com/macatmovie/livingwind/api/ParticleWindApi.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/AdvancedChimneysSmokeWind.java",
+    "output": "com/macatmovie/livingwind/client/AdvancedChimneysSmokeWind.java",
+    "sha256": "1eda0e5491a4eae68902746b62217f55fe163f038e687e8049129152f281cba3",
+    "edits": [
+      {
+        "start": 22,
+        "end": 23,
+        "text": "            && ClientWindState.hasWindState();\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/AmbientEmitterBlocks.java",
+    "output": "com/macatmovie/livingwind/client/AmbientEmitterBlocks.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/AmbientWindParticles.java",
+    "output": "com/macatmovie/livingwind/client/AmbientWindParticles.java",
+    "sha256": "6738b4d0d1ce70007f032f0dd0399f836dcd22e542c9f21f72d867a06a1fdd1e",
+    "edits": [
+      {
+        "start": 4,
+        "end": 5,
+        "text": ""
+      },
+      {
+        "start": 141,
+        "end": 142,
+        "text": "            LocalWindParticles.spawn(level, LocalWindParticles.Kind.AMBIENT_PIXEL, spawn[0], spawn[1], spawn[2], red, green, blue);\n"
+      },
+      {
+        "start": 148,
+        "end": 149,
+        "text": "                LocalWindParticles.spawn(level, LocalWindParticles.Kind.AMBIENT_PIXEL,\n"
+      },
+      {
+        "start": 250,
+        "end": 252,
+        "text": "        if (nether && LocalEmitterTags.matches(state, WindBlockTags.NETHER_AMBIENT_EMITTERS)) return EmitterKind.NETHER_DUST;\n        if (LocalEmitterTags.matches(state, WindBlockTags.LEAF_EMITTERS)) return EmitterKind.LEAF;\n"
+      },
+      {
+        "start": 254,
+        "end": 258,
+        "text": "        if (LocalEmitterTags.matches(state, WindBlockTags.GRASS_EMITTERS)) return EmitterKind.GRASS;\n        if (LocalEmitterTags.matches(state, WindBlockTags.SNOW_EMITTERS)) return EmitterKind.SNOW;\n        if (LocalEmitterTags.matches(state, WindBlockTags.SAND_EMITTERS)) return EmitterKind.SAND;\n        if (LocalEmitterTags.matches(state, WindBlockTags.DUST_EMITTERS)) return EmitterKind.DUST;\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/AtmosphericsDustCompat.java",
+    "output": "com/macatmovie/livingwind/client/AtmosphericsDustCompat.java",
+    "sha256": "6e25f78c3fa5d16e0b7bde2dd1fffadb8cc1bc589f9be4638cdc93fdb212a7f8",
+    "edits": [
+      {
+        "start": 40,
+        "end": 41,
+        "text": "        if (!ClientWindState.hasWindState() || ClientWindState.dimensionWindDisabled())\n"
+      },
+      {
+        "start": 59,
+        "end": 60,
+        "text": "        if (!ClientWindState.hasWindState() || ClientWindState.dimensionWindDisabled()\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/BiomeModAmbientDefaults.java",
+    "output": "com/macatmovie/livingwind/client/BiomeModAmbientDefaults.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/BiomeParticleWeatherWindCompat.java",
+    "output": "com/macatmovie/livingwind/client/BiomeParticleWeatherWindCompat.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/BuiltinParticleBlacklist.java",
+    "output": "com/macatmovie/livingwind/client/BuiltinParticleBlacklist.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/BuiltinParticleClassBlacklist.java",
+    "output": "com/macatmovie/livingwind/client/BuiltinParticleClassBlacklist.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/BuiltinParticleResponseMultipliers.java",
+    "output": "com/macatmovie/livingwind/client/BuiltinParticleResponseMultipliers.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/ClientBiomeWindCache.java",
+    "output": "com/macatmovie/livingwind/client/ClientBiomeWindCache.java"
+  },
+  {
+    "source": "targets/fabric-1.21.1-client/src/main/java/com/macatmovie/livingwind/client/ClientWindCommands.java",
+    "output": "com/macatmovie/livingwind/client/ClientWindCommands.java",
+    "sha256": "b3d3a24de25aad76baa7a6fa6659a670d6efc37fd4ad517d1b22ed4b24205302",
+    "edits": [
+      {
+        "start": 13,
+        "end": 14,
+        "text": "import net.fabricmc.fabric.api.client.command.v2.ClientCommands;\n"
+      },
+      {
+        "start": 20,
+        "end": 22,
+        "text": "        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(ClientCommands.literal(\"livingwind\")\n            .then(ClientCommands.literal(\"status\").executes(c -> run((level, sim) -> {\n"
+      },
+      {
+        "start": 28,
+        "end": 30,
+        "text": "            .then(ClientCommands.literal(\"strength\")\n                .then(ClientCommands.argument(\"value\", FloatArgumentType.floatArg(0f, 2.5f))\n"
+      },
+      {
+        "start": 31,
+        "end": 32,
+        "text": "                    .then(ClientCommands.argument(\"seconds\", IntegerArgumentType.integer(1, 1200))\n"
+      },
+      {
+        "start": 33,
+        "end": 35,
+        "text": "            .then(ClientCommands.literal(\"direction\")\n                .then(ClientCommands.argument(\"degrees\", FloatArgumentType.floatArg(0f, 360f))\n"
+      },
+      {
+        "start": 36,
+        "end": 37,
+        "text": "                    .then(ClientCommands.argument(\"seconds\", IntegerArgumentType.integer(1, 1200))\n"
+      },
+      {
+        "start": 38,
+        "end": 39,
+        "text": "            .then(ClientCommands.literal(\"gust\")\n"
+      },
+      {
+        "start": 40,
+        "end": 41,
+        "text": "                .then(ClientCommands.argument(\"strength\", FloatArgumentType.floatArg(0f, 2f))\n"
+      },
+      {
+        "start": 42,
+        "end": 43,
+        "text": "                    .then(ClientCommands.argument(\"seconds\", IntegerArgumentType.integer(1, 120))\n"
+      },
+      {
+        "start": 44,
+        "end": 47,
+        "text": "            .then(ClientCommands.literal(\"windyperiod\")\n                .then(ClientCommands.literal(\"start\").executes(c -> windy(0.38f, 180))\n                    .then(ClientCommands.argument(\"boost\", FloatArgumentType.floatArg(0f, 2f))\n"
+      },
+      {
+        "start": 48,
+        "end": 49,
+        "text": "                        .then(ClientCommands.argument(\"seconds\", IntegerArgumentType.integer(5, 1200))\n"
+      },
+      {
+        "start": 50,
+        "end": 51,
+        "text": "                .then(ClientCommands.literal(\"stop\").executes(c -> run((level, sim) -> {\n"
+      },
+      {
+        "start": 54,
+        "end": 60,
+        "text": "            .then(ClientCommands.literal(\"day_mode\")\n                .then(ClientCommands.literal(\"calm\").executes(c -> profile(DailyWindProfile.CALM)))\n                .then(ClientCommands.literal(\"ordinary\").executes(c -> profile(DailyWindProfile.ORDINARY)))\n                .then(ClientCommands.literal(\"breezy\").executes(c -> profile(DailyWindProfile.BREEZY)))\n                .then(ClientCommands.literal(\"reset\").executes(c -> profile(null))))\n            .then(ClientCommands.literal(\"natural\").executes(c -> run((level, sim) -> {\n"
+      },
+      {
+        "start": 115,
+        "end": 116,
+        "text": "        if (Minecraft.getInstance().player != null) Minecraft.getInstance().player.sendSystemMessage(Component.literal(\"[Living Wind Client] \" + text));\n"
+      }
+    ]
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/ClientWindEvents.java",
+    "output": "com/macatmovie/livingwind/client/ClientWindEvents.java",
+    "sha256": "2fecfbd8eb281a887c9eca0147fa07ca80c3cad22f4ca38b0774e1589ae3a9c1",
+    "edits": [
+      {
+        "start": 3,
+        "end": 4,
+        "text": ""
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "text": "import com.macatmovie.livingwind.wind.WindDimensionSettings;\n"
+      },
+      {
+        "start": 11,
+        "end": 11,
+        "text": "    private static ClientLevel previousLevel;\n    private static LocalWindSimulation simulation;\n    private static String summary;\n"
+      },
+      {
+        "start": 16,
+        "end": 19,
+        "text": ""
+      },
+      {
+        "start": 22,
+        "end": 40,
+        "text": "    static LocalWindSimulation activeSimulation(ClientLevel level) {\n        return level != null && previousLevel == level && Minecraft.getInstance().player != null ? simulation : null;\n"
+      },
+      {
+        "start": 42,
+        "end": 60,
+        "text": "    static void invalidateDebugSummary() { summary = null; }\n"
+      },
+      {
+        "start": 65,
+        "end": 68,
+        "text": "        if (level != previousLevel || level == null || player == null) {\n            WindAudioManager.reset();\n            WindLeafSpawner.reset();\n            WindStreakSpawner.reset();\n            ClientWindState.reset();\n            ClientBiomeWindCache.reset();\n            WindShelter.clear();\n            ParticleWaterProtection.clear();\n            FwaWindMotion.reset();\n            simulation = null;\n            summary = null;\n            previousLevel = level;\n            LocalEmitterTags.invalidate();\n            tickCounter = 0;\n            shelterTickCounter = 0;\n            smoothedExposure = 1.0f;\n            if (level == null || player == null) return;\n"
+      },
+      {
+        "start": 69,
+        "end": 73,
+        "text": "        if (mc.isPaused()) return;\n        if (simulation == null) simulation = new LocalWindSimulation();\n        if (LocalEmitterTags.refresh(level)) {\n            WindLeafSpawner.reset();\n            WindFoliageColorCache.clear();\n        }\n        if (tickCounter % 20 == 0) ParticleWindFilter.refresh();\n        simulation.tick(level);\n        boolean disabled = WindDimensionSettings.mode(level) == WindDimensionSettings.Mode.DISABLED;\n        if (summary == null || tickCounter % 20 == 0) summary = \"Local | \" + simulation.debugSummary(level);\n        ClientWindState.acceptLocal(simulation.snapshot(tickCounter), level.dimension().identifier().toString(), simulation.cloudDrift(), disabled, summary);\n"
+      },
+      {
+        "start": 80,
+        "end": 80,
+        "text": "            tickCounter++;\n\n"
+      },
+      {
+        "start": 86,
+        "end": 86,
+        "text": "\n"
+      },
+      {
+        "start": 87,
+        "end": 88,
+        "text": "\n"
+      },
+      {
+        "start": 101,
+        "end": 105,
+        "text": "\n"
+      },
+      {
+        "start": 113,
+        "end": 121,
+        "text": ""
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/ClientWindState.java",
+    "output": "com/macatmovie/livingwind/client/ClientWindState.java",
+    "sha256": "61a193eddfeebe19318a4f61904aa9caf897ea2567ba80b0048d7be9b132335d",
+    "edits": [
+      {
+        "start": 2,
+        "end": 3,
+        "text": "import com.macatmovie.livingwind.wind.WindSnapshot;\nimport com.macatmovie.livingwind.config.WindConfig;\nimport com.macatmovie.livingwind.wind.CloudDrift;\n"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "text": ""
+      },
+      {
+        "start": 31,
+        "end": 32,
+        "text": "    private static volatile String debugSummary = \"Day Mode: waiting for local simulation\";\n"
+      },
+      {
+        "start": 48,
+        "end": 48,
+        "text": "    private static volatile float mekanismWindFactor = -1.0f;\n    private static volatile float ieWindmillFactor = -1.0f;\n    private static volatile float ieGliderWindInfluence;\n"
+      },
+      {
+        "start": 50,
+        "end": 50,
+        "text": "    private static volatile boolean immersiveAircraftWindEnabled;\n    private static volatile float immersiveAircraftWindInfluence;\n"
+      },
+      {
+        "start": 63,
+        "end": 64,
+        "text": "    private static final boolean hasServerState = false;\n    private static volatile boolean hasLocalState;\n"
+      },
+      {
+        "start": 68,
+        "end": 109,
+        "text": "    /** Local snapshots never grant authoritative gameplay permissions. */\n    public static void acceptLocal(WindSnapshot wind, String dimension, CloudDrift.Sample drift, boolean disabled, String summary) {\n        dimensionWindDisabled = disabled;\n        targetStrength = disabled ? 0f : wind.strength();\n        targetDirection = WindMath.normalizeDegrees(wind.directionDegrees());\n        turbulence = disabled ? 0f : wind.turbulence();\n        directionInstability = disabled ? 0f : wind.directionInstability();\n        gustStrength = disabled ? 0f : wind.gustStrength();\n        windyPeriod = !disabled && wind.windyPeriod();\n        stormFront = false;\n        debugSummary = summary;\n        cloudState = disabled ? null : new CloudState(dimension, drift);\n        altitudeScalingEnabled = WindConfig.ALTITUDE_SCALING_ENABLED.get();\n        altitudeMinY = WindConfig.ALTITUDE_MIN_Y.get();\n        altitudeMaxY = WindConfig.ALTITUDE_MAX_Y.get();\n        altitudeMinMultiplier = WindConfig.ALTITUDE_MIN_MULTIPLIER.get().floatValue();\n        altitudeMaxMultiplier = WindConfig.ALTITUDE_MAX_MULTIPLIER.get().floatValue();\n        if (!hasLocalState || disabled) {\n"
+      },
+      {
+        "start": 112,
+        "end": 113,
+        "text": "        hasLocalState = true;\n"
+      },
+      {
+        "start": 115,
+        "end": 115,
+        "text": "\n"
+      },
+      {
+        "start": 116,
+        "end": 117,
+        "text": "        if (!hasLocalState) return;\n"
+      },
+      {
+        "start": 125,
+        "end": 130,
+        "text": "    public static double entityWindWeatherMultiplier(Level level) { return 1.0; }\n\n"
+      },
+      {
+        "start": 142,
+        "end": 143,
+        "text": "        debugSummary = \"Day Mode: waiting for local simulation\";\n"
+      },
+      {
+        "start": 147,
+        "end": 147,
+        "text": "        mekanismWindFactor = -1.0f;\n        ieWindmillFactor = -1.0f;\n        ieGliderWindInfluence = 0.0f;\n"
+      },
+      {
+        "start": 149,
+        "end": 149,
+        "text": "        immersiveAircraftWindEnabled = false;\n        immersiveAircraftWindInfluence = 0.0f;\n"
+      },
+      {
+        "start": 172,
+        "end": 173,
+        "text": "        hasLocalState = false;\n"
+      },
+      {
+        "start": 206,
+        "end": 207,
+        "text": "    public static boolean hasServerState() { return false; }\n    public static boolean hasWindState() { return hasLocalState; }\n    public static float ieWindmillFactor() { return hasServerState ? ieWindmillFactor : -1.0f; }\n    public static float mekanismWindFactor() { return hasServerState ? mekanismWindFactor : -1.0f; }\n    public static float ieGliderWindInfluence() { return hasServerState && !dimensionWindDisabled ? ieGliderWindInfluence : 0.0f; }\n"
+      },
+      {
+        "start": 209,
+        "end": 209,
+        "text": "    public static boolean immersiveAircraftWindEnabled() { return hasServerState && immersiveAircraftWindEnabled; }\n    public static float immersiveAircraftWindInfluence() { return immersiveAircraftWindInfluence; }\n"
+      },
+      {
+        "start": 231,
+        "end": 232,
+        "text": "        if (dimensionWindDisabled || !hasLocalState) return 0.0f;\n"
+      },
+      {
+        "start": 239,
+        "end": 240,
+        "text": "        if (dimensionWindDisabled || !hasLocalState) return 0.0f;\n"
+      }
+    ]
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/CompatAvailability.java",
+    "output": "com/macatmovie/livingwind/client/CompatAvailability.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/CosyCrittersCompat.java",
+    "output": "com/macatmovie/livingwind/client/CosyCrittersCompat.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/DefaultEntryVisibility.java",
+    "output": "com/macatmovie/livingwind/client/DefaultEntryVisibility.java",
+    "sha256": "8ea77efadbb8ae3ba3cde8c1f6d827a5f4a1faee0f439d0aaf894e211e258241",
+    "edits": [
+      {
+        "start": 15,
+        "end": 16,
+        "text": "        return id != null && (BuiltInRegistries.PARTICLE_TYPE.containsKey(id) || LocalWindParticles.isNative(id));\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/JadensNetherExpansionParticleCompat.java",
+    "output": "com/macatmovie/livingwind/client/JadensNetherExpansionParticleCompat.java",
+    "sha256": "b9526f785781cd65fd6467ac13a6465ecb5f6257ad3e93bf9acd68bb5138bf79",
+    "edits": [
+      {
+        "start": 35,
+        "end": 36,
+        "text": "        if (!isJneAtmosphericParticle(id) || !ClientWindState.hasWindState()\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/LeafParticleTypes.java",
+    "output": "com/macatmovie/livingwind/client/LeafParticleTypes.java"
+  },
+  {
+    "source": "targets/neoforge-1.21.1-client/src/main/java/com/macatmovie/livingwind/client/LocalEmitterTags.java",
+    "output": "com/macatmovie/livingwind/client/LocalEmitterTags.java",
+    "sha256": "dabb5f02e4a14a020c56f3e319d695c810550b4f3eb529d1d16b44da56642a35",
+    "edits": [
+      {
+        "start": 11,
+        "end": 12,
+        "text": "import net.minecraft.resources.Identifier;\n"
+      },
+      {
+        "start": 25,
+        "end": 26,
+        "text": "    private record Snapshot(Map<TagKey<Block>,Set<Block>> blocks, Set<Identifier> immune) {}\n"
+      },
+      {
+        "start": 33,
+        "end": 34,
+        "text": "    public static boolean immune(Identifier id) { return cache.immune.contains(id); }\n"
+      },
+      {
+        "start": 46,
+        "end": 47,
+        "text": "        Set<Identifier> ids = new HashSet<>();\n"
+      },
+      {
+        "start": 51,
+        "end": 53,
+        "text": "    private static <T> void resolve(Registry<T> registry, TagKey<T> tag, String folder, Set<T> result, Set<Identifier> visiting) {\n        Identifier id = tag.location();\n"
+      },
+      {
+        "start": 66,
+        "end": 67,
+        "text": "                            var ref = Identifier.tryParse(nested ? raw.substring(1) : raw);\n"
+      },
+      {
+        "start": 69,
+        "end": 70,
+        "text": "                            else if (registry.containsKey(ref)) local.add(registry.getValue(ref));\n"
+      },
+      {
+        "start": 78,
+        "end": 79,
+        "text": "            registry.getTagOrEmpty(tag).forEach(holder -> result.add(holder.value()));\n"
+      }
+    ]
+  },
+  {
+    "source": "targets/neoforge-1.21.1-client/src/main/java/com/macatmovie/livingwind/client/LocalWindParticles.java",
+    "output": "com/macatmovie/livingwind/client/LocalWindParticles.java",
+    "sha256": "99ecfcf013751429da80db2ffb7f617b7c82e428e0371eddb5544321a10647b3",
+    "edits": [
+      {
+        "start": 8,
+        "end": 9,
+        "text": "import net.minecraft.server.level.ParticleStatus;\n"
+      },
+      {
+        "start": 16,
+        "end": 17,
+        "text": "import net.minecraft.resources.Identifier;\n"
+      },
+      {
+        "start": 32,
+        "end": 34,
+        "text": "        private final Identifier id;\n        private final Identifier[] sprites;\n"
+      },
+      {
+        "start": 36,
+        "end": 37,
+        "text": "            sprites = java.util.Arrays.stream(names).map(LivingWind::id).toArray(Identifier[]::new);\n"
+      },
+      {
+        "start": 38,
+        "end": 39,
+        "text": "        public Identifier id() { return id; }\n"
+      },
+      {
+        "start": 44,
+        "end": 45,
+        "text": "    public static boolean isNative(Identifier id) {\n"
+      },
+      {
+        "start": 70,
+        "end": 71,
+        "text": "        var camera = mc.gameRenderer.mainCamera().position();\n"
+      },
+      {
+        "start": 80,
+        "end": 81,
+        "text": "        Particle particle = provider(kind).createParticle(null, level, x, y, z, r, g, b, level.getRandom());\n"
+      },
+      {
+        "start": 86,
+        "end": 88,
+        "text": "        private final Identifier[] ids;\n        private LocalSprites(Identifier[] ids) { this.ids = ids; }\n"
+      },
+      {
+        "start": 89,
+        "end": 90,
+        "text": "            TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.PARTICLES);\n"
+      },
+      {
+        "start": 92,
+        "end": 92,
+        "text": "        @Override public TextureAtlasSprite first() { return sprite(0); }\n"
+      }
+    ]
+  },
+  {
+    "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/server/WindSavedData.java",
+    "output": "com/macatmovie/livingwind/client/LocalWindSimulation.java",
+    "sha256": "4f16f914a613c570993454fbcb4ac052713058a0f89a6ae36c45937cc60b6816",
+    "edits": [
+      {
+        "start": 0,
+        "end": 1,
+        "text": "package com.macatmovie.livingwind.client;\n"
+      },
+      {
+        "start": 3,
+        "end": 3,
+        "text": "import net.minecraft.client.multiplayer.ClientLevel;\n"
+      },
+      {
+        "start": 11,
+        "end": 16,
+        "text": ""
+      },
+      {
+        "start": 18,
+        "end": 21,
+        "text": ""
+      },
+      {
+        "start": 24,
+        "end": 25,
+        "text": "public final class LocalWindSimulation {\n"
+      },
+      {
+        "start": 117,
+        "end": 122,
+        "text": "    private long graceTicksRemaining(ClientLevel level) { return 0L; }\n"
+      },
+      {
+        "start": 123,
+        "end": 280,
+        "text": ""
+      },
+      {
+        "start": 295,
+        "end": 296,
+        "text": "        \n"
+      },
+      {
+        "start": 298,
+        "end": 300,
+        "text": "    private final RandomSource randomSource = RandomSource.create();\n    private long simulationTick;\n    public void tick(ClientLevel level) {\n        simulationTick++;\n        long now = simulationTick;\n"
+      },
+      {
+        "start": 306,
+        "end": 307,
+        "text": "            \n"
+      },
+      {
+        "start": 311,
+        "end": 312,
+        "text": "            \n"
+      },
+      {
+        "start": 314,
+        "end": 315,
+        "text": "        RandomSource random = randomSource;\n"
+      },
+      {
+        "start": 335,
+        "end": 336,
+        "text": "\n"
+      },
+      {
+        "start": 339,
+        "end": 340,
+        "text": "            \n"
+      },
+      {
+        "start": 342,
+        "end": 344,
+        "text": "        effectiveWindyPeriod = manualWindyActive || isWindyPeriod(level.getOverworldClockTime());\n        effectiveStormFront = false;\n"
+      },
+      {
+        "start": 347,
+        "end": 348,
+        "text": "        if (!overlappingGusts.isEmpty()) overlappingGusts.removeIf(p -> now >= p.endTick());\n"
+      },
+      {
+        "start": 358,
+        "end": 359,
+        "text": "        float nightFactor = naturalSky ? nightFactor(level.getOverworldClockTime()) : 0.0f;\n"
+      },
+      {
+        "start": 386,
+        "end": 387,
+        "text": "        float naturalWindyBoost = isWindyPeriod(level.getOverworldClockTime()) ? windyBoost : 0.0f;\n"
+      },
+      {
+        "start": 436,
+        "end": 437,
+        "text": "        effectiveDirection = forcedDirectionEndTick > now ? baseDirection : WindMath.normalizeDegrees(baseDirection + directionWander + gustDirection);\n"
+      },
+      {
+        "start": 456,
+        "end": 457,
+        "text": "            \n"
+      },
+      {
+        "start": 461,
+        "end": 462,
+        "text": "     * Force the FINAL effective wind strength for the requested number of local ticks,\n"
+      },
+      {
+        "start": 465,
+        "end": 466,
+        "text": "    public void commandPushStrength(float value, int seconds) {\n        long now = simulationTick;\n"
+      },
+      {
+        "start": 469,
+        "end": 470,
+        "text": "        forcedStrengthEndTick = now + 20L * seconds;\n"
+      },
+      {
+        "start": 472,
+        "end": 473,
+        "text": "        \n"
+      },
+      {
+        "start": 475,
+        "end": 477,
+        "text": "    /** Lock the global direction until the requested local tick deadline. */\n    public void commandPushDirection(float degrees, int seconds) {\n        long now = simulationTick;\n"
+      },
+      {
+        "start": 480,
+        "end": 482,
+        "text": "        forcedDirectionEndTick = now + 20L * seconds;\n        \n"
+      },
+      {
+        "start": 485,
+        "end": 486,
+        "text": "    public void commandStartGust(float magnitude, int durationTicks) {\n        long now = simulationTick;\n"
+      },
+      {
+        "start": 497,
+        "end": 498,
+        "text": "        \n"
+      },
+      {
+        "start": 501,
+        "end": 502,
+        "text": "    public void commandStartWindyPeriod(float boost, int durationTicks) {\n        long now = simulationTick;\n"
+      },
+      {
+        "start": 504,
+        "end": 505,
+        "text": "        \n"
+      },
+      {
+        "start": 514,
+        "end": 515,
+        "text": "        \n"
+      },
+      {
+        "start": 518,
+        "end": 519,
+        "text": "    public void commandReturnToNatural() {\n        long now = simulationTick;\n"
+      },
+      {
+        "start": 535,
+        "end": 536,
+        "text": "        \n"
+      },
+      {
+        "start": 539,
+        "end": 540,
+        "text": "    public boolean commandDailyProfile(ClientLevel level, DailyWindProfile profile) {\n"
+      },
+      {
+        "start": 542,
+        "end": 544,
+        "text": "        RandomSource random = randomSource;\n        long day = Math.floorDiv(level.getOverworldClockTime(), 24000L);\n"
+      },
+      {
+        "start": 559,
+        "end": 560,
+        "text": "        \n"
+      },
+      {
+        "start": 563,
+        "end": 564,
+        "text": "    public boolean commandRegenerateDailyProfile(ClientLevel level) {\n"
+      },
+      {
+        "start": 565,
+        "end": 566,
+        "text": "        generateDailyProfile(Math.floorDiv(level.getOverworldClockTime(), 24000L), randomSource, graceTicksRemaining(level) > 0L);\n"
+      },
+      {
+        "start": 584,
+        "end": 585,
+        "text": "    public String debugSummary(ClientLevel level) {\n"
+      },
+      {
+        "start": 588,
+        "end": 589,
+        "text": "    public String debugSummary(ClientLevel level, boolean includeGrace) {\n"
+      },
+      {
+        "start": 590,
+        "end": 591,
+        "text": "        long dayTime = level.getOverworldClockTime();\n"
+      },
+      {
+        "start": 592,
+        "end": 593,
+        "text": "        long now = simulationTick;\n"
+      },
+      {
+        "start": 605,
+        "end": 606,
+        "text": "        return profile + \"\\n\" + base + \"\\n\" + scheduled + \"\\n\" + overrides + \" | Direction lock: \" + (forcedDirectionEndTick > now ? ((forcedDirectionEndTick - now + 19L) / 20L) + \"s\" : \"off\");\n"
+      },
+      {
+        "start": 608,
+        "end": 609,
+        "text": "    public String debugFactors(ClientLevel level) {\n"
+      },
+      {
+        "start": 610,
+        "end": 611,
+        "text": "        long day = Math.floorDiv(level.getOverworldClockTime(), 24000L);\n"
+      },
+      {
+        "start": 637,
+        "end": 638,
+        "text": "    private void chooseNewTargets(ClientLevel level, RandomSource random, long now) {\n"
+      },
+      {
+        "start": 669,
+        "end": 670,
+        "text": "        \n"
+      },
+      {
+        "start": 672,
+        "end": 673,
+        "text": "    private void maybeStartGust(ClientLevel level, RandomSource random, long now,\n"
+      },
+      {
+        "start": 682,
+        "end": 683,
+        "text": "                \n"
+      },
+      {
+        "start": 697,
+        "end": 698,
+        "text": "                \n"
+      },
+      {
+        "start": 729,
+        "end": 730,
+        "text": "        \n"
+      },
+      {
+        "start": 747,
+        "end": 748,
+        "text": "    private void startNaturalGust(ClientLevel level, RandomSource random, long now,\n"
+      },
+      {
+        "start": 815,
+        "end": 817,
+        "text": "    private void updateDailyProfile(ClientLevel level, RandomSource random) {\n        long day = Math.floorDiv(level.getOverworldClockTime(), 24000L);\n"
+      },
+      {
+        "start": 828,
+        "end": 829,
+        "text": "            \n"
+      },
+      {
+        "start": 834,
+        "end": 835,
+        "text": "            \n"
+      },
+      {
+        "start": 890,
+        "end": 891,
+        "text": "        \n"
+      },
+      {
+        "start": 902,
+        "end": 903,
+        "text": "    private void updateStormProfile(ClientLevel level, RandomSource random) {\n"
+      },
+      {
+        "start": 925,
+        "end": 926,
+        "text": "            \n"
+      },
+      {
+        "start": 932,
+        "end": 933,
+        "text": "            \n"
+      },
+      {
+        "start": 937,
+        "end": 942,
+        "text": ""
+      },
+      {
+        "start": 943,
+        "end": 985,
+        "text": ""
+      },
+      {
+        "start": 992,
+        "end": 993,
+        "text": "        \n"
+      },
+      {
+        "start": 995,
+        "end": 1002,
+        "text": ""
+      },
+      {
+        "start": 1003,
+        "end": 1004,
+        "text": "\n    private static boolean supportsWeather(ClientLevel level) {\n"
+      },
+      {
+        "start": 1006,
+        "end": 1007,
+        "text": "\n"
+      },
+      {
+        "start": 1011,
+        "end": 1012,
+        "text": "            && level.canHaveWeather();\n"
+      },
+      {
+        "start": 1029,
+        "end": 1029,
+        "text": "    public WindSnapshot currentSnapshot() { return snapshot(simulationTick); }\n\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/ParticleShelterContinuity.java",
+    "output": "com/macatmovie/livingwind/client/ParticleShelterContinuity.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/ParticleWaterProtection.java",
+    "output": "com/macatmovie/livingwind/client/ParticleWaterProtection.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/ParticleWindFilter.java",
+    "output": "com/macatmovie/livingwind/client/ParticleWindFilter.java",
+    "sha256": "2123048e6af599f50bf588bb9b1edd0ef2075688a32006bd4f8a8819da93570e",
+    "edits": [
+      {
+        "start": 164,
+        "end": 165,
+        "text": "        return enabled && ClientWindState.hasWindState();\n"
+      },
+      {
+        "start": 186,
+        "end": 187,
+        "text": "        return enabled && biomeParticleWeatherCompat && ClientWindState.hasWindState()\n"
+      },
+      {
+        "start": 205,
+        "end": 206,
+        "text": "        return enabled && scorchfulDustCompat && ClientWindState.hasWindState()\n"
+      },
+      {
+        "start": 299,
+        "end": 300,
+        "text": "        return enabled && particleRainCompat && ClientWindState.hasWindState()\n"
+      },
+      {
+        "start": 373,
+        "end": 375,
+        "text": "        return LocalEmitterTags.immune(id);\n"
+      },
+      {
+        "start": 406,
+        "end": 407,
+        "text": "        return enabled && particleRainCompat && ClientWindState.hasWindState();\n"
+      },
+      {
+        "start": 526,
+        "end": 527,
+        "text": "        return ClientWindState.hasWindState() && !ClientWindState.dimensionWindDisabled()\n"
+      },
+      {
+        "start": 559,
+        "end": 560,
+        "text": "        return ClientWindConfig.FALLING_LEAVES_PLUS_WIND_COMPAT.get() && ClientWindState.hasWindState()\n"
+      },
+      {
+        "start": 587,
+        "end": 588,
+        "text": "                || !ClientWindState.hasWindState() || ClientWindState.dimensionWindDisabled()) return movement;\n"
+      },
+      {
+        "start": 630,
+        "end": 631,
+        "text": "        if (!enabled || !particularLeavesCompat || !ClientWindState.hasWindState()\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/ParticularLeafCompat.java",
+    "output": "com/macatmovie/livingwind/client/ParticularLeafCompat.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/ScorchfulDustCompat.java",
+    "output": "com/macatmovie/livingwind/client/ScorchfulDustCompat.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/ShelterBlockOverrides.java",
+    "output": "com/macatmovie/livingwind/client/ShelterBlockOverrides.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/SkyLandsParticleWindCompat.java",
+    "output": "com/macatmovie/livingwind/client/SkyLandsParticleWindCompat.java",
+    "sha256": "a6e17e4b894fd37e51a5452aabff87887f5f7cc5b600f009b8e94cab2437472e",
+    "edits": [
+      {
+        "start": 120,
+        "end": 121,
+        "text": "                || !ClientWindState.hasWindState() || ClientWindState.dimensionWindDisabled()\n"
+      }
+    ]
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/SpritePixelReader.java",
+    "output": "com/macatmovie/livingwind/client/SpritePixelReader.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/StreamsReflowingParticleIds.java",
+    "output": "com/macatmovie/livingwind/client/StreamsReflowingParticleIds.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/WindAudioManager.java",
+    "output": "com/macatmovie/livingwind/client/WindAudioManager.java",
+    "sha256": "d55586b15cb3abdb425640a195b87fba4a20af8e93f702ca0c14282c6d73690d",
+    "edits": [
+      {
+        "start": 208,
+        "end": 209,
+        "text": "            && ClientWindState.hasWindState();\n"
+      },
+      {
+        "start": 509,
+        "end": 510,
+        "text": "            if (LocalEmitterTags.matches(level.getBlockState(sampled), WindBlockTags.LEAF_EMITTERS)) {\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/WindBlockTags.java",
+    "output": "com/macatmovie/livingwind/client/WindBlockTags.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/WindDebugHud.java",
+    "output": "com/macatmovie/livingwind/client/WindDebugHud.java",
+    "sha256": "2706b4df43ff6d78f79b65501a72c9567de98b9cc6f4de9a349298c6497fd996",
+    "edits": [
+      {
+        "start": 67,
+        "end": 68,
+        "text": "            lines.add(\"Living Wind - Simulation \" + (ClientWindState.hasWindState() ? \"[local]\" : \"[waiting]\"));\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/WindFoliageColorCache.java",
+    "output": "com/macatmovie/livingwind/client/WindFoliageColorCache.java",
+    "sha256": "c7287460f3f101c46796c0ca7a66e31e741fbfe90d3f8e364792f523cd194810",
+    "edits": [
+      {
+        "start": 86,
+        "end": 87,
+        "text": "            if (tint == -1 || (LocalEmitterTags.matches(state, WindBlockTags.LEAF_EMITTERS) && isNearlyGray(tint)))\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/WindLeafSpawner.java",
+    "output": "com/macatmovie/livingwind/client/WindLeafSpawner.java",
+    "sha256": "daad771dde0402bd469eb77ca361fad5e448f25845fbc604f764a006f5f324b7",
+    "edits": [
+      {
+        "start": 4,
+        "end": 5,
+        "text": ""
+      },
+      {
+        "start": 201,
+        "end": 202,
+        "text": "        if (LocalEmitterTags.matches(state, WindBlockTags.LEAF_EMITTERS) || state.is(BlockTags.LEAVES)\n"
+      },
+      {
+        "start": 209,
+        "end": 210,
+        "text": "        if (LocalEmitterTags.matches(state, WindBlockTags.GRASS_EMITTERS) || isGrasslike(state, name)) return Profile.GRASSLIKE;\n"
+      },
+      {
+        "start": 544,
+        "end": 545,
+        "text": "                    LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_NEEDLES, x, y, z, red, green, blue);\n"
+      },
+      {
+        "start": 546,
+        "end": 546,
+        "text": "            } else if (kind == Kind.CANOPY) {\n                LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_LEAF, x, y, z, red, green, blue);\n"
+      },
+      {
+        "start": 547,
+        "end": 548,
+        "text": "                LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_GRASS, x, y, z, red, green, blue);\n"
+      },
+      {
+        "start": 550,
+        "end": 551,
+        "text": "                    LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_PETAL, x, y, z, red, green, blue);\n"
+      },
+      {
+        "start": 552,
+        "end": 553,
+        "text": "                    LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_GRASS, x, y, z, red * 0.82, green * 1.02, blue * 0.82);\n"
+      },
+      {
+        "start": 556,
+        "end": 557,
+        "text": "                    LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_GRASS, x, y, z, red, green, blue);\n"
+      },
+      {
+        "start": 558,
+        "end": 559,
+        "text": "                    LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_PETAL, x, y, z, red, green, blue);\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/WindShelter.java",
+    "output": "com/macatmovie/livingwind/client/WindShelter.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/WindSoundInstance.java",
+    "output": "com/macatmovie/livingwind/client/WindSoundInstance.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/WindStreakSpawner.java",
+    "output": "com/macatmovie/livingwind/client/WindStreakSpawner.java",
+    "sha256": "4bdd38aee480da063247644cf013860a321233d3eeb2a6b56df88bac91732b84",
+    "edits": [
+      {
+        "start": 4,
+        "end": 5,
+        "text": ""
+      },
+      {
+        "start": 80,
+        "end": 81,
+        "text": "        LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_STREAK, x, y, z, 0.0, 0.0, 0.0);\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/access/WindParticleAccess.java",
+    "output": "com/macatmovie/livingwind/client/access/WindParticleAccess.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/AmendmentsWindCompat.java",
+    "output": "com/macatmovie/livingwind/client/compat/AmendmentsWindCompat.java",
+    "sha256": "47f12e857f2f586f1d80de5ee9832c6ee43201a752c7519e8f708a4588f2d390",
+    "edits": [
+      {
+        "start": 28,
+        "end": 29,
+        "text": "                !ClientWindState.hasWindState() || level == null || pos == null || state == null ||\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/AmendmentsWindMath.java",
+    "output": "com/macatmovie/livingwind/client/compat/AmendmentsWindMath.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/ChimesWindMotion.java",
+    "output": "com/macatmovie/livingwind/client/compat/ChimesWindMotion.java",
+    "sha256": "ed4a3db982fd2a60e48f4f589a5c8d7a5c053a4d5a7bfd0ab7079e954d92c125",
+    "edits": [
+      {
+        "start": 43,
+        "end": 44,
+        "text": "        return ClientWindConfig.CHIMES_WIND_COMPAT.get() && ClientWindState.hasWindState();\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/ChimesWindState.java",
+    "output": "com/macatmovie/livingwind/client/compat/ChimesWindState.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/FwaSwingDriverCompat.java",
+    "output": "com/macatmovie/livingwind/client/compat/FwaSwingDriverCompat.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/FwaWindMotion.java",
+    "output": "com/macatmovie/livingwind/client/compat/FwaWindMotion.java",
+    "sha256": "71afe93fcb197201c1bad782af6af7ebeef0df619784d755e95675a18d6042f0",
+    "edits": [
+      {
+        "start": 156,
+        "end": 157,
+        "text": "        if (!ClientWindConfig.FWA_WIND_COMPAT.get() || !ClientWindState.hasWindState()\n"
+      },
+      {
+        "start": 164,
+        "end": 165,
+        "text": "        if (!ClientWindConfig.FWA_WIND_COMPAT.get() || !ClientWindState.hasWindState()) {\n"
+      },
+      {
+        "start": 204,
+        "end": 205,
+        "text": "        if (!ClientWindState.hasWindState()) return 0.0f;\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/GrassierGrassWindCompat.java",
+    "output": "com/macatmovie/livingwind/client/compat/GrassierGrassWindCompat.java",
+    "sha256": "5a832ed5571240672d71912a2cc48d7e6000fa8647545625b7dd69e7823a37e9",
+    "edits": [
+      {
+        "start": 18,
+        "end": 19,
+        "text": "        return ClientWindState.hasWindState()\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/InteractiveFoliageShaderPatch.java",
+    "output": "com/macatmovie/livingwind/client/compat/InteractiveFoliageShaderPatch.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/InteractiveFoliageWindCompat.java",
+    "output": "com/macatmovie/livingwind/client/compat/InteractiveFoliageWindCompat.java",
+    "sha256": "3a5c94102d56d5f4f0c697d4abb2c715dd872a9b909af6ae48ad5d89e7428d67",
+    "edits": [
+      {
+        "start": 79,
+        "end": 80,
+        "text": "                && ClientWindState.hasWindState()\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/SwingingLanternsWindCompat.java",
+    "output": "com/macatmovie/livingwind/client/compat/SwingingLanternsWindCompat.java",
+    "sha256": "db3bae5aaf2dd5a606032644f8a2271509b93a0ae42773bd1ace059934726804",
+    "edits": [
+      {
+        "start": 24,
+        "end": 25,
+        "text": "                || !ClientWindState.hasWindState() || exposureState == null) return;\n"
+      },
+      {
+        "start": 78,
+        "end": 79,
+        "text": "        return ClientWindConfig.SWINGING_LANTERNS_COMPAT.get() && ClientWindState.hasWindState();\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/SwingingSignsWindCompat.java",
+    "output": "com/macatmovie/livingwind/client/compat/SwingingSignsWindCompat.java",
+    "sha256": "01add9535f2d7c7118af618b5b574eaaf392ed49a7b837ab6a8060b3b68b7be8",
+    "edits": [
+      {
+        "start": 19,
+        "end": 20,
+        "text": "        if (!ClientWindConfig.SWINGING_SIGNS_COMPAT.get() || !ClientWindState.hasWindState())\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/WindblownWindCompat.java",
+    "output": "com/macatmovie/livingwind/client/compat/WindblownWindCompat.java",
+    "sha256": "1399805a482905e144aef99a5df7880441084a588048779f1b5174f9a32227b9",
+    "edits": [
+      {
+        "start": 28,
+        "end": 29,
+        "text": "                || !ClientWindState.hasWindState()\n"
+      }
+    ]
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/AmbientEmitterListScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/AmbientEmitterListScreen.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/BlockPickerScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/BlockPickerScreen.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/DimensionSettingsScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/DimensionSettingsScreen.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/FabricListEditorScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/FabricListEditorScreen.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/FabricNumberEditorScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/FabricNumberEditorScreen.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/FabricSettingsScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/FabricSettingsScreen.java",
+    "sha256": "e38b68918123ad79810ad2ef82bf775e081011e8240b706fbd71c6b1c3f348d7",
+    "edits": [
+      {
+        "start": 58,
+        "end": 59,
+        "text": "        this(parent, List.of(\"client\"));\n"
+      },
+      {
+        "start": 62,
+        "end": 63,
+        "text": "        super(Component.literal(\"Living Wind: Client Edition\"));\n"
+      },
+      {
+        "start": 180,
+        "end": 182,
+        "text": "        if (path.isEmpty()) return \"Living Wind: Client Edition\";\n        if (path.size() == 1) return \"Living Wind: Client Edition \u2014 \" + (\"common\".equals(path.get(0)) ? \"Wind Simulation\" : \"Settings\");\n"
+      },
+      {
+        "start": 210,
+        "end": 211,
+        "text": "        canEditCommon = true;\n"
+      },
+      {
+        "start": 218,
+        "end": 218,
+        "text": "            if (path.equals(List.of(\"client\"))) navigation(\"Wind Simulation\", () -> minecraft.gui.setScreen(new FabricSettingsScreen(this, List.of(\"common\"))), true, \"Local wind strength, weather, events and dimensions\");\n"
+      },
+      {
+        "start": 272,
+        "end": 275,
+        "text": "                Object choice = candidates[(e.ordinal() + 1) % candidates.length];\n"
+      },
+      {
+        "start": 329,
+        "end": 330,
+        "text": ""
+      },
+      {
+        "start": 331,
+        "end": 334,
+        "text": ""
+      },
+      {
+        "start": 346,
+        "end": 347,
+        "text": ""
+      },
+      {
+        "start": 487,
+        "end": 488,
+        "text": "        WindConfig.SPEC.save();\n"
+      }
+    ]
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/GroupedConfigListScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/GroupedConfigListScreen.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/gui/LeafTypeMappingScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/LeafTypeMappingScreen.java",
+    "sha256": "2c08985f0829ef0638798fe56b9624ef74ee364d9648c4c0a3a99684716cf9c9",
+    "edits": [
+      {
+        "start": 63,
+        "end": 64,
+        "text": "                    || com.macatmovie.livingwind.client.LocalEmitterTags.matches(block.defaultBlockState(), WindBlockTags.LEAF_EMITTERS)\n"
+      }
+    ]
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/NumericEditValidation.java",
+    "output": "com/macatmovie/livingwind/client/gui/NumericEditValidation.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/ParticleFilterListScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/ParticleFilterListScreen.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/ParticlePickerScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/ParticlePickerScreen.java",
+    "sha256": "a77ba1b3f2ddb853b273267e0c306a42b18958e65804c8709b8828666cf2ea4a",
+    "edits": [
+      {
+        "start": 72,
+        "end": 72,
+        "text": "        for (var kind : com.macatmovie.livingwind.client.LocalWindParticles.Kind.values()) if (!allParticles.contains(kind.id().toString())) allParticles.add(kind.id().toString());\n"
+      }
+    ]
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/ParticleResponseMultiplierListScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/ParticleResponseMultiplierListScreen.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/RestoreDefaultButton.java",
+    "output": "com/macatmovie/livingwind/client/gui/RestoreDefaultButton.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/ShelterBlockOverrideScreen.java",
+    "output": "com/macatmovie/livingwind/client/gui/ShelterBlockOverrideScreen.java",
+    "sha256": "d537deadb5d8f0eb526410e0e7211c6bf643c9a3a2c4d26249d2ac1f036c4794",
+    "edits": [
+      {
+        "start": 24,
+        "end": 25,
+        "text": "        for (String raw : (ClientWindConfig.SHELTER_BLOCK_OVERRIDES.get())) {\n"
+      },
+      {
+        "start": 65,
+        "end": 69,
+        "text": "        {\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/particle/AmbientPixelParticle.java",
+    "output": "com/macatmovie/livingwind/client/particle/AmbientPixelParticle.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/particle/WindLeafParticle.java",
+    "output": "com/macatmovie/livingwind/client/particle/WindLeafParticle.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/particle/WindStreakParticle.java",
+    "output": "com/macatmovie/livingwind/client/particle/WindStreakParticle.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/shader/CloudShaderPatch.java",
+    "output": "com/macatmovie/livingwind/client/shader/CloudShaderPatch.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/shader/EuphoriaMcwindPatch.java",
+    "output": "com/macatmovie/livingwind/client/shader/EuphoriaMcwindPatch.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/shader/LivingWindEuphoriaUniforms.java",
+    "output": "com/macatmovie/livingwind/client/shader/LivingWindEuphoriaUniforms.java",
+    "sha256": "1a4d37d4f56f0a0eb09eb6bef8e3b094cd4e7f3a67c599c07e60726761057e12",
+    "edits": [
+      {
+        "start": 35,
+        "end": 36,
+        "text": "        return ClientWindConfig.SHADER_BRIDGE_ENABLED.get() && ClientWindState.hasWindState()\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/shader/LivingWindShaderBridge.java",
+    "output": "com/macatmovie/livingwind/client/shader/LivingWindShaderBridge.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/compat/SeasonalWindCompat.java",
+    "output": "com/macatmovie/livingwind/compat/SeasonalWindCompat.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/config/ClientWindConfig.java",
+    "output": "com/macatmovie/livingwind/config/ClientWindConfig.java",
+    "sha256": "4b8179bd1bbd654214e4140f35197ff693b800e7a31c8c63ff3f962f0a5d6c5d",
+    "edits": [
+      {
+        "start": 90,
+        "end": 92,
+        "text": "\n"
+      },
+      {
+        "start": 95,
+        "end": 96,
+        "text": "\n"
+      },
+      {
+        "start": 647,
+        "end": 653,
+        "text": "\n"
+      },
+      {
+        "start": 668,
+        "end": 671,
+        "text": "\n"
+      }
+    ]
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/config/WindConfig.java",
+    "output": "com/macatmovie/livingwind/config/WindConfig.java",
+    "sha256": "461d448c882142e3c4f1e5dcd7b7829fbf5c1ddbf0c9d6a5c19ef98ad98038b2",
+    "edits": [
+      {
+        "start": 26,
+        "end": 27,
+        "text": ""
+      },
+      {
+        "start": 33,
+        "end": 46,
+        "text": ""
+      },
+      {
+        "start": 47,
+        "end": 53,
+        "text": ""
+      },
+      {
+        "start": 54,
+        "end": 86,
+        "text": ""
+      },
+      {
+        "start": 105,
+        "end": 106,
+        "text": "        b.comment(\"Core local wind simulation values.\")\n"
+      },
+      {
+        "start": 118,
+        "end": 119,
+        "text": "                \"Final multiplier applied to the whole local wind result.\",\n"
+      },
+      {
+        "start": 166,
+        "end": 172,
+        "text": ""
+      },
+      {
+        "start": 183,
+        "end": 190,
+        "text": ""
+      },
+      {
+        "start": 259,
+        "end": 260,
+        "text": "        b.comment(\"Optional Serene Seasons / Ecliptic Seasons seasonal atmosphere. Controls local visual wind.\")\n"
+      },
+      {
+        "start": 270,
+        "end": 280,
+        "text": ""
+      },
+      {
+        "start": 281,
+        "end": 384,
+        "text": ""
+      },
+      {
+        "start": 385,
+        "end": 410,
+        "text": ""
+      },
+      {
+        "start": 411,
+        "end": 430,
+        "text": ""
+      },
+      {
+        "start": 431,
+        "end": 441,
+        "text": ""
+      },
+      {
+        "start": 442,
+        "end": 449,
+        "text": ""
+      },
+      {
+        "start": 450,
+        "end": 460,
+        "text": ""
+      },
+      {
+        "start": 461,
+        "end": 468,
+        "text": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+      }
+    ]
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/fabric/ModMenuIntegration.java",
+    "output": "com/macatmovie/livingwind/fabric/ModMenuIntegration.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/fabric/config/FabricConfigSpec.java",
+    "output": "com/macatmovie/livingwind/fabric/config/FabricConfigSpec.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/mixin/AdvancedChimneysSmokeMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/AdvancedChimneysSmokeMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/AmbiWindSoundMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/AmbiWindSoundMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/AmbientSoundsWindCategoryMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/AmbientSoundsWindCategoryMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26AmbientMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26AmbientMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26AmethystExtractMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26AmethystExtractMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26AmethystModelMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26AmethystModelMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26BambooExtractMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26BambooExtractMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26BambooModelMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26BambooModelMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26BellAmbientMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26BellAmbientMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26CopperExtractMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26CopperExtractMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26CopperModelMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26CopperModelMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26GlassExtractMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26GlassExtractMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26GlassModelMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26GlassModelMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26IronExtractMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26IronExtractMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26IronModelMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26IronModelMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/Chimes26StateMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/Chimes26StateMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/DynamicSurroundingsParticleWindMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/DynamicSurroundingsParticleWindMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/DynamicSurroundingsWindMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/DynamicSurroundingsWindMixin.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/mixin/EuphoriaUniformsMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/EuphoriaUniformsMixin.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/mixin/FabricCompatMixinPlugin.java",
+    "output": "com/macatmovie/livingwind/mixin/FabricCompatMixinPlugin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/FallingLeavesPlus26SpawnMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/FallingLeavesPlus26SpawnMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/FallingLeavesPlus26WindMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/FallingLeavesPlus26WindMixin.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/mixin/GrassierGrassDetachedBladeMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/GrassierGrassDetachedBladeMixin.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/mixin/GrassierGrassShaderWindMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/GrassierGrassShaderWindMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/InteractiveFoliageIncludeReaderMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/InteractiveFoliageIncludeReaderMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/InteractiveFoliageResourceMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/InteractiveFoliageResourceMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/InteractiveFoliageSodiumShaderMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/InteractiveFoliageSodiumShaderMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/InteractiveFoliageSublevelShaderMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/InteractiveFoliageSublevelShaderMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/InteractiveFoliageSwayShaderMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/InteractiveFoliageSwayShaderMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/InteractiveFoliageUnderwaterMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/InteractiveFoliageUnderwaterMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/InteractiveFoliageWindMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/InteractiveFoliageWindMixin.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/mixin/IrisCommonUniformsMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/IrisCommonUniformsMixin.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/mixin/IrisIncludeGraphShaderMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/IrisIncludeGraphShaderMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/OfficialParticleRainDataAccess.java",
+    "output": "com/macatmovie/livingwind/mixin/OfficialParticleRainDataAccess.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/OfficialParticleRainSnowWindMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/OfficialParticleRainSnowWindMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/OfficialParticleRainWindMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/OfficialParticleRainWindMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/ParticleEngineMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/ParticleEngineMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/ParticleMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/ParticleMixin.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/mixin/SpriteContentsOriginalImageAccessor.java",
+    "output": "com/macatmovie/livingwind/mixin/SpriteContentsOriginalImageAccessor.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/SwingingLanternsExposureAccess.java",
+    "output": "com/macatmovie/livingwind/mixin/SwingingLanternsExposureAccess.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/SwingingLanternsPhysicsWindLimitMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/SwingingLanternsPhysicsWindLimitMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/SwingingLanternsWindMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/SwingingLanternsWindMixin.java"
+  },
+  {
+    "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/mixin/SwingingSignsSwayMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/SwingingSignsSwayMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/WindblownFrameMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/WindblownFrameMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/mixin/WindblownShaderMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/WindblownShaderMixin.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/CloudDrift.java",
+    "output": "com/macatmovie/livingwind/wind/CloudDrift.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/DailyWindProfile.java",
+    "output": "com/macatmovie/livingwind/wind/DailyWindProfile.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/EntityWindPresentation.java",
+    "output": "com/macatmovie/livingwind/wind/EntityWindPresentation.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/GroundedWindMode.java",
+    "output": "com/macatmovie/livingwind/wind/GroundedWindMode.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/GustPulse.java",
+    "output": "com/macatmovie/livingwind/wind/GustPulse.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/ShelterRules.java",
+    "output": "com/macatmovie/livingwind/wind/ShelterRules.java",
+    "sha256": "89a4b600b0205952e182c5964e3e6ef50d430e832ef19e48b694c5e853239096",
+    "edits": [
+      {
+        "start": 2,
+        "end": 3,
+        "text": ""
+      },
+      {
+        "start": 34,
+        "end": 46,
+        "text": "\n\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/WeatherWindProfiles.java",
+    "output": "com/macatmovie/livingwind/wind/WeatherWindProfiles.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/WindBiomeModifiers.java",
+    "output": "com/macatmovie/livingwind/wind/WindBiomeModifiers.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/WindDimensionBlacklist.java",
+    "output": "com/macatmovie/livingwind/wind/WindDimensionBlacklist.java",
+    "sha256": "ce388bee9d90422a797cc059c4ac26f03583cfb8d441dba2ff88c8f0672d0c18",
+    "edits": [
+      {
+        "start": 6,
+        "end": 7,
+        "text": ""
+      },
+      {
+        "start": 12,
+        "end": 13,
+        "text": "    public static boolean contains(net.minecraft.world.level.Level level) {\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/WindDimensionSettings.java",
+    "output": "com/macatmovie/livingwind/wind/WindDimensionSettings.java",
+    "sha256": "9a24c06e7ea4f3d41e2c3b2f5f2515692a425f10ac6449b7c35e82107d2da843",
+    "edits": [
+      {
+        "start": 8,
+        "end": 9,
+        "text": ""
+      },
+      {
+        "start": 72,
+        "end": 73,
+        "text": "    public static Mode mode(Level level) {\n"
+      },
+      {
+        "start": 89,
+        "end": 90,
+        "text": "\n"
+      }
+    ]
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/WindMath.java",
+    "output": "com/macatmovie/livingwind/wind/WindMath.java"
+  },
+  {
+    "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/WindSnapshot.java",
+    "output": "com/macatmovie/livingwind/wind/WindSnapshot.java"
+  }
+]

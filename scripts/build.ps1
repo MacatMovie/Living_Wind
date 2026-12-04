@@ -105,7 +105,7 @@ function Collect-TargetJars([string]$Name) {
     $releaseVersion = if ($modVersion.StartsWith('v')) { $modVersion } else { "v$modVersion" }
     $unprefixedVersion = $releaseVersion.Substring(1)
     $loaderName = if ($Name -like 'forge-*') { 'Forge' } elseif ($Name -like 'fabric-*') { 'Fabric' } else { 'NeoForge' }
-    $namePrefix = "LivingWind-$loaderName-$mcVersion"
+    $namePrefix = if ($Name -like '*-client') { "LivingWind-ClientEdition-$loaderName-$mcVersion" } else { "LivingWind-$loaderName-$mcVersion" }
     $releaseName = "$namePrefix-$releaseVersion.jar"
     $oldName = "$namePrefix-$unprefixedVersion.jar"
 
@@ -165,6 +165,7 @@ function Build-Target([string]$Name) {
                 '-Dorg.gradle.java.installations.auto-detect=false',
                 '-Dorg.gradle.java.installations.fromEnv=JAVA_HOME'
             )
+            if ($Name -like '*-client' -and $Name -notlike 'fabric-*') { $gradleArgs += '--no-configuration-cache' }
             if ($Clean) { $gradleArgs += 'clean' }
             $gradleArgs += 'build'
 
@@ -175,7 +176,10 @@ function Build-Target([string]$Name) {
             $gradleExitCode = $LASTEXITCODE
 
             if ($gradleExitCode -ne 0) { throw "$Name build failed with exit code $gradleExitCode" }
-            [void](Collect-TargetJars $Name)
+            $collected = Collect-TargetJars $Name
+            if ($Name -like '*-client' -and $collected -ne 1) {
+                throw "$Name compiled but its expected release JAR was not collected. Check build\libs."
+            }
         } finally {
             Pop-Location
         }
@@ -233,6 +237,7 @@ try {
     if (-not $Target) {
         Write-Host 'Available targets:'
         $allTargets | ForEach-Object { Write-Host "  $_" }
+        Get-ChildItem $TargetsDir -Directory -Filter "*-client" | ForEach-Object { Write-Host "  $($_.Name) (selected build only)" }
         Write-Host "`nUsage: .\scripts\build.ps1 forge-1.20.1 [-Clean]"
         Write-Host "       .\scripts\build.ps1 neoforge-1.21.1 [-Clean]"
         Write-Host "       .\scripts\build.ps1 fabric-1.20.1 [-Clean]"

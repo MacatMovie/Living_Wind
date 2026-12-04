@@ -1,0 +1,82 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.nio.charset.StandardCharsets
+plugins {
+    id 'fabric-loom' version '1.11.8'
+    id 'java-library'
+    id 'maven-publish'
+}
+version = mod_version
+group = mod_group_id
+base { archivesName = "LivingWind-ClientEdition-Fabric-${minecraft_version}" }
+// Loom/Gradle are launched with JDK 21. Compile to Java 17 bytecode for
+// Minecraft 1.20.1 rather than requiring an additional JDK 17 toolchain.
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+repositories {
+    maven { url 'https://maven.fabricmc.net/' }
+    maven { name = 'Terraformers'; url = 'https://maven.terraformersmc.com/releases/' }
+}
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // Optional: Mod Menu is not required to use Living Wind or the F8 config screen.
+    modCompileOnly "com.terraformersmc:modmenu:${modmenu_version}"
+}
+def repositoryRoot = file('../..')
+def manifestFile = file('edition-sources.json')
+def manifest = new JsonSlurper().parse(manifestFile)
+def generatedJava = layout.buildDirectory.dir('generated/clientEdition/java')
+def generateEditionSources = tasks.register('generateEditionSources') {
+    inputs.file(manifestFile)
+    inputs.files(manifest.collect { new File(repositoryRoot, it.source) })
+    outputs.dir(generatedJava)
+    doLast {
+        File output = generatedJava.get().asFile
+        project.delete(output)
+        manifest.each { entry ->
+            File upstream = new File(repositoryRoot, entry.source)
+            String text = upstream.getText('UTF-8').replace('\r\n', '\n').replace('\r', '\n')
+            if (entry.sha256 != null) {
+                String digest = MessageDigest.getInstance('SHA-256').digest(text.getBytes(StandardCharsets.UTF_8)).encodeHex().toString()
+                if (digest != entry.sha256) throw new GradleException("Client Edition adaptation needs review: ${entry.source}")
+                List<String> lines = new ArrayList<>(text.split('(?<=\\n)', -1).toList())
+                if (!lines.isEmpty() && lines.last().isEmpty()) lines.remove(lines.size()-1)
+                entry.edits.reverse().each { change ->
+                    int start = change.start as int, end = change.end as int
+                    lines.subList(start, end).clear()
+                    if (change.text) lines.add(start, change.text as String)
+                }
+                text = lines.join('')
+            }
+            File file = new File(output, entry.output)
+            file.parentFile.mkdirs()
+            file.setText(text, 'UTF-8')
+        }
+    }
+}
+sourceSets.main.java.srcDir(generatedJava)
+tasks.named('compileJava') { dependsOn(generateEditionSources) }
+
+
+processResources {
+    from('../../shared/common/resources') {
+        include 'assets/livingwind/**'
+        exclude 'assets/livingwind/particles/**', 'assets/livingwind/blockstates/**', 'assets/livingwind/models/**', 'assets/livingwind/textures/block/**', 'assets/livingwind/textures/item/**'
+    }
+    from('../../shared/common/resources/data/livingwind/tags') {
+        include 'block/*.json', 'particle_type/wind_immune.json'
+        into 'assets/livingwind/local_tags'
+    }
+    from('../../shared/client-edition/resources') {
+        include 'livingwind-icon.png'
+    }
+    from('../../LICENSE.txt')
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version, 'minecraft_version': minecraft_version }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release.set(17) }
+// Development jar stays distinguishable; only remapJar is shipped as a playable Fabric mod.
+tasks.named('jar') { archiveFileName = "LivingWind-ClientEdition-Fabric-${minecraft_version}-v${mod_version}-dev.jar" }
+tasks.named('remapJar') { archiveFileName = "LivingWind-ClientEdition-Fabric-${minecraft_version}-v${mod_version}.jar" }

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "livingwind_client",
+  "version": "${version}",
+  "name": "Living Wind: Client Edition",
+  "description": "Client-only atmospheric wind, visuals and audio without gameplay changes.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.macatmovie.livingwind.LivingWindClient"
+    ],
+    "modmenu": [
+      "com.macatmovie.livingwind.fabric.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "livingwind_client.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "license": "All Rights Reserved",
+  "icon": "livingwind-icon.png",
+  "suggests": {
+    "modmenu": "*"
+  },
+  "breaks": {
+    "livingwind": "*"
+  }
+}

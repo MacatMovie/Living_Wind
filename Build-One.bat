@@ -27,7 +27,18 @@ echo   H) Fabric   26.2.x
 echo   I) Neoforge 26.3.x
 echo   J) Fabric   26.3.x
 echo.
-echo Enter A-J, or combine letters to select multiple targets.
+echo   K) NeoForge 1.21.1 - Client Edition
+echo   L) Forge    1.20.1 - Client Edition
+echo   M) Fabric   1.20.1 - Client Edition
+echo   N) Fabric   1.21.1 - Client Edition
+echo   O) NeoForge 26.1.x - Client Edition
+echo   P) Fabric   26.1.x - Client Edition
+echo   Q) NeoForge 26.2.x - Client Edition
+echo   R) Fabric   26.2.x - Client Edition
+echo   S) NeoForge 26.3.x - Client Edition
+echo   T) Fabric   26.3.x - Client Edition
+echo.
+echo Enter A-T, or combine letters to select multiple targets.
 echo Example: A,C
 echo.
 

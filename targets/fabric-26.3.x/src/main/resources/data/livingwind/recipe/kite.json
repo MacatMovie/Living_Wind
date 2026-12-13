@@ -1,4 +1,19 @@
 {
-  "type": "livingwind:kite_dye",
-  "category": "misc"
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DSD",
+    "LSL",
+    " DT"
+  ],
+  "key": {
+    "D": "#livingwind:tether_dyes",
+    "S": "minecraft:stick",
+    "T": "minecraft:lead",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "livingwind:kite",
+    "count": 1
+  }
 }

@@ -1,4 +1,18 @@
 {
-  "type": "livingwind:balloon_dye",
-  "category": "misc"
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "D",
+    "L",
+    "T"
+  ],
+  "key": {
+    "D": "#livingwind:tether_dyes",
+    "T": "minecraft:lead",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "livingwind:balloon",
+    "count": 3
+  }
 }

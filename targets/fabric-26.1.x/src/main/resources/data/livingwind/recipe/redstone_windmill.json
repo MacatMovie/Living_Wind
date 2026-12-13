@@ -7,15 +7,9 @@
     "SRS"
   ],
   "key": {
-    "S": {
-      "item": "minecraft:stone"
-    },
-    "R": {
-      "item": "minecraft:redstone_torch"
-    },
-    "W": {
-      "item": "livingwind:windmill"
-    }
+    "S": "minecraft:stone",
+    "R": "minecraft:redstone_torch",
+    "W": "livingwind:windmill"
   },
   "result": {
     "id": "livingwind:redstone_windmill",

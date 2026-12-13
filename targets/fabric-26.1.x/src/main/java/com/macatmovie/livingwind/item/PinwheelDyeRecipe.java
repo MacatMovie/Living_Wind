@@ -40,6 +40,29 @@ public final class PinwheelDyeRecipe extends ShapedRecipe {
         return Ingredient.of(dyes.toArray(new Item[0]));
     }
 
+    // Keep the original serializers for packs referencing the old recipe types.
+    // Vanilla shaped recipes handle matching and recipe viewer synchronization.
+    public static void tintCraftedStack(CraftingInput input, ItemStack result) {
+        if (result.is(ModItems.BALLOON.get())) {
+            if (input.width()==1 && input.height()==3 && input.getItem(1).is(Items.LEATHER)
+                    && input.getItem(2).is(Items.LEAD)) {
+                BalloonItem.setColor(result, BalloonDyeRecipe.rgb(input.getItem(0)));
+            }
+        } else if (result.is(ModItems.KITE.get())) {
+            if (input.width()==3 && input.height()==3 && input.getItem(1).is(Items.STICK)
+                    && input.getItem(4).is(Items.STICK) && input.getItem(3).is(Items.LEATHER)
+                    && input.getItem(5).is(Items.LEATHER)
+                    && (input.getItem(6).is(Items.LEAD) || input.getItem(8).is(Items.LEAD))) {
+                com.macatmovie.livingwind.kite.KiteItem.setColors(result,
+                    BalloonDyeRecipe.rgb(input.getItem(0)), BalloonDyeRecipe.rgb(input.getItem(2)),
+                    BalloonDyeRecipe.rgb(input.getItem(7)));
+            }
+        } else if (result.is(ModItems.PINWHEEL.get()) && valid(input)) {
+            InstrumentColorData.write(result, PinwheelColors.pack(dye(input.getItem(0)),
+                dye(input.getItem(2)), dye(input.getItem(6)), dye(input.getItem(8))));
+        }
+    }
+
     static int dye(ItemStack stack){int extra=depotId(stack.getItem());if(extra>=0)return extra;var color=stack.get(net.minecraft.core.component.DataComponents.DYE); int id=color==null?-1:color.getId(); return id>=0 && id<16 ? id : -1;}
     private static boolean valid(CraftingInput input){
         return input.width()==3 && input.height()==3 && dye(input.getItem(0))>=0 && dye(input.getItem(2))>=0 && dye(input.getItem(6))>=0 && dye(input.getItem(8))>=0 && input.getItem(1).is(Items.PAPER) && input.getItem(3).is(Items.PAPER) && input.getItem(5).is(Items.PAPER) && input.getItem(4).is(Items.COPPER_INGOT) && input.getItem(7).is(Items.STICK);

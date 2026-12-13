@@ -4,6 +4,7 @@
   "package": "com.macatmovie.livingwind.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "InstrumentCraftingMixin",
     "EntityWindMovementMixin",
     "IcyHorseGliderWindMixin",
     "FlagUntieMixin",

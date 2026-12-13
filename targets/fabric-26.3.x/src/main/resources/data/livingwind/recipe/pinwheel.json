@@ -1,3 +1,19 @@
 {
-  "type": "livingwind:pinwheel_dye"
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DPD",
+    "PCP",
+    "DSD"
+  ],
+  "key": {
+    "D": "#livingwind:instrument_dyes",
+    "P": "minecraft:paper",
+    "C": "minecraft:copper_ingot",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "livingwind:pinwheel",
+    "count": 1
+  }
 }

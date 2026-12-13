@@ -13,6 +13,11 @@ import com.mojang.logging.LogUtils;
 public final class SableWindIntegration {
     private static final Logger LOG = LogUtils.getLogger();
 
+    public interface LiftListener {
+        void accept(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, int count);
+    }
+    public static LiftListener lift;
+
     private SableWindIntegration() {}
 
     public static void start(IEventBus modBus) {
@@ -28,6 +33,11 @@ public final class SableWindIntegration {
             } catch (ReflectiveOperationException | LinkageError e) {
                 LOG.error("Living Wind: could not initialize optional kinetic conversion bearing wind drive", e);
             }
+        }
+        try {
+            Class.forName("com.macatmovie.livingwind.server.SableBalloonLift").getMethod("start", IEventBus.class).invoke(null, modBus);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            LOG.error("Living Wind: could not initialize Sable balloon lift", e);
         }
         // AeroWeather already drives Sable bodies with its own wind forces.
         // Avoid applying two independently computed wind fields to one ship.

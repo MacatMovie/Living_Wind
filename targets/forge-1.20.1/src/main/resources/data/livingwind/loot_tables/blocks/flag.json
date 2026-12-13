@@ -1,0 +1,313 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "magenta"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:13061821}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "green"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:6192150}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "orange"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:16351261}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "purple"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:8991416}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "gray"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:4673362}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "light_blue"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:3847130}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "yellow"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:16701501}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "brown"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:8606770}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "lime"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:8439583}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "black"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:1908001}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "white"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "blue"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:3949738}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "red"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:11546150}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "pink"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:15961002}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "light_gray"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:10329495}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:flag",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "livingwind:flag",
+              "properties": {
+                "color": "cyan"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{display:{color:1481884}}"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

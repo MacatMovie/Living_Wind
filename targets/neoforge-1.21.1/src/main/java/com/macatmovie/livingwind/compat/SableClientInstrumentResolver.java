@@ -13,7 +13,18 @@ import net.minecraft.world.level.Level;
 public final class SableClientInstrumentResolver {
     private SableClientInstrumentResolver() {}
 
-    public static void install() { InstrumentSpatialContext.setClientResolver(SableClientInstrumentResolver::at); }
+    public static void install() { InstrumentSpatialContext.setClientResolver(SableClientInstrumentResolver::at); BalloonFrame.client = SableClientInstrumentResolver::balloonFrame; }
+
+    private static BalloonFrame balloonFrame(Level world, BlockPos pos, float partialTick) {
+        if (!(world instanceof ClientLevel level)) return null;
+        SubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container == null) return null;
+        LevelPlot plot = container.getPlot(new ChunkPos(pos));
+        if (plot == null || !(plot.getSubLevel() instanceof ClientSubLevel subLevel)) {
+            return null;
+        }
+        return SableInstrumentFrame.balloon(subLevel.renderPose(partialTick), pos);
+    }
 
     private static InstrumentSpatialContext.Frame at(Level world, BlockPos pos, float partialTick) {
         if (!(world instanceof ClientLevel level)) return InstrumentSpatialContext.Frame.stationary(pos);

@@ -20,7 +20,7 @@ set "LATEST=%~dp0logs\build-all-latest.log"
 echo ============================================================
 echo Living Wind - BUILD ALL
 echo ============================================================
-echo 10 targets: existing 4 builds + NeoForge and Fabric 26.1.x, 26.2.x, 26.3.x
+echo 12 targets: existing 4 builds + NeoForge and Fabric 26.1.x through 26.4.x
 echo Live output is enabled.
 echo Log: %LOG%
 echo Finished jars: %~dp0dist

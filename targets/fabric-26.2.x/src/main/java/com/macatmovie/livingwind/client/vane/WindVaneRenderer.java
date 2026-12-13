@@ -47,7 +47,7 @@ public final class WindVaneRenderer implements BlockEntityRenderer<WindVaneBlock
         if (!state.valid) return;
         state.indicator = vane.getBlockState().getBlock() == ModBlocks.REDSTONE_WIND_VANE.get()
             ? vane.getBlockState().getValue(com.macatmovie.livingwind.block.RedstoneWindVaneBlock.DIRECTION) : -1;
-        state.degrees = WindVaneMotion.angle(vane, vane.getLevel().getGameTime() + (double)partialTick);
+        state.degrees = WindVaneMotion.angle(vane, partialTick);
     }
     @Override public void submit(State state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (!state.valid) return;
@@ -75,6 +75,16 @@ public final class WindVaneRenderer implements BlockEntityRenderer<WindVaneBlock
     /** The 22x15-model-pixel bird artwork uses a *cropped* part of its 32x16 source PNG.
      * Matches Blockbench UV [0,1,11,16] on the front, and a mirrored back side.
      * Keep the existing local orientation: the wind vane pivots around its center. */
+    /** Held vane: reuse the placed bird's exact texture and mesh. */
+    public static void renderHeldBird(PoseStack stack, SubmitNodeCollector collector, int light, int overlay, float yaw) {
+        stack.pushPose();
+        stack.translate(.5,0,.5);
+        stack.mulPose(new org.joml.Matrix4f().rotation(Axis.YP.rotationDegrees(yaw)));
+        collector.submitCustomGeometry(stack, RenderTypes.entityCutout(BIRD_TEXTURE),
+            (pose,buffer) -> renderBird(pose,buffer,light,overlay));
+        stack.popPose();
+    }
+
     private static void renderBird(PoseStack.Pose m, VertexConsumer c, int light, int overlay) {
         float z0 = -11f / 16f, z1 = 11f / 16f;
         float y0 = 13f / 16f, y1 = 28f / 16f;

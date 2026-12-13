@@ -41,7 +41,9 @@
     "IrisIncludeGraphShaderMixin",
     "EuphoriaUniformsMixin",
     "OculusCommonUniformsMixin",
-    "OculusIncludeGraphShaderMixin"
+    "OculusIncludeGraphShaderMixin",
+    "ImmersiveOverlaysInventoryMixin",
+    "ImmersiveOverlaysWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

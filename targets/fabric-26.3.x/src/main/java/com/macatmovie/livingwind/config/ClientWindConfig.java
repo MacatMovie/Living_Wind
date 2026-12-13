@@ -89,6 +89,8 @@ public final class ClientWindConfig {
     public static final FabricConfigSpec.EnumValue<AmbiWindMode> AMBI_WIND_MODE;
     public static final FabricConfigSpec.BooleanValue REDUCE_WIND_INDOORS;
     public static final FabricConfigSpec.BooleanValue WIND_VANE_POINTS_DOWNWIND;
+    public static final FabricConfigSpec.BooleanValue WIND_POINTER_POINTS_DOWNWIND;
+    public static final FabricConfigSpec.BooleanValue PINWHEEL_RANDOM_TILT;
     public static final FabricConfigSpec.BooleanValue WINDMILL_POINTS_DOWNWIND;
     public static final FabricConfigSpec.DoubleValue SHELTER_EFFECTIVENESS;
     public static final FabricConfigSpec.DoubleValue INDOOR_AUDIO_ATTENUATION;
@@ -645,6 +647,8 @@ public final class ClientWindConfig {
         b.comment("Reduce effective visual wind in enclosed spaces.")
             .translation("livingwind.config.section.exposure")
             .push("exposure");
+        WIND_POINTER_POINTS_DOWNWIND = b.comment("Choose whether the Wind Pointer points into the wind or downwind.").translation("livingwind.config.windPointerPointsDownwind").define("windPointerPointsDownwind", false);
+        PINWHEEL_RANDOM_TILT = b.comment("Give placed pinwheels a small stable random tilt. Wall mounts retain their upward angle.").translation("livingwind.config.pinwheelRandomTilt").define("pinwheelRandomTilt", true);
         WIND_VANE_POINTS_DOWNWIND = b.comment("Reverse Living Wind bird vane visuals to point downwind instead of toward the wind source. Does not change redstone output or third-party vanes.")
             .translation("livingwind.config.windVanePointsDownwind")
             .define("windVanePointsDownwind", false);

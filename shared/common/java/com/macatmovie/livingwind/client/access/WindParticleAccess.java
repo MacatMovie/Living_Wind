@@ -20,10 +20,10 @@ public interface WindParticleAccess {
     boolean livingwind$isOnGround();
     void livingwind$setHorizontalVelocity(double x, double z);
 
-    // Mark SkyLands' source-anchored vanilla cactus particles and Cloud Staff
-    // indicators once during creation; avoid world/block scans in particle ticks.
-    void livingwind$setSkylandsSourceAnchored(boolean anchored);
-    boolean livingwind$isSkylandsSourceAnchored();
+    // Mark source-anchored effects (SkyLands indicators, Hybrid Aquatic vents)
+    // once during creation; avoid world/block scans in particle ticks.
+    void livingwind$setSourceAnchored(boolean anchored);
+    boolean livingwind$isSourceAnchored();
 
     // A few bytes per particle, not a global per-particle map: retain the most recent
     // CONFIRMED sheltered position during brief cache misses (also safe with Async Particles).

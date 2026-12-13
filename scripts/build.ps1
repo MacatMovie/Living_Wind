@@ -9,9 +9,9 @@ $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 $TargetsDir = Join-Path $Root 'targets'
 $DistDir = Join-Path $Root 'dist'
+$ClientDistDir = Join-Path $Root 'dist-client-edition'
 $GlobalGradleDir = 'C:\Gradle'
 $LocalGradleUserHome = Join-Path $Root '.gradle-user-home'
-New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 New-Item -ItemType Directory -Force -Path $LocalGradleUserHome | Out-Null
 
 $transcriptStarted = $false
@@ -84,6 +84,38 @@ function Show-MatrixProgress([int]$Current, [int]$Total, [string]$Name) {
     Write-Host ("[{0}] {1,3}%  ({2}/{3})  {4}" -f $bar, $pct, $Current, $Total, $Name) -ForegroundColor Cyan
 }
 
+# Check the actual release archive, not just the input Gradle properties.
+function Assert-26_4ClientJar([string]$Name, [string]$JarPath) {
+    if ($Name -notin @('fabric-26.4.x-client', 'neoforge-26.4.x-client')) { return }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($JarPath)
+    try {
+        $fabric = $Name -eq 'fabric-26.4.x-client'
+        $metadataPath = if ($fabric) { 'fabric.mod.json' } else { 'META-INF/neoforge.mods.toml' }
+        $expected = if ($fabric) { '>=26.4 <26.5' } else { '[26.4,26.5)' }
+        $entry = $archive.GetEntry($metadataPath)
+        if ($null -eq $entry) { throw "Missing $metadataPath in $JarPath" }
+        $reader = [System.IO.StreamReader]::new($entry.Open())
+        try { $metadata = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        if ($fabric) {
+            $parsed = ConvertFrom-Json -InputObject $metadata
+            $range = $parsed.depends.minecraft
+            $id = $parsed.id
+        } else {
+            $range = $null
+            $id = $null
+            foreach ($section in [regex]::Split($metadata, '(?m)^\s*\[\[')) {
+                if ($section -match '(?m)^mods\]\]\s*$' -and $section -match '(?m)^\s*modId\s*=\s*"([^"]+)"') { $id = $Matches[1] }
+                if ($section -match '(?m)^\s*modId\s*=\s*"minecraft"' -and $section -match '(?m)^\s*versionRange\s*=\s*"([^"]+)"') { $range = $Matches[1] }
+            }
+        }
+        if ($id -ne 'livingwind_client' -or $range -ne $expected) {
+            throw "Refusing to collect $JarPath : expected livingwind_client / Minecraft $expected, found $id / $range. Rebuild W,X with -Clean."
+        }
+        Write-Host "Verified release metadata: $id / Minecraft $range" -ForegroundColor Green
+    } finally { $archive.Dispose() }
+}
+
 function Collect-TargetJars([string]$Name) {
     $dir = Join-Path $TargetsDir $Name
     $libs = Join-Path $dir 'build\libs'
@@ -93,7 +125,7 @@ function Collect-TargetJars([string]$Name) {
     }
 
     # Metadata gets a strict numeric mod_version; the output JAR filename adds a 'v'.
-    # The collector keeps the user-facing prefixed naming convention in dist.
+    # The collector keeps the user-facing prefixed naming convention in each edition output folder.
     $properties = Get-Content (Join-Path $dir 'gradle.properties')
     $versionLine = $properties | Where-Object { $_ -match '^mod_version\s*=' } | Select-Object -First 1
     $mcLine = $properties | Where-Object { $_ -match '^minecraft_version\s*=' } | Select-Object -First 1
@@ -120,16 +152,24 @@ function Collect-TargetJars([string]$Name) {
         return 0
     }
 
-    Copy-Item $jar.FullName (Join-Path $DistDir $releaseName) -Force
-    $staleOutput = Join-Path $DistDir $oldName
+    Assert-26_4ClientJar $Name $jar.FullName
+
+    $outputDir = if ($Name -like '*-client') { $ClientDistDir } else { $DistDir }
+    New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
+    Copy-Item $jar.FullName (Join-Path $outputDir $releaseName) -Force
+    $staleOutput = Join-Path $outputDir $oldName
     if (Test-Path $staleOutput) { Remove-Item $staleOutput -Force }
-    Write-Host "Collected: $releaseName" -ForegroundColor DarkGray
+    Write-Host "Collected: $(Join-Path $outputDir $releaseName)" -ForegroundColor DarkGray
     return 1
 }
 
 function Build-Target([string]$Name) {
     $dir = Join-Path $TargetsDir $Name
     if (-not (Test-Path $dir)) { throw "Unknown target '$Name'." }
+
+    if ($Name -like 'neoforge-26.4.x*') {
+        & (Join-Path $PSScriptRoot 'resolve-26.4-neoforge.ps1')
+    }
 
     $javaVersion = [int](Get-Content (Join-Path $dir 'java-version.txt') -Raw).Trim()
     $gradleVersion = (Get-Content (Join-Path $dir 'gradle-version.txt') -Raw).Trim()
@@ -195,10 +235,11 @@ function Build-Target([string]$Name) {
 }
 
 try {
-    $allTargets = @('forge-1.20.1', 'neoforge-1.21.1', 'fabric-1.20.1', 'fabric-1.21.1', 'neoforge-26.1.x', 'fabric-26.1.x', 'neoforge-26.2.x', 'fabric-26.2.x', 'neoforge-26.3.x', 'fabric-26.3.x')
+    $allTargets = @('forge-1.20.1', 'neoforge-1.21.1', 'fabric-1.20.1', 'fabric-1.21.1', 'neoforge-26.1.x', 'fabric-26.1.x', 'neoforge-26.2.x', 'fabric-26.2.x', 'neoforge-26.3.x', 'fabric-26.3.x', 'neoforge-26.4.x', 'fabric-26.4.x')
 
     if ($CollectOnly) {
         Write-Host "Rebuilding dist from existing target build outputs (no compilation)..." -ForegroundColor Cyan
+        New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
         $totalCollected = 0
         foreach ($t in $allTargets) { $totalCollected += (Collect-TargetJars $t) }
         Write-Host "Collected $totalCollected jar(s) into: $DistDir" -ForegroundColor Green

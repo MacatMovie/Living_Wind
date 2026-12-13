@@ -24,15 +24,12 @@ public final class LivingWind implements ModInitializer {
         WindConfig.SPEC.load("livingwind-common-fabric.json");
         ModBlocks.register();
         ModItems.register();
+        com.macatmovie.livingwind.balloon.BalloonTypes.register();
+        com.macatmovie.livingwind.registry.KiteTypes.register();
         ModBlockEntities.register();
         ModParticles.register();
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.REDSTONE_BLOCKS).register(entries -> {
-            entries.accept(ModItems.WIND_VANE.get());
-            entries.accept(ModItems.BIRD_WIND_VANE.get());
-            entries.accept(ModItems.REDSTONE_WIND_VANE.get());
-            entries.accept(ModItems.WINDMILL.get());
-            entries.accept(ModItems.REDSTONE_WINDMILL.get());
-        });
+        com.macatmovie.livingwind.registry.ModCreativeTabs.register();
+        com.macatmovie.livingwind.registry.ModInstrumentRecipes.register();
         WindNetworking.register();
         ServerTickEvents.END_WORLD_TICK.register(ServerWindEvents::onLevelTick);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerWindEvents.onPlayerLogin(handler.player));

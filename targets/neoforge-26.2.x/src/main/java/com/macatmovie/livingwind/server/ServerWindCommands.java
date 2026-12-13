@@ -25,6 +25,9 @@ public final class ServerWindCommands {
         event.getDispatcher().register(
             Commands.literal("livingwind")
                 .requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("reload")
+                    .requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
+                    .executes(context -> reloadConfig(context.getSource())))
                 .then(Commands.literal("status")
                     .executes(context -> status(context.getSource())))
                 .then(Commands.literal("day_mode")
@@ -78,6 +81,21 @@ public final class ServerWindCommands {
                 .then(Commands.literal("natural")
                     .executes(context -> natural(context.getSource())))
         );
+    }
+
+    private static int reloadConfig(CommandSourceStack source) {
+        try {
+            CommonConfigReload.reload();
+        } catch (Exception problem) {
+            source.sendFailure(Component.literal("Living Wind config reload failed: " +
+                (problem.getMessage() == null ? problem.getClass().getSimpleName() : problem.getMessage())));
+            return 0;
+        }
+        com.macatmovie.livingwind.wind.EntityWindFilter.refresh();
+        com.macatmovie.livingwind.wind.ProjectileWindBlacklist.refresh();
+        ServerWindEvents.requestConfigSync(source.getServer());
+        source.sendSuccess(() -> Component.literal("Living Wind common config reloaded. Updated wind and synced settings will be sent on the next level tick. Client-local settings are unchanged."), false);
+        return 1;
     }
 
     private static int dailyProfile(CommandSourceStack source, DailyWindProfile profile) {

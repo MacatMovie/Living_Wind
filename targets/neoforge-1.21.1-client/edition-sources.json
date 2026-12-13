@@ -14,7 +14,7 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/api/ParticleWindApi.java",
     "output": "com/macatmovie/livingwind/api/ParticleWindApi.java",
-    "sha256": null,
+    "sha256": "42a665048de7a4a56c88633df3acb6ad3e6132ede92a7f964d422c7c04d60a17",
     "edits": []
   },
   {
@@ -32,7 +32,7 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/AmbientEmitterBlocks.java",
     "output": "com/macatmovie/livingwind/client/AmbientEmitterBlocks.java",
-    "sha256": null,
+    "sha256": "3ab19e706f7c12dc30a76b27b60d1a47c06f834794207ba1514eb6b19d3185cc",
     "edits": []
   },
   {
@@ -87,37 +87,37 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/BiomeModAmbientDefaults.java",
     "output": "com/macatmovie/livingwind/client/BiomeModAmbientDefaults.java",
-    "sha256": null,
+    "sha256": "705b753cce5c3259caa6931ac58e2eafda40bd4127b1ee9f63d1e41199b7b8b2",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/BiomeParticleWeatherWindCompat.java",
     "output": "com/macatmovie/livingwind/client/BiomeParticleWeatherWindCompat.java",
-    "sha256": null,
+    "sha256": "d041a3874c466d419b6d01c4dcd64535da782769492bd29501ec7ef687b43339",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/BuiltinParticleBlacklist.java",
     "output": "com/macatmovie/livingwind/client/BuiltinParticleBlacklist.java",
-    "sha256": null,
+    "sha256": "ef3aafd1093b798ac12b855520d3d13ab47c1c697e28ed7d027ecf8ad688767c",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/BuiltinParticleClassBlacklist.java",
     "output": "com/macatmovie/livingwind/client/BuiltinParticleClassBlacklist.java",
-    "sha256": null,
+    "sha256": "9a986385238b5815b1cada5b20d69052f163f31ccbe1b5b4f34d761e2f4ed341",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/BuiltinParticleResponseMultipliers.java",
     "output": "com/macatmovie/livingwind/client/BuiltinParticleResponseMultipliers.java",
-    "sha256": null,
+    "sha256": "d8c27b3d6244fdb9f0ad87df7cc06d95c02cfa9c95ccad90a9c62ff13f767189",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/ClientBiomeWindCache.java",
     "output": "com/macatmovie/livingwind/client/ClientBiomeWindCache.java",
-    "sha256": null,
+    "sha256": "d34c05d00c6d4ee5b538f9bfab285b5c7cd094c8edad0c2adfb9504e92a1e4a0",
     "edits": []
   },
   {
@@ -267,7 +267,7 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/CosyCrittersCompat.java",
     "output": "com/macatmovie/livingwind/client/CosyCrittersCompat.java",
-    "sha256": null,
+    "sha256": "e41fd5e644c9be7930287ac4354d97c2035e6a111bd84a90b49682b8101484e7",
     "edits": []
   },
   {
@@ -297,25 +297,25 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/LeafParticleTypes.java",
     "output": "com/macatmovie/livingwind/client/LeafParticleTypes.java",
-    "sha256": null,
+    "sha256": "88f28c63170c6054c918e411eac836fb3678bb5c06ab1b42516ef1803091afe3",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/ParticleShelterContinuity.java",
     "output": "com/macatmovie/livingwind/client/ParticleShelterContinuity.java",
-    "sha256": null,
+    "sha256": "805041770a2b963278870eb1ec7da93cc72ac330cbd8f3413157ab97e2d912f0",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/ParticleWaterProtection.java",
     "output": "com/macatmovie/livingwind/client/ParticleWaterProtection.java",
-    "sha256": null,
+    "sha256": "a80cb110e2ecf0143ac61e5bc381dea79a31bbed7bfd2ca0db3c22b9e4c66106",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/ParticleWindFilter.java",
     "output": "com/macatmovie/livingwind/client/ParticleWindFilter.java",
-    "sha256": "e0dedd28dc0ffebe6007335b0a77db7516c3b2a5e10d3ae757d4a680a8fa0997",
+    "sha256": "9471ab38e4b79b6ec0e1c72c36d0e8de3c830df1d3202ad58d4257e98c7be041",
     "edits": [
       {
         "start": 172,
@@ -361,31 +361,36 @@
         "start": 602,
         "end": 603,
         "text": "        if (!enabled || !particularLeavesCompat || !ClientWindState.hasWindState()\n"
+      },
+      {
+        "start": 613,
+        "end": 614,
+        "text": "        return ClientWindState.hasWindState() && !ClientWindState.dimensionWindDisabled()\n"
       }
     ]
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/ParticularLeafCompat.java",
     "output": "com/macatmovie/livingwind/client/ParticularLeafCompat.java",
-    "sha256": null,
+    "sha256": "765f01e10a2174408d952bd2c58ebbf1e5b845568938ae4f6655cd3ed08f7fb3",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/ScorchfulDustCompat.java",
     "output": "com/macatmovie/livingwind/client/ScorchfulDustCompat.java",
-    "sha256": null,
+    "sha256": "1a01f29dae3e4b04a3fecf9250191c77cbd86a760734da93e1f322b45c134d64",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/ShelterBlockOverrides.java",
     "output": "com/macatmovie/livingwind/client/ShelterBlockOverrides.java",
-    "sha256": null,
+    "sha256": "5ff897e74be6b95f5d9305673041332da4b158bab6fac9d82f797bfe2c617787",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/SkyLandsParticleWindCompat.java",
     "output": "com/macatmovie/livingwind/client/SkyLandsParticleWindCompat.java",
-    "sha256": "0412c2237c2e96337ebc8fa90c02c42acbfdaa0e7cf5ed79c9c8004056bb351e",
+    "sha256": "1bf1ca24d878d0b5df0a88ebfb981be41b190f9cfaaed1260a4d196b80d7b883",
     "edits": [
       {
         "start": 120,
@@ -397,13 +402,13 @@
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/SpritePixelReader.java",
     "output": "com/macatmovie/livingwind/client/SpritePixelReader.java",
-    "sha256": null,
+    "sha256": "033e8eeff7f7910a3f31bf5400d0436610b0da2c324a606fbdd36bf3c57757c9",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/StreamsReflowingParticleIds.java",
     "output": "com/macatmovie/livingwind/client/StreamsReflowingParticleIds.java",
-    "sha256": null,
+    "sha256": "867c435abf6fdc27fd6162b1195e1194db5f0e0963f466b6c8728bfc067941a1",
     "edits": []
   },
   {
@@ -426,7 +431,7 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/WindBlockTags.java",
     "output": "com/macatmovie/livingwind/client/WindBlockTags.java",
-    "sha256": null,
+    "sha256": "4ea63914afe1b86cf86563488f2a6d0602a53fdabdb70fd06229e1d52902f622",
     "edits": []
   },
   {
@@ -513,13 +518,13 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/WindShelter.java",
     "output": "com/macatmovie/livingwind/client/WindShelter.java",
-    "sha256": null,
+    "sha256": "f24388d9641a095aba24adc96e242a589105728533ef8357d537614cb071653d",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/WindSoundInstance.java",
     "output": "com/macatmovie/livingwind/client/WindSoundInstance.java",
-    "sha256": null,
+    "sha256": "be43310d6f644f5497abd2dd0523421c8f1131731d037c62527c10ecde32530c",
     "edits": []
   },
   {
@@ -542,7 +547,7 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/access/WindParticleAccess.java",
     "output": "com/macatmovie/livingwind/client/access/WindParticleAccess.java",
-    "sha256": null,
+    "sha256": "c4c2d742f12c3bbc7aa7d8679703286c49910810f88ad982dfcc877edc2a3d38",
     "edits": []
   },
   {
@@ -560,13 +565,13 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/compat/AmendmentsWindMath.java",
     "output": "com/macatmovie/livingwind/client/compat/AmendmentsWindMath.java",
-    "sha256": null,
+    "sha256": "fafdc28e8ab69a4d7ec72f078a853732638e0779caf99cd375e3ab2e66c6201c",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/compat/ChimesWindMotion.java",
     "output": "com/macatmovie/livingwind/client/compat/ChimesWindMotion.java",
-    "sha256": "4b6790d1412c0f37ca18af59cb07238ec351c16f6dfde00e218e3ff24662f8b6",
+    "sha256": "9f02c32eaaa21ab26d31f13c1bab2b50010b5aa85206fbaa132188d73f45088d",
     "edits": [
       {
         "start": 43,
@@ -578,7 +583,7 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/compat/FwaSwingDriverCompat.java",
     "output": "com/macatmovie/livingwind/client/compat/FwaSwingDriverCompat.java",
-    "sha256": null,
+    "sha256": "92b12474143f17756e17a7f4dfe7e01713097a83043f01f6f8d0cafbdf72c6c0",
     "edits": []
   },
   {
@@ -618,7 +623,7 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/compat/InteractiveFoliageShaderPatch.java",
     "output": "com/macatmovie/livingwind/client/compat/InteractiveFoliageShaderPatch.java",
-    "sha256": null,
+    "sha256": "f35fcaaba53b5eb877f0005fbf151cae362dbfd5ff547d70793e34dd6a601133",
     "edits": []
   },
   {
@@ -677,25 +682,25 @@
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/gui/AmbientEmitterListScreen.java",
     "output": "com/macatmovie/livingwind/client/gui/AmbientEmitterListScreen.java",
-    "sha256": null,
+    "sha256": "5bd5705ef9b6027fe90115787bbf159d3d57d1757ae4700b9b10a2e9571c1f3b",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/gui/BlockPickerScreen.java",
     "output": "com/macatmovie/livingwind/client/gui/BlockPickerScreen.java",
-    "sha256": null,
+    "sha256": "42d29655b191e36c10fa79d280ef2a0c06513bd006a90bdccaf886e847f8b3b5",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/gui/DimensionSettingsScreen.java",
     "output": "com/macatmovie/livingwind/client/gui/DimensionSettingsScreen.java",
-    "sha256": null,
+    "sha256": "3ad0ec375803de68f3a058138285b0f59fe5c12272ad5fb915fefd74b3d5a766",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/gui/GroupedConfigListScreen.java",
     "output": "com/macatmovie/livingwind/client/gui/GroupedConfigListScreen.java",
-    "sha256": null,
+    "sha256": "75eeba02e91d4125a4e61b78ab3c621582965eccc5ee3eb96587c10f9a23181c",
     "edits": []
   },
   {
@@ -713,14 +718,19 @@
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/gui/LivingWindCommonCompatibilityScreen.java",
     "output": "com/macatmovie/livingwind/client/gui/LivingWindCommonCompatibilityScreen.java",
-    "sha256": null,
+    "sha256": "5ed7dbad4abd11e5625edc1acaa47a0adbd9c9ca4f2e3b08a85c562b0b7ffec1",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/gui/LivingWindConfigurationSectionScreen.java",
     "output": "com/macatmovie/livingwind/client/gui/LivingWindConfigurationSectionScreen.java",
-    "sha256": "78cb833b609434ae95e03ef9d42276bcda42ce1ac449e1c1b1b965248ff89bcd",
+    "sha256": "80526a44c2e516d2e5aa0e4976fb6b9145e9da6c14a770375500c4b394a8da9c",
     "edits": [
+      {
+        "start": 32,
+        "end": 33,
+        "text": "        \"fallingLeavesPlus\", \"theBeyond\", \"seasonalCompatibility\", \"createWindmills\", \"aeronautics\", \"highSeas\", \"createAtmospherics\", \"smallShips\", \"treasureBalloons\", \"delightOfFlight\", \"superbWarfare\", \"gliderWind\", \"immersiveAircraft\", \"mekanismWind\", \"immersiveEngineering\"\n"
+      },
       {
         "start": 37,
         "end": 37,
@@ -747,18 +757,48 @@
         "text": "\n"
       },
       {
-        "start": 300,
-        "end": 316,
+        "start": 243,
+        "end": 244,
+        "text": "        if (((\"volume\".equals(key) || \"directionalWindVolume\".equals(key)) && context.keylist().contains(\"windAudio\"))\n"
+      },
+      {
+        "start": 252,
+        "end": 253,
+        "text": ""
+      },
+      {
+        "start": 255,
+        "end": 258,
+        "text": "            final double maxVolume = context.keylist().contains(\"entityWind\") ? (key.endsWith(\"DirectionalMultiplier\") ? 3.0 : 5.0)\n"
+      },
+      {
+        "start": 264,
+        "end": 266,
+        "text": "            double actualInitial = Math.max(0.0, Math.min(maxVolume, source.get()));\n            double initial = actualInitial / maxVolume;\n"
+      },
+      {
+        "start": 273,
+        "end": 274,
+        "text": "                    double actual = Math.round(value * maxVolume * 100.0) / 100.0;\n"
+      },
+      {
+        "start": 280,
+        "end": 281,
+        "text": "                    double actual = Math.round(value * maxVolume * 100.0) / 100.0;\n"
+      },
+      {
+        "start": 303,
+        "end": 319,
         "text": "\n\n"
       },
       {
-        "start": 317,
-        "end": 325,
+        "start": 320,
+        "end": 328,
         "text": "\n"
       },
       {
-        "start": 362,
-        "end": 369,
+        "start": 365,
+        "end": 372,
         "text": "\n"
       }
     ]
@@ -766,7 +806,7 @@
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/gui/ParticleFilterListScreen.java",
     "output": "com/macatmovie/livingwind/client/gui/ParticleFilterListScreen.java",
-    "sha256": null,
+    "sha256": "bb0fc95fd316f269beba3c2e077c56ed8aa6e65fe4107e5e6875b21a2d67eafe",
     "edits": []
   },
   {
@@ -784,13 +824,13 @@
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/gui/ParticleResponseMultiplierListScreen.java",
     "output": "com/macatmovie/livingwind/client/gui/ParticleResponseMultiplierListScreen.java",
-    "sha256": null,
+    "sha256": "b677efefbcff174b0d806c1c9b7c04d0003c2cb962d3aad75b4a7bfd759b0c76",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/gui/RestoreDefaultButton.java",
     "output": "com/macatmovie/livingwind/client/gui/RestoreDefaultButton.java",
-    "sha256": null,
+    "sha256": "85c862a350f0d5f42976468706cc7124c59fa9dc54e51444d75fe9357829aad7",
     "edits": []
   },
   {
@@ -818,31 +858,31 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/particle/AmbientPixelParticle.java",
     "output": "com/macatmovie/livingwind/client/particle/AmbientPixelParticle.java",
-    "sha256": null,
+    "sha256": "58192b30f2999db79802f55bfdf8bee3f5b824c4fdeb03d8463e1dc3faf9613d",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/particle/WindLeafParticle.java",
     "output": "com/macatmovie/livingwind/client/particle/WindLeafParticle.java",
-    "sha256": null,
+    "sha256": "0f1b6b762c334bfc0418c6893a2c00801f02d242b1a1103ba4d6fbdd0bb3cdbc",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/particle/WindStreakParticle.java",
     "output": "com/macatmovie/livingwind/client/particle/WindStreakParticle.java",
-    "sha256": null,
+    "sha256": "6dde0a63f0d36d2cd7a52bc6e93063a9d23c58d02476c697bbf50778e827b4c6",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/shader/CloudShaderPatch.java",
     "output": "com/macatmovie/livingwind/client/shader/CloudShaderPatch.java",
-    "sha256": null,
+    "sha256": "9561e4e07bac9b98fcd5705f2ca7c539605e17c19d7a199bf153d4d1d3cce77a",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/shader/EuphoriaMcwindPatch.java",
     "output": "com/macatmovie/livingwind/client/shader/EuphoriaMcwindPatch.java",
-    "sha256": null,
+    "sha256": "299bce2cfae96ae131ed1cb24eb7d1d5c0d83d79b4e9f95573e0efe36a88b247",
     "edits": []
   },
   {
@@ -860,48 +900,48 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/shader/LivingWindShaderBridge.java",
     "output": "com/macatmovie/livingwind/client/shader/LivingWindShaderBridge.java",
-    "sha256": null,
+    "sha256": "3449351676c58dc7e695c6c29fac1b875f3fbadbf848e43aa7045226ca270946",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/compat/SeasonalWindCompat.java",
     "output": "com/macatmovie/livingwind/compat/SeasonalWindCompat.java",
-    "sha256": null,
+    "sha256": "fdfa7b7559f2faca8a7d2915dba8cfe856617b85ed4aabc0f97dc4060601f935",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/config/ClientWindConfig.java",
     "output": "com/macatmovie/livingwind/config/ClientWindConfig.java",
-    "sha256": "932021e5010b22aaf23978f00a1efa00a69a36f738bed1256042a7756596808d",
+    "sha256": "c5a9a39874fb60f237461272ae7f516e545fcbaa39f9d2da3a9ed46676fb1f38",
     "edits": [
       {
         "start": 86,
-        "end": 88,
+        "end": 90,
         "text": ""
       },
       {
-        "start": 91,
-        "end": 92,
+        "start": 93,
+        "end": 94,
         "text": ""
       },
       {
-        "start": 106,
-        "end": 107,
+        "start": 108,
+        "end": 109,
         "text": ""
       },
       {
-        "start": 563,
-        "end": 566,
+        "start": 565,
+        "end": 568,
         "text": ""
       },
       {
-        "start": 640,
-        "end": 646,
+        "start": 642,
+        "end": 650,
         "text": ""
       },
       {
-        "start": 661,
-        "end": 664,
+        "start": 665,
+        "end": 668,
         "text": ""
       }
     ]
@@ -909,126 +949,136 @@
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/config/WindConfig.java",
     "output": "com/macatmovie/livingwind/config/WindConfig.java",
-    "sha256": "75b94d65dd5defe603659764a02b3379d92325b0e6af85e50bf94e47bfc160e6",
+    "sha256": "b445dc84b8f11c64090f68d50d4d40cead28191dc047ed67f07e751e840659a8",
     "edits": [
       {
-        "start": 26,
-        "end": 27,
+        "start": 9,
+        "end": 12,
         "text": ""
       },
       {
-        "start": 33,
-        "end": 50,
+        "start": 13,
+        "end": 16,
         "text": ""
       },
       {
-        "start": 51,
-        "end": 64,
+        "start": 32,
+        "end": 33,
         "text": ""
       },
       {
-        "start": 65,
-        "end": 105,
+        "start": 39,
+        "end": 56,
         "text": ""
       },
       {
-        "start": 124,
-        "end": 125,
+        "start": 57,
+        "end": 70,
+        "text": ""
+      },
+      {
+        "start": 71,
+        "end": 111,
+        "text": ""
+      },
+      {
+        "start": 130,
+        "end": 131,
         "text": "        b.comment(\"Core local wind simulation values.\")\n"
       },
       {
-        "start": 137,
-        "end": 138,
+        "start": 143,
+        "end": 144,
         "text": "                \"Final multiplier applied to the whole local wind result.\",\n"
       },
       {
-        "start": 185,
-        "end": 191,
+        "start": 191,
+        "end": 197,
         "text": ""
       },
       {
-        "start": 202,
-        "end": 209,
+        "start": 208,
+        "end": 215,
         "text": ""
       },
       {
-        "start": 278,
-        "end": 279,
+        "start": 284,
+        "end": 299,
         "text": "        b.comment(\"Optional Serene Seasons / Ecliptic Seasons seasonal atmosphere. Controls local visual wind.\")\n"
       },
       {
-        "start": 289,
-        "end": 299,
+        "start": 309,
+        "end": 319,
         "text": ""
       },
       {
-        "start": 300,
-        "end": 310,
+        "start": 320,
+        "end": 330,
         "text": ""
       },
       {
-        "start": 311,
-        "end": 327,
+        "start": 331,
+        "end": 347,
         "text": ""
       },
       {
-        "start": 328,
-        "end": 338,
+        "start": 348,
+        "end": 358,
         "text": ""
       },
       {
-        "start": 339,
-        "end": 442,
+        "start": 359,
+        "end": 462,
         "text": ""
       },
       {
-        "start": 443,
-        "end": 468,
+        "start": 463,
+        "end": 488,
         "text": ""
       },
       {
-        "start": 469,
-        "end": 494,
+        "start": 489,
+        "end": 514,
         "text": ""
       },
       {
-        "start": 495,
-        "end": 505,
+        "start": 515,
+        "end": 525,
         "text": ""
       },
       {
-        "start": 506,
-        "end": 519,
+        "start": 526,
+        "end": 539,
         "text": ""
       },
       {
-        "start": 520,
-        "end": 530,
+        "start": 540,
+        "end": 550,
         "text": ""
       },
       {
-        "start": 531,
-        "end": 538,
+        "start": 551,
+        "end": 558,
         "text": ""
       },
       {
-        "start": 539,
-        "end": 549,
+        "start": 559,
+        "end": 569,
         "text": ""
       },
       {
-        "start": 550,
-        "end": 560,
+        "start": 570,
+        "end": 580,
         "text": ""
       },
       {
-        "start": 561,
-        "end": 571,
+        "start": 581,
+        "end": 591,
         "text": ""
       },
       {
-        "start": 572,
-        "end": 579,
+        "start": 592,
+        "end": 610,
         "text": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
       }
     ]
@@ -1036,25 +1086,25 @@
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/AdvancedChimneysSmokeMixin.java",
     "output": "com/macatmovie/livingwind/mixin/AdvancedChimneysSmokeMixin.java",
-    "sha256": null,
+    "sha256": "45ed81cc3bae471094c9221f07535da9657d6481018ea7c8e4055184c1c64ee3",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/AmbiWindSoundMixin.java",
     "output": "com/macatmovie/livingwind/mixin/AmbiWindSoundMixin.java",
-    "sha256": null,
+    "sha256": "18912350ff86b72c7fde7895ef33e1097a78ec8945796c482965fc935c850b91",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/AmbientSoundsWindCategoryMixin.java",
     "output": "com/macatmovie/livingwind/mixin/AmbientSoundsWindCategoryMixin.java",
-    "sha256": null,
+    "sha256": "d075158750731059403a9089da43c3cadb326af8574f51aba2ea3eb70c118365",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/AmendmentsPendulumWindMixin.java",
     "output": "com/macatmovie/livingwind/mixin/AmendmentsPendulumWindMixin.java",
-    "sha256": null,
+    "sha256": "d4356e4a2fb5b98e74346e0176a4c5537afcc3bab3de14c0fecc238077ad4138",
     "edits": []
   },
   {
@@ -1077,199 +1127,199 @@
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/ChimesAmethystAmbientMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ChimesAmethystAmbientMixin.java",
-    "sha256": null,
+    "sha256": "6e5d194b89869b4264fb37bc05e8f490f62bc806a650046d4fceba27bfaa129e",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/ChimesAmethystRendererMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ChimesAmethystRendererMixin.java",
-    "sha256": null,
+    "sha256": "d27e62cb811e0f93f5ff27c44935f7d783127e653d8f16a83c6ac5e348186f97",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/ChimesBambooAmbientMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ChimesBambooAmbientMixin.java",
-    "sha256": null,
+    "sha256": "3d09f68b267c474ea4df0bef10f0bdbc01846b401aaa1a095e383079696e2bda",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/ChimesBambooRendererMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ChimesBambooRendererMixin.java",
-    "sha256": null,
+    "sha256": "cf494324c75da0c51d1e39001951532b247211c0c433199864feb9e65902efbc",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/ChimesCopperAmbientMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ChimesCopperAmbientMixin.java",
-    "sha256": null,
+    "sha256": "d333389adfab05bb492fc319eac810670580dcb97c509cdc701d86ed105074b5",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/ChimesCopperRendererMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ChimesCopperRendererMixin.java",
-    "sha256": null,
+    "sha256": "3ed2ffcb25ca66337d7cae298bc8632d6620c9be0ef142fd8408eb4f93c3568a",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/ChimesGlassAmbientMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ChimesGlassAmbientMixin.java",
-    "sha256": null,
+    "sha256": "28be37540908fbadf5cad2fb6b83003387d0c3b7d25aeca79ecf18294794882a",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/ChimesGlassRendererMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ChimesGlassRendererMixin.java",
-    "sha256": null,
+    "sha256": "903cee317a963d0a46c8ee23706bdfad365e30a955c7dc872ff95e8fac118523",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/ChimesIronAmbientMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ChimesIronAmbientMixin.java",
-    "sha256": null,
+    "sha256": "1b97787d547afed481f419de581a0836f0ea140442a097b15915265c38075bc4",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/ChimesIronRendererMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ChimesIronRendererMixin.java",
-    "sha256": null,
+    "sha256": "02d1d6039240a4851ecfd2bd6264aabd8a482f611f1225f85d8dfdc95892772c",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/DynamicSurroundingsParticleWindMixin.java",
     "output": "com/macatmovie/livingwind/mixin/DynamicSurroundingsParticleWindMixin.java",
-    "sha256": null,
+    "sha256": "e75cba8e53e0025ef48183c1128f2435cacf6bf3740292d68b9661eb82cb5449",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/DynamicSurroundingsWindMixin.java",
     "output": "com/macatmovie/livingwind/mixin/DynamicSurroundingsWindMixin.java",
-    "sha256": null,
+    "sha256": "692acbbc833324f02543db56f7d7ce17ce59d7d0f164c9ebe8814912ecc17ab0",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/EuphoriaAutoShaderMixin.java",
     "output": "com/macatmovie/livingwind/mixin/EuphoriaAutoShaderMixin.java",
-    "sha256": null,
+    "sha256": "f3d7bc40c2e48950e66e3a67a8fec519a1673861de44e6e8d735abf16415d334",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/EuphoriaUniformsMixin.java",
     "output": "com/macatmovie/livingwind/mixin/EuphoriaUniformsMixin.java",
-    "sha256": null,
+    "sha256": "80c3d74a8ed9315700c5fe8830afbee06a27e974a7b7caf39a2905fc4073e4c0",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/FallingLeavesPlusParticleMixin.java",
     "output": "com/macatmovie/livingwind/mixin/FallingLeavesPlusParticleMixin.java",
-    "sha256": null,
+    "sha256": "ea04ab642a824de41d17b9ce2ae6e7e6f2d5123e21d95746ac6cbbed85921066",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/FallingLeavesPlusSpawnMixin.java",
     "output": "com/macatmovie/livingwind/mixin/FallingLeavesPlusSpawnMixin.java",
-    "sha256": null,
+    "sha256": "1750ef9ceda94a4b7462e6b38a65415d6860e02e609935f3aba83f7e64aef31e",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/FallingLeavesPlusWindAccess.java",
     "output": "com/macatmovie/livingwind/mixin/FallingLeavesPlusWindAccess.java",
-    "sha256": null,
+    "sha256": "d39c296f8980c25577723ad7005797b885df5f1f801e0e53ca430dc63518467b",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/GrassierGrassDetachedBladeMixin.java",
     "output": "com/macatmovie/livingwind/mixin/GrassierGrassDetachedBladeMixin.java",
-    "sha256": null,
+    "sha256": "933ea2a1e01a459dee81c5c9f2fd1b27e935c764d510175d3b80123de16dc35d",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/GrassierGrassShaderWindMixin.java",
     "output": "com/macatmovie/livingwind/mixin/GrassierGrassShaderWindMixin.java",
-    "sha256": null,
+    "sha256": "3e9e49365a0695c449af916ce5b8bb8d1e4e777cf57f6690d5717869c6b6e205",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/InteractiveFoliageLegacyShaderMixin.java",
     "output": "com/macatmovie/livingwind/mixin/InteractiveFoliageLegacyShaderMixin.java",
-    "sha256": null,
+    "sha256": "318a9f00808fb41484607c38607e8cd0112f19f22e90388364bd2e09f107d5b7",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/InteractiveFoliageSwayShaderMixin.java",
     "output": "com/macatmovie/livingwind/mixin/InteractiveFoliageSwayShaderMixin.java",
-    "sha256": null,
+    "sha256": "837f3f68d62b4d0c624c9d67f1665d232edf9205226b246a4721fc0dbd08ce79",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/InteractiveFoliageUnderwaterMixin.java",
     "output": "com/macatmovie/livingwind/mixin/InteractiveFoliageUnderwaterMixin.java",
-    "sha256": null,
+    "sha256": "aedededb8166aec28300474c968586cc879229983101f6735ca4750b81f9e034",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/InteractiveFoliageWindMixin.java",
     "output": "com/macatmovie/livingwind/mixin/InteractiveFoliageWindMixin.java",
-    "sha256": null,
+    "sha256": "d5ff18d0ec5c0e14528ca8a8cf51c8f739f0048f00b0f58fa6dbc599bd63abe2",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/IrisCommonUniformsMixin.java",
     "output": "com/macatmovie/livingwind/mixin/IrisCommonUniformsMixin.java",
-    "sha256": null,
+    "sha256": "6869cb54e630a02171095f95b9e79add1334d4967b1466059b08429e5b6706d7",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/IrisIncludeGraphShaderMixin.java",
     "output": "com/macatmovie/livingwind/mixin/IrisIncludeGraphShaderMixin.java",
-    "sha256": null,
+    "sha256": "df9215360510fe380ed6f62e4f51c25c67cf20279ce193eb2a3434ea2da2f597",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/OculusCommonUniformsMixin.java",
     "output": "com/macatmovie/livingwind/mixin/OculusCommonUniformsMixin.java",
-    "sha256": null,
+    "sha256": "634db269e070effad8eec8959a38bee73ba4996e6e3bd405d6dec08898cd3cf4",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/OculusIncludeGraphShaderMixin.java",
     "output": "com/macatmovie/livingwind/mixin/OculusIncludeGraphShaderMixin.java",
-    "sha256": null,
+    "sha256": "a8bab6b41a21b3522e4cd97767bb52e874d20f88ff3dde3ed2a3ba3e838c4ffd",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/OfficialParticleRainDataAccess.java",
     "output": "com/macatmovie/livingwind/mixin/OfficialParticleRainDataAccess.java",
-    "sha256": null,
+    "sha256": "18a371a5ccfbc1ba57b566d560bf37ecd68d4e80207df9fe7f96c9e395df0985",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/OfficialParticleRainSnowWindMixin.java",
     "output": "com/macatmovie/livingwind/mixin/OfficialParticleRainSnowWindMixin.java",
-    "sha256": null,
+    "sha256": "656cd98b9e8b31f16740f4b4142a0a796726419feb268d0275bc68c8ebce0b20",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/OfficialParticleRainWindMixin.java",
     "output": "com/macatmovie/livingwind/mixin/OfficialParticleRainWindMixin.java",
-    "sha256": null,
+    "sha256": "3943f1d74de1a35b271986d7c66e540146814bceaf54dc8fea3923dbfba6fbb2",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/ParticleEngineMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ParticleEngineMixin.java",
-    "sha256": null,
+    "sha256": "518a26f0ad2ba241eb4cd5575734c41d6afda676b2a1ef808df4b65368420964",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/ParticleMixin.java",
     "output": "com/macatmovie/livingwind/mixin/ParticleMixin.java",
-    "sha256": null,
+    "sha256": "0a0a0c2deaea6441de771e5eb5ce760abe14b6afc327ae1a952e034b7aeefb3f",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/PrettyRainShrubMixin.java",
     "output": "com/macatmovie/livingwind/mixin/PrettyRainShrubMixin.java",
-    "sha256": null,
+    "sha256": "2091daccb74e205438d93b57418913121ba347640ea9708e219bf733cfc7111f",
     "edits": []
   },
   {
@@ -1287,37 +1337,37 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/SwingingLanternsExposureAccess.java",
     "output": "com/macatmovie/livingwind/mixin/SwingingLanternsExposureAccess.java",
-    "sha256": null,
+    "sha256": "b828d5e17b974130bc76366adb670f4b21cc9742489a9b5107d21aaa238c76e4",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/SwingingLanternsPhysicsWindLimitMixin.java",
     "output": "com/macatmovie/livingwind/mixin/SwingingLanternsPhysicsWindLimitMixin.java",
-    "sha256": null,
+    "sha256": "3e3877870403413afa7592ad3208f89b32310e577e235e475d4af81787f4fc7d",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/SwingingLanternsWindMixin.java",
     "output": "com/macatmovie/livingwind/mixin/SwingingLanternsWindMixin.java",
-    "sha256": null,
+    "sha256": "aed65cbc7d60a84daeb3df53a3afccddbfca7cfaf670b9d51ee7848a5f5d6784",
     "edits": []
   },
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/mixin/SwingingSignsSwayMixin.java",
     "output": "com/macatmovie/livingwind/mixin/SwingingSignsSwayMixin.java",
-    "sha256": null,
+    "sha256": "395e9ac0cc0b6d4e0c0adac277e5b8e8498296e77d377643bad491d8b30743f0",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/WindblownFrameMixin.java",
     "output": "com/macatmovie/livingwind/mixin/WindblownFrameMixin.java",
-    "sha256": null,
+    "sha256": "c6e6662bad8fd8675b9da02f361f8f8538fe75b3070eb916697e2a0eba6eee2a",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/mixin/WindblownShaderMixin.java",
     "output": "com/macatmovie/livingwind/mixin/WindblownShaderMixin.java",
-    "sha256": null,
+    "sha256": "0069905fc98f738c1bb2b5e2605ef150e1968f4dc41762d58845745160c878bf",
     "edits": []
   },
   {
@@ -1640,25 +1690,25 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/wind/CloudDrift.java",
     "output": "com/macatmovie/livingwind/wind/CloudDrift.java",
-    "sha256": null,
+    "sha256": "e2d716f6fcbbc585a4d1a74992ea9db08ae60fc14c5bc411c5d882e9e6fa8f2a",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/wind/DailyWindProfile.java",
     "output": "com/macatmovie/livingwind/wind/DailyWindProfile.java",
-    "sha256": null,
+    "sha256": "4ddae9dc3c81b3ab1638c799b7c013a461534235c28d4dc6c75810501659f8e0",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/wind/GroundedWindMode.java",
     "output": "com/macatmovie/livingwind/wind/GroundedWindMode.java",
-    "sha256": null,
+    "sha256": "03f2bc55ff48a6e1ef1bfdeb96c88c075aa3c6a9846681d069ee9e8544467672",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/wind/GustPulse.java",
     "output": "com/macatmovie/livingwind/wind/GustPulse.java",
-    "sha256": null,
+    "sha256": "b53ba45ec5d67caa820bda7edbb3eafa35da66ed55d405cf328f6fd239e9afff",
     "edits": []
   },
   {
@@ -1681,13 +1731,13 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/wind/WeatherWindProfiles.java",
     "output": "com/macatmovie/livingwind/wind/WeatherWindProfiles.java",
-    "sha256": null,
+    "sha256": "54dc3d6364306e560e2467b046d1116176136d15b93bf5f3118633dee777274a",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/wind/WindBiomeModifiers.java",
     "output": "com/macatmovie/livingwind/wind/WindBiomeModifiers.java",
-    "sha256": null,
+    "sha256": "5e8348fc0349f61c917955f47a7aa922adfd3eca519122c17ef0dff10d5c2eaf",
     "edits": []
   },
   {
@@ -1732,13 +1782,37 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/wind/WindMath.java",
     "output": "com/macatmovie/livingwind/wind/WindMath.java",
-    "sha256": null,
+    "sha256": "2f26195e4184289c37e64faf859fabefea37a76f7150288f347bf46148aad49c",
     "edits": []
   },
   {
     "source": "shared/common/java/com/macatmovie/livingwind/wind/WindSnapshot.java",
     "output": "com/macatmovie/livingwind/wind/WindSnapshot.java",
-    "sha256": null,
+    "sha256": "38fa83f07a968dea134a779b2645a71a7c61185f66f37fae2803c346c9d1cd9a",
+    "edits": []
+  },
+  {
+    "source": "shared/common/java/com/macatmovie/livingwind/client/ParticleSourceCompat.java",
+    "output": "com/macatmovie/livingwind/client/ParticleSourceCompat.java",
+    "sha256": "753c562eac0cd3ad8e62783e17da3fc58897b22d53cc6505ee0df6939766edc8",
+    "edits": []
+  },
+  {
+    "source": "shared/immersive-overlays/java/com/macatmovie/livingwind/client/compat/ImmersiveOverlaysWind.java",
+    "output": "com/macatmovie/livingwind/client/compat/ImmersiveOverlaysWind.java",
+    "sha256": "a0abe771f96159342b828d399a6d9729cefe3b5179d84f7fb504bf2bbf6aa150",
+    "edits": []
+  },
+  {
+    "source": "shared/immersive-overlays/java/com/macatmovie/livingwind/mixin/ImmersiveOverlaysInventoryMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/ImmersiveOverlaysInventoryMixin.java",
+    "sha256": "8ad2428b6d939f8082e245fecb1414704fc55416bd76905eb53e378cafdf2207",
+    "edits": []
+  },
+  {
+    "source": "shared/immersive-overlays/java/com/macatmovie/livingwind/mixin/ImmersiveOverlaysWindMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/ImmersiveOverlaysWindMixin.java",
+    "sha256": "5b75e41b25d37f9926e6ef853e6fd40f96eab8715131ccba9c655720002a5128",
     "edits": []
   }
 ]

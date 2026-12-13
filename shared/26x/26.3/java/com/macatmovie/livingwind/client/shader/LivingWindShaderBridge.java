@@ -126,7 +126,10 @@ public final class LivingWindShaderBridge {
         }
         byte[] patched = wave ? patchSource(source.getBytes(StandardCharsets.UTF_8))
                               : patchStormSource(source.getBytes(StandardCharsets.UTF_8));
-        if (patched == null) return source;
+        if (patched == null) {
+            // The on-disk fallback may already have supplied our scalar uniforms.
+            return wave && source.contains(MARKER) ? EuphoriaMcwindPatch.patchWaving(source) : source;
+        }
         if (REPORTED_RUNTIME_FILES.add(normalized)) {
             System.out.println("[Living Wind] Runtime-only Complementary wind shader: " + normalized);
         }

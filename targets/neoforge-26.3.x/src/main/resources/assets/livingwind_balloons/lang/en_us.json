@@ -1,0 +1,12 @@
+{
+  "message.livingwind.balloon_mob_full": "This mob already has as many balloons as it can carry.",
+  "subtitles.livingwind.balloon_pop": "Balloon pops",
+  "subtitles.livingwind.balloon_bump": "Balloons bump",
+  "entity.livingwind.loose_balloons": "Loose Balloons",
+  "item.livingwind.kite": "Kite",
+  "entity.livingwind.kite": "Kite",
+  "block.livingwind.flag": "Flag",
+  "item.livingwind.balloon": "Balloon",
+  "block.livingwind.balloon_bunch": "Tied Balloons",
+  "message.livingwind.balloon_fence_full": "This anchor has reached its balloon limit."
+}

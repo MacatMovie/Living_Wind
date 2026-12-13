@@ -48,7 +48,7 @@ public final class WindmillRenderer implements BlockEntityRenderer<WindmillBlock
         if (!state.valid) return;
         state.stage = mill.getBlockState().getBlock() == ModBlocks.REDSTONE_WINDMILL.get()
             ? mill.getBlockState().getValue(WindmillBlock.STAGE) : 0;
-        WindmillMotion.update(mill, mill.getLevel().getGameTime() + (double)partialTick);
+        WindmillMotion.update(mill, partialTick);
         state.yaw = mill.getYaw(); state.rotor = mill.getRotorAngle();
     }
     @Override public void submit(State state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {

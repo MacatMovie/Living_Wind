@@ -20,10 +20,14 @@ public final class LivingWind {
 
     public LivingWind() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        modBus.addListener(com.macatmovie.livingwind.server.CommonConfigReload::onLoad);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, WindConfig.SPEC, "livingwind-common.toml");
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientWindConfig.SPEC, "livingwind-client.toml");
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        com.macatmovie.livingwind.balloon.BalloonTypes.register(modBus);
+        com.macatmovie.livingwind.registry.ModCreativeTabs.register(modBus);
+        com.macatmovie.livingwind.registry.ModInstrumentRecipes.register(modBus);
         ModBlockEntities.register(modBus);
         ModParticles.register(modBus);
         WindNetworking.init();

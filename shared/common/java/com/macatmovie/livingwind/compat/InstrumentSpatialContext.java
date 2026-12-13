@@ -16,9 +16,9 @@ public final class InstrumentSpatialContext {
     /** Two world-space horizontal components of each local axis. A 3-D pose is
      * projected onto the instrument's horizontal rotation plane. */
     public record Frame(BlockPos worldPosition, boolean moving,
-                        double rightX, double rightZ, double forwardX, double forwardZ) {
+                        double rightX, double rightZ, double forwardX, double forwardZ, double upX, double upZ) {
         public static Frame stationary(BlockPos position) {
-            return new Frame(position, false, 1.0, 0.0, 0.0, 1.0);
+            return new Frame(position, false, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0);
         }
 
         /** Living Wind bearings indicate where the air travels TO: 0=S, 90=W. */

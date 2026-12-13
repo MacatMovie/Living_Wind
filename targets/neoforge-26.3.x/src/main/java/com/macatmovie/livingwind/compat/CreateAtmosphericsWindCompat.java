@@ -9,6 +9,7 @@ import com.macatmovie.livingwind.wind.WindMath;
 import com.macatmovie.livingwind.wind.WindSnapshot;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
@@ -19,7 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Optional Create: Atmospherics (mod ID aeronauticswinds, build 2.0.0).
+ * Optional Create: Atmospherics (mod ID aeronauticswinds, API from 2.0.0).
  * Uses its PUBLIC WindsSim.Simulation#setWindOverrideVec method, not a mixin.
  * This wind vector is in m/s. The mod retains its weather, wave, sail and
  * physics calculations, and samples our wind through its normal WindField.
@@ -30,14 +31,15 @@ import org.slf4j.LoggerFactory;
  */
 public final class CreateAtmosphericsWindCompat {
     private static final Logger LOG = LoggerFactory.getLogger("LivingWind/CreateAtmospherics");
-    // LW strength 0.5 ~= the native Atmospherics baseline of 6 m/s.
-    private static final double METRES_PER_SECOND = 12.0;
-    private static final double SPEED_LIMIT = 55.0;
-    private static final Map<Level, Owned> OWNED = new WeakHashMap<>();
+    // At the default multiplier, LW strength 1.0 supplies 3 m/s.
+    private static final double METRES_PER_SECOND = 3.0;
+    private static final double SPEED_LIMIT = 13.75;
+    // Integrated server and physical client ticks run on different threads.
+    private static final Map<Level, Owned> OWNED = Collections.synchronizedMap(new WeakHashMap<>());
     private static volatile boolean clientEnabled;
     private static volatile double clientMultiplier = 1.0;
     private static volatile Access access;
-    private static boolean failed;
+    private static volatile boolean failed;
 
     private record Access(Method getOrNull, Field windField, Method getOverride,
                           Method setOverrideVec, Method clearOverride) {}
@@ -53,6 +55,18 @@ public final class CreateAtmosphericsWindCompat {
     public static void onWindSync(WindSyncPayload payload) {
         clientEnabled = payload.createAtmosphericsWindEnabled() && !payload.windDisabled();
         clientMultiplier = payload.createAtmosphericsWindMultiplier();
+    }
+
+    /**
+     * Atmospherics 2.1.0 can also steer LW at the end of WindSavedData.tick.
+     * Never let both directions run together: our m/s conversion and its
+     * reverse conversion amplify each other. When the forward bridge is off
+     * (or its API is unavailable), leave the external integration alone.
+     * An explicit dimension disable must still take precedence.
+     */
+    public static boolean suppressReverseWind(ServerLevel level) {
+        return level != null && (WindDimensionBlacklist.contains(level)
+            || (WindConfig.CREATE_ATMOSPHERICS_WIND_ENABLED.get() && access() != null));
     }
 
     public static void serverTick(ServerLevel level) {
@@ -94,7 +108,12 @@ public final class CreateAtmosphericsWindCompat {
      */
     private static void update(Level level, boolean enabled, double x, double z) {
         Access h = access();
-        if (h == null) return;
+        if (h == null) {
+            // A bridge which failed after a successful earlier tick may still own
+            // an override. Release it on this level's own tick/unload thread.
+            if (failed) releaseOwned(level);
+            return;
+        }
         try {
             Object simulation = h.getOrNull.invoke(null, level);
             if (simulation == null) {
@@ -124,11 +143,29 @@ public final class CreateAtmosphericsWindCompat {
             h.setOverrideVec.invoke(simulation, x, 0.0, z);
             OWNED.put(level, new Owned(field, h.getOverride.invoke(field)));
         } catch (ReflectiveOperationException | LinkageError | IllegalArgumentException e) {
-            fail("Failed to feed Living Wind into Create: Atmospherics; reverting to native wind.", e);
+            fail("Failed to feed Living Wind into Create: Atmospherics; attempting to release Living Wind's override.", e);
+            releaseOwned(level);
         }
     }
 
-    private static Access access() {
+    /** Best-effort cleanup after a runtime failure, never clear another controller's override.
+     * The cached API may itself have failed; attempt only once per tracked level. */
+    private static void releaseOwned(Level level) {
+        Owned previous = OWNED.remove(level);
+        Access h = access;
+        if (previous == null || h == null) return;
+        try {
+            Object simulation = h.getOrNull.invoke(null, level);
+            if (simulation != null && h.windField.get(simulation) == previous.field
+                    && h.getOverride.invoke(previous.field) == previous.override) {
+                h.clearOverride.invoke(simulation);
+            }
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            LOG.warn("Could not release Living Wind's Atmospherics override after an integration failure.", e);
+        }
+    }
+
+    private static synchronized Access access() {
         if (failed || !installed()) return null;
         if (access != null) return access;
         try {
@@ -146,7 +183,7 @@ public final class CreateAtmosphericsWindCompat {
         }
     }
 
-    private static void fail(String message, Throwable error) {
+    private static synchronized void fail(String message, Throwable error) {
         if (!failed) LOG.warn(message, error);
         failed = true;
     }

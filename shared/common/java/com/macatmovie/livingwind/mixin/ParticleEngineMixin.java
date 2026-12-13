@@ -1,6 +1,8 @@
 package com.macatmovie.livingwind.mixin;
 
 import com.macatmovie.livingwind.client.ParticularLeafCompat;
+import com.macatmovie.livingwind.client.ParticleSourceCompat;
+import com.macatmovie.livingwind.client.ParticleWindFilter;
 import com.macatmovie.livingwind.client.AtmosphericsDustCompat;
 import com.macatmovie.livingwind.client.SkyLandsParticleWindCompat;
 import com.macatmovie.livingwind.client.access.WindParticleAccess;
@@ -47,7 +49,21 @@ public abstract class ParticleEngineMixin {
 
     @Inject(method = "add", at = @At("HEAD"), cancellable = true)
     private void livingwind$particularLeafDensity(Particle particle, CallbackInfo ci) {
-        if (!ParticularLeafCompat.allowCurrentAdd()) ci.cancel();
+        if (!ParticularLeafCompat.allowCurrentAdd()) {
+            ci.cancel();
+            return;
+        }
+        // Lodestone particle types are shared by other mods. Protect Malum's
+        // scripted ritual and altar emissions even when added without an ID.
+        if (particle instanceof WindParticleAccess access
+                && particle.getClass().getName().startsWith("team.lodestar.lodestone.")
+                && StackWalker.getInstance().walk(frames -> frames.anyMatch(frame -> {
+                    String emitter = frame.getClassName();
+                    return emitter.equals("com.sammy.malum.visual_effects.TotemParticleEffects")
+                            || emitter.equals("com.sammy.malum.visual_effects.SpiritAltarParticleEffects");
+                }))) {
+            access.livingwind$setSourceAnchored(true);
+        }
     }
 
     @Inject(method = "createParticle", at = @At("RETURN"))
@@ -65,8 +81,17 @@ public abstract class ParticleEngineMixin {
             // only the larger (scale 10) sandstorm cloud should use ambient wind.
             access.livingwind$setScorchfulStormDust(
                 com.macatmovie.livingwind.client.ParticleWindFilter.isScorchfulStormParticleOptions(options, id));
-            if (SkyLandsParticleWindCompat.sourceAnchoredAtSpawn(id, x, y, z, xSpeed, ySpeed, zSpeed))
-                access.livingwind$setSkylandsSourceAnchored(true);
+            if (SkyLandsParticleWindCompat.sourceAnchoredAtSpawn(id, x, y, z, xSpeed, ySpeed, zSpeed)
+                    || ParticleSourceCompat.isHybridVentSmoke(id, x, y, z, xSpeed, ySpeed, zSpeed))
+                access.livingwind$setSourceAnchored(true);
+            // TFC's constructor adds its climate wind to the original emitter velocity.
+            // Remove ONLY that native component when our generic wind is active; the
+            // normal Particle.move hook provides continuously changing LW drift.
+            if (ParticleSourceCompat.isTfcSmoke(id)
+                    && "net.dries007.tfc.client.particle.VariableHeightSmokeParticle".equals(particle.getClass().getName())
+                    && ParticleWindFilter.replacesTfcSmokeWind(id, particle)) {
+                access.livingwind$setHorizontalVelocity(xSpeed, zSpeed);
+            }
         }
         ParticularLeafCompat.finishCreate((ParticleEngine) (Object) this, particle);
     }

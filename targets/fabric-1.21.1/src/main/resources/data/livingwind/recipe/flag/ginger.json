@@ -1,0 +1,33 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "dye_depot"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "group": "flag",
+  "category": "building",
+  "pattern": [
+    "W ",
+    "WW",
+    "W "
+  ],
+  "key": {
+    "W": {
+      "item": "dye_depot:ginger_wool"
+    }
+  },
+  "result": {
+    "id": "livingwind:flag",
+    "count": 4,
+    "components": {
+      "minecraft:dyed_color": {
+        "rgb": 13590817,
+        "show_in_tooltip": false
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "livingwind:pinwheel",
+          "modifier": {
+            "source": "block_entity",
+            "include": [
+              "minecraft:custom_data"
+            ],
+            "type": "minecraft:copy_components"
+          }
+        }
+      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
+    }
+  ]
+}

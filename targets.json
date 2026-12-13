@@ -124,5 +124,31 @@
     "gradle": "9.5.1",
     "status": "source-port-awaiting-compile",
     "edition": "client"
+  },
+  "neoforge-26.4.x": {
+    "family": "neoforge-26.4.x",
+    "java": 25,
+    "gradle": "9.2.1",
+    "status": "26.4-initial-source-port-awaiting-compile"
+  },
+  "neoforge-26.4.x-client": {
+    "family": "neoforge-26.4.x",
+    "java": 25,
+    "gradle": "9.2.1",
+    "status": "26.4-initial-source-port-awaiting-compile",
+    "edition": "client"
+  },
+  "fabric-26.4.x": {
+    "family": "fabric-26.4.x",
+    "java": 25,
+    "gradle": "9.9.2",
+    "status": "26.4-initial-source-port-awaiting-compile"
+  },
+  "fabric-26.4.x-client": {
+    "family": "fabric-26.4.x",
+    "java": 25,
+    "gradle": "9.9.2",
+    "status": "26.4-initial-source-port-awaiting-compile",
+    "edition": "client"
   }
 }

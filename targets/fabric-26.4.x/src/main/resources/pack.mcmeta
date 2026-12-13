@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "Living Wind Fabric resources",
+    "min_format": [
+      104,
+      0
+    ],
+    "max_format": [
+      104,
+      0
+    ]
+  }
+}

@@ -45,7 +45,9 @@
     "ChimesCopperAmbientMixin",
     "ChimesBambooAmbientMixin",
     "ChimesAmethystAmbientMixin",
-    "ChimesGlassAmbientMixin"
+    "ChimesGlassAmbientMixin",
+    "ImmersiveOverlaysInventoryMixin",
+    "ImmersiveOverlaysWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

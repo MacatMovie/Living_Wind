@@ -1,6 +1,51 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "livingwind:item/wind_vane"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand",
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ],
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "livingwind:item/weather_held/wind_vane"
+            },
+            {
+              "type": "minecraft:special",
+              "base": "livingwind:item/weather_held/wind_vane",
+              "model": {
+                "type": "livingwind:instrument",
+                "weather": true
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "livingwind:item/weather_held/wind_vane"
+        },
+        {
+          "type": "minecraft:special",
+          "base": "livingwind:item/weather_held/wind_vane",
+          "model": {
+            "type": "livingwind:instrument",
+            "weather": true,
+            "animated": false
+          }
+        }
+      ]
+    }
   }
 }

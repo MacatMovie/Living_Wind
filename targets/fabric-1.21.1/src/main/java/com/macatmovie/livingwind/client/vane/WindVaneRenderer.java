@@ -38,8 +38,7 @@ public final class WindVaneRenderer implements BlockEntityRenderer<WindVaneBlock
         Block block = vane.getBlockState().getBlock();
         boolean redstone = block == ModBlocks.REDSTONE_WIND_VANE.get();
         if (redstone) renderRedstoneIndicator(vane, poseStack, buffers, overlay);
-        double tick = vane.getLevel().getGameTime() + (double) partialTick;
-        float degrees = WindVaneMotion.angle(vane, tick);
+        float degrees = WindVaneMotion.angle(vane, partialTick);
         poseStack.pushPose();
         poseStack.translate(0.5, 0, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(-degrees));
@@ -63,7 +62,7 @@ public final class WindVaneRenderer implements BlockEntityRenderer<WindVaneBlock
     /** The 22x15-model-pixel bird artwork uses a *cropped* part of its 32x16 source PNG.
      * Matches Blockbench UV [0,1,11,16] on the front, and a mirrored back side.
      * Keep the existing local orientation: the wind vane pivots around its center. */
-    private static void renderBird(PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
+    public static void renderBird(PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
         VertexConsumer c = buffers.getBuffer(RenderType.entityCutout(BIRD_TEXTURE));
         Matrix4f m = poseStack.last().pose();
         float z0 = -11f / 16f, z1 = 11f / 16f;

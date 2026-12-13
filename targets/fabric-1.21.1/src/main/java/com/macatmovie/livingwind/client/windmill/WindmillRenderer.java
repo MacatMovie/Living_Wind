@@ -40,7 +40,7 @@ public final class WindmillRenderer implements BlockEntityRenderer<WindmillBlock
         if (mill.getBlockState().getBlock() == ModBlocks.REDSTONE_WINDMILL.get()) {
             renderRedstoneGlow(mill, stack, buffers, overlay);
         }
-        WindmillMotion.update(mill, mill.getLevel().getGameTime() + (double) partialTick);
+        WindmillMotion.update(mill, partialTick);
         renderHead(stack, buffers, light, overlay, mill.getYaw(), mill.getRotorAngle());
     }
 

@@ -31,6 +31,7 @@ public final class ClientWindEvents {
             WindAudioManager.reset();
             WindLeafSpawner.reset();
             WindStreakSpawner.reset();
+            com.macatmovie.livingwind.client.instrument.BalloonRenderer.clearClient();
             ClientWindState.reset();
             ClientBiomeWindCache.reset();
             WindShelter.clear();

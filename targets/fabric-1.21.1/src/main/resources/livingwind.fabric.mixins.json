@@ -6,9 +6,12 @@
   "mixins": [
     "ImmersiveAircraftWindMixin",
     "EntityWindMovementMixin",
-    "IcyHorseGliderWindMixin"
+    "IcyHorseGliderWindMixin",
+    "FlagUntieMixin",
+    "BalloonProjectileMixin"
   ],
   "client": [
+    "BalloonAttackMixin",
     "ParticleEngineMixin",
     "ParticleMixin",
     "SpriteContentsOriginalImageAccessor",
@@ -49,7 +52,9 @@
     "FallingLeavesPlusSpawnMixin",
     "IrisCommonUniformsMixin",
     "IrisIncludeGraphShaderMixin",
-    "EuphoriaUniformsMixin"
+    "EuphoriaUniformsMixin",
+    "ImmersiveOverlaysInventoryMixin",
+    "ImmersiveOverlaysWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

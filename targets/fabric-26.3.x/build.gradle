@@ -21,6 +21,9 @@ dependencies {
 }
 sourceSets {
     main {
+        java.srcDir file('../../shared/instruments/java')
+        java.srcDir file('../../shared/immersive-overlays/java')
+        resources.srcDir file('../../shared/instruments/resources')
         java.srcDir file('../../shared/26x/26.3/java')
         resources.srcDir file('../../shared/26x/resources')
     }

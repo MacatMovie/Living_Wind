@@ -101,7 +101,7 @@ public final class FabricSettingsScreen extends Screen {
             String leaf = pieces[pieces.length - 1];
             if (common && groups.equals(List.of("entityWind")) && !"entityGeneral".equals(com.macatmovie.livingwind.wind.EntityWindPresentation.group(leaf))) {
                 groups.add(com.macatmovie.livingwind.wind.EntityWindPresentation.group(leaf));
-            } else if (!common && com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(leaf)) {
+            } else if (!common && (com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(leaf) || "windPointerPointsDownwind".equals(leaf) || "pinwheelRandomTilt".equals(leaf))) {
                 groups.clear(); groups.add("weatherBlocks");
             }
             Node n = root;
@@ -254,7 +254,7 @@ public final class FabricSettingsScreen extends Screen {
         Tooltip tooltip = Tooltip.create(Component.literal(tooltipText));
         AbstractWidget control;
         Runnable commit = null;
-        if (current instanceof Boolean && com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(setting.path.substring(setting.path.lastIndexOf('.') + 1))) {
+        if (current instanceof Boolean && (com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(setting.path.substring(setting.path.lastIndexOf('.') + 1)) || setting.path.endsWith(".windPointerPointsDownwind"))) {
             control = Button.builder(Component.literal(com.macatmovie.livingwind.wind.EntityWindPresentation.directionLabel((Boolean) current)), b -> {
                 set(setting, !(Boolean) setting.get());
                 b.setMessage(Component.literal(com.macatmovie.livingwind.wind.EntityWindPresentation.directionLabel((Boolean) setting.get())));
@@ -386,7 +386,7 @@ public final class FabricSettingsScreen extends Screen {
 
     private static boolean isSlider(FabricConfigSpec.ConfigValue<?> entry) {
         String key = entry.path;
-        return key.startsWith("entityWind.") || key.endsWith("strengthFluctuation")
+        return key.equals("blocks.balloons.balloonSpacing") || key.startsWith("entityWind.") || key.endsWith("strengthFluctuation")
             || key.endsWith("windImpact")
             || key.endsWith("windMultiplier")
             || key.endsWith("forceMultiplier")

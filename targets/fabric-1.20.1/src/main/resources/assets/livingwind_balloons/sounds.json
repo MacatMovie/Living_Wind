@@ -1,0 +1,17 @@
+{
+  "balloon_pop": {
+    "subtitle": "subtitles.livingwind.balloon_pop",
+    "sounds": [
+      "livingwind_balloons:balloon_pop_1",
+      "livingwind_balloons:balloon_pop_2"
+    ]
+  },
+  "balloon_bump": {
+    "subtitle": "subtitles.livingwind.balloon_bump",
+    "sounds": [
+      "livingwind_balloons:balloon_bump_1",
+      "livingwind_balloons:balloon_bump_2",
+      "livingwind_balloons:balloon_bump_3"
+    ]
+  }
+}

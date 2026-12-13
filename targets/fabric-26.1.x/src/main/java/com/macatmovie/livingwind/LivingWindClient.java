@@ -13,6 +13,8 @@ import com.macatmovie.livingwind.client.vane.WindVaneRenderer;
 import com.macatmovie.livingwind.client.windmill.WindmillRenderer;
 import com.macatmovie.livingwind.network.ClientWindNetworking;
 import com.macatmovie.livingwind.registry.ModParticles;
+import com.macatmovie.livingwind.client.instrument.PinwheelRenderer;
+import com.macatmovie.livingwind.client.instrument.InstrumentClient;
 import com.macatmovie.livingwind.registry.ModBlockEntities;
 import com.macatmovie.livingwind.registry.ModBlocks;
 import com.macatmovie.livingwind.registry.ModItems;
@@ -49,6 +51,11 @@ public final class LivingWindClient implements ClientModInitializer {
         particles.register(ModParticles.WIND_PETAL.get(), WindLeafParticle.PetalProvider::new);
         BlockEntityRendererRegistry.register(ModBlockEntities.WIND_VANE.get(), WindVaneRenderer::new);
         BlockEntityRendererRegistry.register(ModBlockEntities.WINDMILL.get(), WindmillRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.PINWHEEL.get(), PinwheelRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.FLAG.get(), com.macatmovie.livingwind.client.instrument.FlagRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.BALLOON_BUNCH.get(), com.macatmovie.livingwind.client.instrument.BalloonRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.macatmovie.livingwind.registry.KiteTypes.KITE.get(), com.macatmovie.livingwind.client.instrument.KiteRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.macatmovie.livingwind.balloon.BalloonTypes.LOOSE.get(), com.macatmovie.livingwind.client.instrument.LooseBalloonRenderer::new);
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, LivingWind.id("wind_debug"), WindDebugHud::render);
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> CreateWindmillTooltip.onTooltip(stack, lines));
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
@@ -62,6 +69,7 @@ public final class LivingWindClient implements ClientModInitializer {
             // Fabric client entrypoints have run, without a hard dependency.
             com.macatmovie.livingwind.client.compat.FwaSwingDriverCompat.register();
             ClientWindEvents.onClientTick();
+            InstrumentClient.tick(client.screen != null, message -> client.gui.setOverlayMessage(message, false));
             while (settingsKey.consumeClick()) client.setScreen(new FabricSettingsScreen(client.screen));
         });
     }

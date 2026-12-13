@@ -13,6 +13,9 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 // Shared, byte-identical Living Wind sources/resources used by both maintained targets.
 sourceSets {
     main {
+        java.srcDir file('../../shared/instruments/java')
+        java.srcDir file('../../shared/immersive-overlays/java')
+        resources.srcDir file('../../shared/instruments/resources')
         java.srcDir file('../../shared/26x/26.3/java')
         resources.srcDir file('../../shared/26x/resources')
     }

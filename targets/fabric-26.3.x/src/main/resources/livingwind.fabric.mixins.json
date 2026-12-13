@@ -5,9 +5,15 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "EntityWindMovementMixin",
-    "IcyHorseGliderWindMixin"
+    "IcyHorseGliderWindMixin",
+    "FlagUntieMixin",
+    "BalloonProjectileMixin",
+    "TetherMobMixin"
   ],
   "client": [
+    "BalloonAttackMixin",
+    "InstrumentFramePropertyMixin",
+    "InstrumentSpecialRendererMixin",
     "ParticleEngineMixin",
     "ParticleMixin",
     "SpriteContentsOriginalImageAccessor",
@@ -51,7 +57,9 @@
     "Chimes26BellAmbientMixin",
     "IrisCommonUniformsMixin",
     "IrisIncludeGraphShaderMixin",
-    "EuphoriaUniformsMixin"
+    "EuphoriaUniformsMixin",
+    "ImmersiveOverlaysInventoryMixin",
+    "ImmersiveOverlaysWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

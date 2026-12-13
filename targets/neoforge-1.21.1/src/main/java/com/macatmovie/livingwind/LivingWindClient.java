@@ -10,6 +10,8 @@ import com.macatmovie.livingwind.client.particle.AmbientPixelParticle;
 import com.macatmovie.livingwind.client.particle.WindStreakParticle;
 import com.macatmovie.livingwind.client.particle.WindLeafParticle;
 import com.macatmovie.livingwind.registry.ModParticles;
+import com.macatmovie.livingwind.client.instrument.PinwheelRenderer;
+import com.macatmovie.livingwind.client.instrument.InstrumentClient;
 import com.macatmovie.livingwind.registry.ModBlockEntities;
 import com.macatmovie.livingwind.client.vane.WindVaneRenderer;
 import com.macatmovie.livingwind.client.windmill.WindmillRenderer;
@@ -39,9 +41,21 @@ public final class LivingWindClient {
                 new LivingWindConfigurationSectionScreen(configScreen, type, modConfig, title)
             )
         );
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.client.instrument.BalloonRenderer::attack);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.client.instrument.BalloonRenderer::renderMob);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.client.instrument.BalloonRenderer::clearClient);
         NeoForge.EVENT_BUS.addListener(ClientWindEvents::onClientTick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> InstrumentClient.tick(net.minecraft.client.Minecraft.getInstance().screen != null, message -> net.minecraft.client.Minecraft.getInstance().gui.setOverlayMessage(message, false)));
         NeoForge.EVENT_BUS.addListener(CreateWindmillTooltip::onTooltip);
         modBus.addListener(LivingWindClient::registerParticleProviders);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) ->
+            event.register((stack, index) -> index == 0 ? 0xFF000000 | com.macatmovie.livingwind.item.BalloonItem.color(stack) : -1,
+                ModItems.BALLOON.get()));
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) ->
+            event.register(com.macatmovie.livingwind.kite.KiteItem::tint, ModItems.KITE.get()));
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) ->
+            event.register((stack, index) -> 0xFF000000 | com.macatmovie.livingwind.flag.FlagItem.color(stack),
+                ModItems.FLAG.get()));
         modBus.addListener(LivingWindClient::registerBlockEntityRenderers);
         modBus.addListener(LivingWindClient::registerClientExtensions);
         modBus.addListener(LivingWindClient::registerClientReloadListeners);
@@ -50,6 +64,11 @@ public final class LivingWindClient {
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
             event.enqueueWork(() -> {
                 com.macatmovie.livingwind.client.compat.FwaSwingDriverCompat.register();
+                net.minecraft.client.renderer.item.ItemProperties.register(ModItems.KITE.get(), LivingWind.id("kite_out"),
+                    (stack, level, owner, seed) -> com.macatmovie.livingwind.kite.KiteItem.link(stack) == null ? 0F : 1F);
+                for (var item : new net.minecraft.world.item.Item[]{ModItems.WIND_COMPASS.get(), ModItems.ANEMOMETER.get(), ModItems.PINWHEEL.get()}) {
+                    net.minecraft.client.renderer.item.ItemProperties.register(item, LivingWind.id("instrument_frame"), (stack, level, owner, seed) -> InstrumentClient.modelFrame(stack,level,owner)/32f);
+                }
                 com.macatmovie.livingwind.client.shader.LivingWindShaderBridge.recoverPreviouslyPatchedPacks(
                     net.minecraft.client.Minecraft.getInstance().gameDirectory.toPath().resolve("shaderpacks"));
             }));
@@ -72,14 +91,26 @@ public final class LivingWindClient {
     private static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.WIND_VANE.get(), WindVaneRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WINDMILL.get(), WindmillRenderer::new);
+        event.registerEntityRenderer(com.macatmovie.livingwind.balloon.BalloonTypes.KITE.get(), com.macatmovie.livingwind.client.instrument.KiteRenderer::new);
+        event.registerEntityRenderer(com.macatmovie.livingwind.balloon.BalloonTypes.LOOSE.get(),
+            com.macatmovie.livingwind.client.instrument.LooseBalloonRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FLAG.get(), com.macatmovie.livingwind.client.instrument.FlagRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BALLOON_BUNCH.get(), com.macatmovie.livingwind.client.instrument.BalloonRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PINWHEEL.get(), PinwheelRenderer::new);
     }
 
     private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(new com.macatmovie.livingwind.client.instrument.HeldBalloonSway(), ModItems.BALLOON.get());
+        event.registerItem(new IClientItemExtensions() {
+            private final com.macatmovie.livingwind.client.instrument.InstrumentItemRenderer renderer = new com.macatmovie.livingwind.client.instrument.InstrumentItemRenderer();
+            @Override public BlockEntityWithoutLevelRenderer getCustomRenderer() { return renderer; }
+        }, ModItems.WIND_COMPASS.get(), ModItems.ANEMOMETER.get(), ModItems.PINWHEEL.get());
+
         // One shared custom renderer for both block-items, installed only on physical clients.
         event.registerItem(new IClientItemExtensions() {
             private final WindmillItemRenderer renderer = new WindmillItemRenderer();
             @Override public BlockEntityWithoutLevelRenderer getCustomRenderer() { return renderer; }
-        }, ModItems.WINDMILL.get(), ModItems.REDSTONE_WINDMILL.get());
+        }, ModItems.WINDMILL.get(), ModItems.REDSTONE_WINDMILL.get(), ModItems.WIND_VANE.get(), ModItems.BIRD_WIND_VANE.get(), ModItems.REDSTONE_WIND_VANE.get());
     }
 
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {

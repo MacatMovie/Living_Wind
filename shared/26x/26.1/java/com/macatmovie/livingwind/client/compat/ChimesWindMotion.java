@@ -123,17 +123,12 @@ public final class ChimesWindMotion {
         float co = (float)Math.cos(parentYaw);
         float si = (float)Math.sin(parentYaw);
         float targetX, targetZ;
-        if (type == Type.BAMBOO) {
-            // Inverse of the actual bamboo/carved-bamboo parent transform.
-            // North/south placements keep their existing response; east/west
-            // placements correctly follow the wind instead of opposing it.
+        if (type == Type.BAMBOO || type == Type.COPPER) {
+            // Both have a rolled parent (Rz(PI) * Ry(yaw)) and strings
+            // extending along positive local Y. For copper this reverses the
+            // former north/south response while preserving east/west sway.
             targetX = -si * wx + co * wz;
             targetZ = co * wx + si * wz;
-        } else if (type == Type.COPPER) {
-            float localX = co * wx - si * wz;
-            float localZ = si * wx + co * wz;
-            targetX = -localZ;
-            targetZ = -localX;
         } else if (type == Type.AMETHYST || type == Type.IRON) {
             float localX = co * wx + si * wz;
             float localZ = si * wx - co * wz;
@@ -149,8 +144,8 @@ public final class ChimesWindMotion {
             targetZ = localX;
         }
         // Amethyst has an inverted string pivot relative to the parent.
-        // Bamboo's correction is handled directly by its proper transform above;
-        // copper/bronze, iron, and glass remain exactly as previously tested.
+        // Bamboo and copper corrections are handled by their transforms above;
+        // iron and glass retain their existing response.
         if (type == Type.AMETHYST) {
             targetX = -targetX;
             targetZ = -targetZ;

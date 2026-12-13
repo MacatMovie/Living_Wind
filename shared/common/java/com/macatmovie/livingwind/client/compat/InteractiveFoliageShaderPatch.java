@@ -116,8 +116,11 @@ public final class InteractiveFoliageShaderPatch {
         // In IF 2.2.0 on NeoForge 1.21.1 a sublevel-aware macro replaces the old constant.
         // Its moving-contraption wind must be left intact. Only the normal-world branch is changed.
         String sublevelMacro = "#define WIND_DIRECTION (mc2_SubLevelDown == vec3(0.0) ? vec2(-1.0, 0.0) : mc2_SubLevelWind)";
-        boolean sublevel = names == LEGACY && source.contains(sublevelMacro);
-        String directionTarget = sublevel ? sublevelMacro : constant;
+        String sublevelFunction = "vec2 windDirection() {\n    return mc2_SubLevelDown == vec3(0.0) ? vec2(-1.0, 0.0) : mc2_SubLevelWind;\n}";
+        String normalWorldDirection = "mc2_SubLevelDown == vec3(0.0) ? vec2(-1.0, 0.0) : mc2_SubLevelWind";
+        boolean functionDirection = names == LEGACY && source.contains(sublevelFunction);
+        boolean sublevel = functionDirection || (names == LEGACY && source.contains(sublevelMacro));
+        String directionTarget = functionDirection ? sublevelFunction : sublevel ? sublevelMacro : constant;
         String fade = names.weather() + ".z - " + w;
         String gustOriginal = "0.5 + 0.5 * sin(along * " + names.scale() + " + "
                 + names.time() + " * " + names.gustSpeed() + ")";
@@ -143,6 +146,12 @@ public final class InteractiveFoliageShaderPatch {
             define = "#define WIND_DIRECTION (mc2_SubLevelDown == vec3(0.0) ? " +
                     "(" + encoded + " ? vec2(cos" + angle + ", sin" + angle + ") : vec2(-1.0, 0.0))" +
                     " : mc2_SubLevelWind)";
+        }
+
+        if (functionDirection) {
+            define = sublevelFunction.replace(normalWorldDirection,
+                    "mc2_SubLevelDown == vec3(0.0) ? (" + w + " < 0.0 ? vec2(cos" + angle
+                            + ", sin" + angle + ") : vec2(-1.0, 0.0)) : mc2_SubLevelWind");
         }
 
         String fadeWithSentinel = names.weather() + ".z - (" + fadeEncoded + " ? " + FADE_BLOCKS + " : " + w + ")";

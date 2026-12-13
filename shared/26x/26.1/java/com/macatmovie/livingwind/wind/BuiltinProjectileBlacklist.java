@@ -6,6 +6,37 @@ import java.util.Set;
 /** Registry IDs of scripted projectiles protected from gameplay wind by default. */
 public final class BuiltinProjectileBlacklist {
     public static final List<String> IDS = List.of(
+        // Malum and Ars Nouveau scripted effects.
+        "malum:sundering_anchor",
+        "malum:entropic_flame_bolt",
+        "malum:draining_bolt",
+        "malum:hex_bolt",
+        "malum:thrown_gluttony",
+        "malum:hidden_blade_delayed_impact",
+        "malum:bound_rite_locus",
+        "malum:seeking_rite_locus",
+        "malum:spellweavers_locus",
+        "malum:scythe_maelstrom",
+        "malum:scythe_boomerang",
+        "malum:vivid_nitrate",
+        "malum:etheric_nitrate",
+        "ars_nouveau:spell_proj",
+        "ars_nouveau:arcing_spell_proj",
+        "ars_nouveau:homing_spell_proj",
+        "ars_nouveau:follow_proj",
+        "ars_nouveau:ritual",
+        "ars_nouveau:spell_arrow",
+        "ars_nouveau:flying_item",
+        "ars_nouveau:orbit",
+        "ars_nouveau:spike",
+        "ars_nouveau:linger",
+        "ars_nouveau:wall",
+        "ars_nouveau:bubble",
+        "ars_nouveau:enchanters_hook",
+        
+        // Yori3o's Grappling Hooks: all materials share this tether projectile.
+        "yo_hooks:hook_entity",
+        "tacz:bullet",
         // Scripted effects and precision trajectories; defaults remain editable.
         "mekanism:flame",
         "mowziesmobs:boulder_projectile",

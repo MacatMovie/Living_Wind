@@ -6,9 +6,15 @@
   "mixins": [
     "ImmersiveAircraftWindMixin",
     "EntityWindMovementMixin",
-    "IcyHorseGliderWindMixin"
+    "IcyHorseGliderWindMixin",
+    "FlagUntieMixin",
+    "BalloonProjectileMixin",
+    "TetherMobMixin"
   ],
   "client": [
+    "BalloonAttackMixin",
+    "InstrumentFramePropertyMixin",
+    "InstrumentSpecialRendererMixin",
     "ParticleEngineMixin",
     "ParticleMixin",
     "SpriteContentsOriginalImageAccessor",
@@ -52,7 +58,9 @@
     "Ambi26LegacyWindMixin",
     "IrisCommonUniformsMixin",
     "IrisIncludeGraphShaderMixin",
-    "EuphoriaUniformsMixin"
+    "EuphoriaUniformsMixin",
+    "ImmersiveOverlaysInventoryMixin",
+    "ImmersiveOverlaysWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

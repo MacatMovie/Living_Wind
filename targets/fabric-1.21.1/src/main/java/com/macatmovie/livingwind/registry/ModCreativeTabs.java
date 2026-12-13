@@ -1,0 +1,31 @@
+package com.macatmovie.livingwind.registry;
+import com.macatmovie.livingwind.LivingWind;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
+import com.macatmovie.livingwind.item.InstrumentColorData;
+import com.macatmovie.livingwind.item.PinwheelColors;
+import net.minecraft.world.item.DyeColor;
+
+public final class ModCreativeTabs {
+    private static ItemStack pinwheel() {
+        ItemStack stack = new ItemStack(ModItems.PINWHEEL.get());
+        int white = DyeColor.WHITE.getId();
+        int blue = DyeColor.LIGHT_BLUE.getId();
+        InstrumentColorData.write(stack, PinwheelColors.pack(white, blue, blue, white));
+        return stack;
+    }
+
+    public static void register(){net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB,LivingWind.id("instruments"),net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder().title(Component.translatable("itemGroup.livingwind.instruments")).icon(ModCreativeTabs::pinwheel).displayItems((params,output)->{
+            output.accept(ModItems.WIND_VANE.get());
+            output.accept(ModItems.REDSTONE_WIND_VANE.get());
+            output.accept(ModItems.WINDMILL.get());
+            output.accept(ModItems.REDSTONE_WINDMILL.get());
+            output.accept(ModItems.WIND_COMPASS.get());
+            output.accept(ModItems.ANEMOMETER.get());
+            output.accept(pinwheel());
+            output.accept(ModItems.BALLOON.get());
+            output.accept(ModItems.KITE.get());
+            output.accept(ModItems.FLAG.get());
+        }).build());}
+}

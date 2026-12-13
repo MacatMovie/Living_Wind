@@ -239,7 +239,7 @@ public final class ParticleWindFilter {
 
     public static boolean shouldAffect(@Nullable ResourceLocation id, @Nullable Particle particle) {
         if (!enabled) return false;
-        if (particle instanceof WindParticleAccess access && access.livingwind$isSkylandsSourceAnchored()) return false;
+        if ((particle instanceof WindParticleAccess access && access.livingwind$isSourceAnchored()) || (id == null && BuiltinParticleClassBlacklist.isUntypedAquaticEffect(particle))) return false;
         // Dedicated BPW directional movement is applied in Particle.move. Even when
         // disabled, never superimpose generic Living Wind on its hardcoded weather motion.
         if (BiomeParticleWeatherWindCompat.isWeatherParticle(id)) return false;
@@ -596,5 +596,10 @@ public final class ParticleWindFilter {
         float min = Math.max(0.0f, particularLeafMinDensity);
         float max = Math.max(min, particularLeafMaxDensity);
         return Mth.lerp(curved, min, max);
+    }
+    /** TFC native climate drift is replaced only if LW can actually steer the smoke. */
+    public static boolean replacesTfcSmokeWind(@Nullable ResourceLocation id, Particle particle) {
+        return ClientWindState.hasServerState() && !ClientWindState.dimensionWindDisabled()
+                && force > 0.0f && customResponse(id) > 0.0f && shouldAffect(id, particle);
     }
 }

@@ -51,12 +51,15 @@
     "ChimesGlassAmbientMixin",
     "FallingLeavesPlusWindAccess",
     "FallingLeavesPlusParticleMixin",
-    "FallingLeavesPlusSpawnMixin"
+    "FallingLeavesPlusSpawnMixin",
+    "ImmersiveOverlaysInventoryMixin",
+    "ImmersiveOverlaysWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "mixins": [
+    "CreateAtmosphericsReverseWindMixin",
     "MekanismWindGeneratorMixin",
     "ImmersiveEngineeringWindmillMixin",
     "ImmersiveAircraftWindMixin",
@@ -68,6 +71,7 @@
     "TreasureBalloonsUpdateMixin",
     "DelightOfFlightBalloonMixin",
     "EntityWindMovementMixin",
+    "BalloonWindMixin",
     "IcyHorseGliderWindMixin",
     "SuperbWarfareAircraftWindMixin"
   ]

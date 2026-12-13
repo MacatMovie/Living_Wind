@@ -1,6 +1,9 @@
 package com.macatmovie.livingwind.client.windmill;
 
 import com.macatmovie.livingwind.registry.ModBlocks;
+import com.macatmovie.livingwind.client.instrument.HeldWeatherMotion;
+import com.macatmovie.livingwind.client.vane.WindVaneRenderer;
+import com.mojang.math.Axis;
 import com.macatmovie.livingwind.registry.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -9,8 +12,8 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-/** One shared BEWLR for both windmill items. Unlike JSON previews, this uses exactly
- * the placed windmill's pitched 12-blade quad mesh, without modifying world geometry. */
+/** Shared custom item renderer for the original wind vanes and windmills.
+ * Reuses the world geometry without changing the placed block renderers. */
 public final class WindmillItemRenderer extends BlockEntityWithoutLevelRenderer {
     public WindmillItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -19,6 +22,20 @@ public final class WindmillItemRenderer extends BlockEntityWithoutLevelRenderer 
     @Override
     public void renderByItem(ItemStack item, ItemDisplayContext context, PoseStack stack,
                              MultiBufferSource buffers, int light, int overlay) {
+        boolean hand = switch(context) { case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND -> true; default -> false; };
+        var motion = HeldWeatherMotion.snapshot(item, hand);
+        if (HeldWeatherMotion.vane(item)) {
+            // Same stand and bird geometry as in the world. The static inventory pose remains side-on.
+            var block = item.is(ModItems.REDSTONE_WIND_VANE.get()) ? ModBlocks.REDSTONE_WIND_VANE.get()
+                : item.is(ModItems.BIRD_WIND_VANE.get()) ? ModBlocks.BIRD_WIND_VANE.get() : ModBlocks.WIND_VANE.get();
+            stack.pushPose();
+            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(block.defaultBlockState(),stack,buffers,light,overlay);
+            stack.translate(.5,0,.5);
+            stack.mulPose(Axis.YP.rotationDegrees(motion.vane()));
+            WindVaneRenderer.renderBird(stack,buffers,light,overlay);
+            stack.popPose();
+            return;
+        }
         boolean redstone = item.is(ModItems.REDSTONE_WINDMILL.get());
         stack.pushPose();
         // ItemRenderer places custom block-items at the block origin. Normalize the tall
@@ -45,7 +62,7 @@ public final class WindmillItemRenderer extends BlockEntityWithoutLevelRenderer 
             redstone ? ModBlocks.REDSTONE_WINDMILL.get().defaultBlockState()
                      : ModBlocks.WINDMILL.get().defaultBlockState(),
             stack, buffers, light, overlay);
-        WindmillRenderer.renderHead(stack, buffers, light, overlay, 25f, 0f);
+        WindmillRenderer.renderHead(stack, buffers, light, overlay, motion.vane(), motion.rotor());
         stack.popPose();
     }
 }

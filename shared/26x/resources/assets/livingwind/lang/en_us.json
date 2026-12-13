@@ -201,6 +201,10 @@
   "livingwind.config.section.swingingSigns": "Swinging Hanging Signs",
   "livingwind.config.swingingSignsEnabled": "Wind-Driven Hanging Signs",
   "livingwind.config.swingingSignsMultiplier": "Hanging Signs Wind Strength",
+  "livingwind.config.section.coldSweatWind": "Cold Sweat",
+  "livingwind.config.coldSweatWindEnabled": "Wind Chill",
+  "livingwind.config.coldSweatWindMultiplier": "Wind Chill Multiplier",
+  "livingwind.config.coldSweatMaxChillC": "Maximum Wind Chill (°C)",
   "livingwind.config.section.seasonalCompatibility": "Seasonal Compatibility",
   "livingwind.config.seasonalWindEnabled": "Seasonal Wind",
   "livingwind.config.seasonalWindIntensity": "Seasonal Wind Intensity",
@@ -308,5 +312,9 @@
   "livingwind.config.aeronauticsOrdinaryWindEnabled": "Wind on All Contraptions",
   "livingwind.config.aeronauticsOrdinaryWindMultiplier": "Ordinary Wind Multiplier",
   "livingwind.config.windVanePointsDownwind.tooltip": "Into Wind: the bird points towards the wind source. With Wind: it points downwind. Applies to both vane variants; redstone signals are unchanged.",
-  "livingwind.config.windmillPointsDownwind.tooltip": "Into Wind: rotor faces the incoming wind. With Wind: rotor faces downwind. Both windmill variants; redstone signals are unchanged."
+  "livingwind.config.windmillPointsDownwind.tooltip": "Into Wind: rotor faces the incoming wind. With Wind: rotor faces downwind. Both windmill variants; redstone signals are unchanged.",
+  "livingwind.overlay.wind.calm": "Calm",
+  "livingwind.overlay.wind.direction": "Wind: %s",
+  "livingwind.overlay.wind.strength": "Wind strength: %s",
+  "livingwind.overlay.wind.both": "Wind: %s · %s"
 }

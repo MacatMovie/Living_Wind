@@ -76,6 +76,19 @@ public final class BuiltinParticleClassBlacklist {
 
     private BuiltinParticleClassBlacklist() {}
 
+    /** Directly constructed underwater visual effects may have no registry ID. */
+    public static boolean isUntypedAquaticEffect(@Nullable Particle particle) {
+        if (particle == null) return false;
+        return switch (particle.getClass().getName()) {
+            case "dev.hybridlabs.aquatic.particle.VentSmokeParticle",
+                 "dev.hybridlabs.aquatic.particle.BrineBubbleParticle",
+                 "dev.hybridlabs.aquatic.particle.BrineBubblePopParticle",
+                 "dev.hybridlabs.aquatic.particle.SargassumParticle",
+                 "dev.hybridlabs.aquatic.particle.WaterUpWhirlParticle" -> true;
+            default -> false;
+        };
+    }
+
     public static boolean contains(@Nullable Particle particle) {
         return particle != null && IMMUNE_BY_CLASS.get(particle.getClass());
     }

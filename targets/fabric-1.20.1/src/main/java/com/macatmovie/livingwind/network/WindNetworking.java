@@ -1,6 +1,8 @@
 package com.macatmovie.livingwind.network;
+import com.macatmovie.livingwind.balloon.BalloonStrike;
 
 import com.macatmovie.livingwind.LivingWind;
+import com.macatmovie.livingwind.balloon.*;
 import com.macatmovie.livingwind.wind.WindSnapshot;
 import com.macatmovie.livingwind.server.WindSavedData;
 import com.macatmovie.livingwind.wind.WindDimensionBlacklist;
@@ -15,11 +17,17 @@ import net.minecraft.server.level.ServerPlayer;
 public final class WindNetworking {
     public static final ResourceLocation CHANNEL = LivingWind.id("wind_sync_v7");
     private WindNetworking() {}
-    public static void register() { /* No payload type registry on Minecraft 1.20.1. */ }
+    public static void register() {
+        ServerPlayNetworking.registerGlobalReceiver(BalloonStrike.ID,(server,player,handler,buf,sender)->{
+            var hit=BalloonStrike.decode(buf);
+            server.execute(()->BalloonStrike.handle(hit,player));
+        });
+ /* No payload type registry on Minecraft 1.20.1. */ }
     public static void sendToLevel(ServerLevel level, WindSnapshot snapshot) {
         for (ServerPlayer player : level.players()) sendToPlayer(player, snapshot);
     }
     public static void sendToPlayer(ServerPlayer player, WindSnapshot snapshot) {
+        TetherRules.sync(player);
         boolean blocked = WindDimensionBlacklist.contains(player.serverLevel());
         WindSnapshot effective = blocked ? WindDimensionBlacklist.calm(player.serverLevel().getGameTime()) : snapshot;
         if (!ServerPlayNetworking.canSend(player, CHANNEL)) return;

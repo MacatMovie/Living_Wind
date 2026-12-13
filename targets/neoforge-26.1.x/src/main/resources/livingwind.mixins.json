@@ -4,6 +4,7 @@
   "package": "com.macatmovie.livingwind.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "BalloonAttackMixin",
     "ParticleEngineMixin",
     "ParticleMixin",
     "OfficialParticleRainWindMixin",
@@ -44,14 +45,20 @@
     "AmendmentsPendulumWindMixin",
     "IrisCommonUniformsMixin",
     "IrisIncludeGraphShaderMixin",
-    "EuphoriaUniformsMixin"
+    "EuphoriaUniformsMixin",
+    "ImmersiveOverlaysInventoryMixin",
+    "ImmersiveOverlaysWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "mixins": [
+    "CreateAtmosphericsReverseWindMixin",
     "ImmersiveAircraftWindMixin",
     "EntityWindMovementMixin",
-    "IcyHorseGliderWindMixin"
+    "IcyHorseGliderWindMixin",
+    "FlagUntieMixin",
+    "BalloonProjectileMixin",
+    "TetherMobMixin"
   ]
 }

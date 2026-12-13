@@ -7,7 +7,17 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class WindConfig {
+    public static final ModConfigSpec.IntValue MOB_LIMIT;
+    public static final ModConfigSpec.DoubleValue LIFT, MIN_SPEED;
+    public static final ModConfigSpec.BooleanValue ASCEND, POP_PROJECTILES, PIERCE;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> GENTLE;
+    public static final ModConfigSpec.IntValue BALLOONS_PER_FENCE, POP_HEIGHT;
+    public static final ModConfigSpec.DoubleValue BALLOON_SPACING;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> EXTRA_ANCHORS;
     public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue COLD_SWEAT_WIND_ENABLED;
+    public static final ModConfigSpec.DoubleValue COLD_SWEAT_WIND_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue COLD_SWEAT_MAX_CHILL_C;
     public static final ModConfigSpec.DoubleValue MIN_BASE_STRENGTH;
     public static final ModConfigSpec.DoubleValue MAX_BASE_STRENGTH;
     public static final ModConfigSpec.DoubleValue MAX_EFFECTIVE_STRENGTH;
@@ -268,6 +278,20 @@ public final class WindConfig {
             .defineEnum("defaultDimensionMode", WindDimensionSettings.Mode.NORMAL);
         b.pop();
 
+        b.comment("Optional Cold Sweat wind chill. Disabled by default; only affects exposed survival players.")
+            .translation("livingwind.config.section.coldSweatWind")
+            .push("coldSweatWind");
+        COLD_SWEAT_WIND_ENABLED = b.comment("Apply wind chill to Cold Sweat's world temperature. Shelter, water and calm wind eliminate this effect. Independent of Entity Wind.")
+            .translation("livingwind.config.coldSweatWindEnabled")
+            .define("enabled", false);
+        COLD_SWEAT_WIND_MULTIPLIER = b.comment("Cooling intensity: 0 disables cooling, 1 is balanced, 3 is triple intensity. Maximum reduction still applies.")
+            .translation("livingwind.config.coldSweatWindMultiplier")
+            .defineInRange("windChillMultiplier", 1.0, 0.0, 3.0);
+        COLD_SWEAT_MAX_CHILL_C = b.comment("Maximum wind chill in degrees Celsius (temperature difference, not absolute temperature).")
+            .translation("livingwind.config.coldSweatMaxChillC")
+            .defineInRange("maxChillCelsius", 5.0, 0.0, 15.0);
+        b.pop();
+
         b.comment("Optional Serene Seasons / Ecliptic Seasons seasonal atmosphere. Server controls affect the synchronized wind for every player.")
             .translation("livingwind.config.section.seasonalCompatibility")
             .push("seasonalCompatibility");
@@ -482,7 +506,7 @@ public final class WindConfig {
         CREATE_ATMOSPHERICS_WIND_ENABLED = b.comment("Use Living Wind's server-authoritative direction and strength for Create: Atmospherics' wind simulation. Disable to restore its own wind system. Existing independent weather remains intact.")
             .translation("livingwind.config.createAtmosphericsWindEnabled")
             .define("enabled", true);
-        CREATE_ATMOSPHERICS_WIND_MULTIPLIER = b.comment("Atmospherics wind conversion multiplier. 1.0 maps Living Wind strength 0.5 to about 6 m/s. Wind is capped at 55 m/s. Zero gives calm wind.")
+        CREATE_ATMOSPHERICS_WIND_MULTIPLIER = b.comment("Atmospherics wind conversion multiplier. 1.0 maps Living Wind strength 0.5 to about 1.5 m/s. Wind is capped at 13.75 m/s. Zero gives calm wind.")
             .translation("livingwind.config.createAtmosphericsWindMultiplier")
             .defineInRange("windMultiplier", 1.0, 0.0, 3.0);
         b.pop();
@@ -534,6 +558,23 @@ public final class WindConfig {
         SYNC_INTERVAL_TICKS = b.comment("Small wind snapshot interval. 40 ticks is every 2 seconds.")
             .translation("livingwind.config.syncIntervalTicks")
             .defineInRange("syncIntervalTicks", 40, 10, 200);
+        b.pop();
+        b.push("blocks");
+        b.push("balloons");
+        MOB_LIMIT = b.defineInRange("balloonsPerMob",32,1,512);
+        LIFT = b.defineInRange("liftPerBalloon",.12,0.0,8.0);
+        ASCEND = b.define("allowMobAscent",true);
+        POP_PROJECTILES = b.define("projectilesPopBalloons",true);
+        PIERCE = b.define("projectilesPierceBalloons",true);
+        MIN_SPEED = b.defineInRange("minimumPopSpeed",.5,0.0,32.0);
+        GENTLE = b.defineListAllowEmpty("projectilePopBlacklist",
+            List.of("minecraft:snowball","minecraft:ender_pearl","minecraft:wind_charge","minecraft:breeze_wind_charge"),
+            () -> "minecraft:snowball",WindConfig::validProjectileId);
+        BALLOONS_PER_FENCE = b.defineInRange("balloonsPerFence",12,1,512);
+        POP_HEIGHT = b.defineInRange("releasedBalloonPopY",320,-2048,4096);
+        BALLOON_SPACING = b.comment("1.0 uses the compact default.").defineInRange("balloonSpacing",1.0,.65,2.46);
+        EXTRA_ANCHORS = b.defineListAllowEmpty("additionalBalloonAnchors",List.<String>of(),() -> "minecraft:chain",v -> v instanceof String key && Identifier.tryParse(key)!=null);
+        b.pop();
         b.pop();
         SPEC = b.build();
     }

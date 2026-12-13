@@ -1,0 +1,32 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "livingwind:item/kite_reel"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "livingwind:item/kite",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": -1
+        },
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 1,
+          "default": -1
+        },
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 2,
+          "default": -1
+        }
+      ]
+    }
+  }
+}

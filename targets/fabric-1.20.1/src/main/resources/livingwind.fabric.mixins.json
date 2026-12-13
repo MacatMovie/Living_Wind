@@ -9,9 +9,13 @@
     "IcyHorseGliderWindMixin",
     "CreateWindmillBearingMixin",
     "TumbleweedWindMixin",
-    "ValkyrienSailsWindManagerMixin"
+    "ValkyrienSailsWindManagerMixin",
+    "FlagUntieMixin",
+    "BalloonProjectileMixin",
+    "TetherMobMixin"
   ],
   "client": [
+    "BalloonAttackMixin",
     "ParticleEngineMixin",
     "ParticleMixin",
     "SpriteContentsOriginalImageAccessor",
@@ -49,7 +53,9 @@
     "IrisIncludeGraphShaderMixin",
     "EuphoriaUniformsMixin",
     "OculusCommonUniformsMixin",
-    "OculusIncludeGraphShaderMixin"
+    "OculusIncludeGraphShaderMixin",
+    "ImmersiveOverlaysInventoryMixin",
+    "ImmersiveOverlaysWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

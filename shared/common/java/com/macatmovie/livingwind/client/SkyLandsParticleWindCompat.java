@@ -117,7 +117,7 @@ public final class SkyLandsParticleWindCompat {
 
     private static double replacement(@Nullable ResourceLocation id, @Nullable Particle particle, boolean xAxis) {
         if (!isCloud(id) || particle == null || !(particle instanceof WindParticleAccess access)
-                || access.livingwind$isSkylandsSourceAnchored()
+                || access.livingwind$isSourceAnchored()
                 || !ClientWindState.hasServerState() || ClientWindState.dimensionWindDisabled()
                 || !ParticleWindFilter.shouldAffect(id, particle)
                 || ParticleWaterProtection.isSubmerged(access.livingwind$getPositionX(),

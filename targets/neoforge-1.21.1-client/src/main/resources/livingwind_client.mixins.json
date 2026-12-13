@@ -48,7 +48,9 @@
     "ChimesGlassAmbientMixin",
     "FallingLeavesPlusWindAccess",
     "FallingLeavesPlusParticleMixin",
-    "FallingLeavesPlusSpawnMixin"
+    "FallingLeavesPlusSpawnMixin",
+    "ImmersiveOverlaysInventoryMixin",
+    "ImmersiveOverlaysWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

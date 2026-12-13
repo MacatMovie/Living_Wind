@@ -1,4 +1,7 @@
 {
+  "message.livingwind.balloon_fence_full": "This fence already has as many balloons as it can hold.",
+  "item.livingwind.balloon": "Balloon",
+  "block.livingwind.balloon_bunch": "Tied Balloons",
   "key.livingwind.open_settings": "Open Living Wind Settings",
   "key.categories.livingwind": "Living Wind",
   "livingwind.config.title": "Living Wind Settings",
@@ -206,6 +209,10 @@
   "livingwind.config.section.swingingSigns": "Swinging Hanging Signs",
   "livingwind.config.swingingSignsEnabled": "Wind-Driven Hanging Signs",
   "livingwind.config.swingingSignsMultiplier": "Hanging Signs Wind Strength",
+  "livingwind.config.section.coldSweatWind": "Cold Sweat",
+  "livingwind.config.coldSweatWindEnabled": "Wind Chill",
+  "livingwind.config.coldSweatWindMultiplier": "Wind Chill Multiplier",
+  "livingwind.config.coldSweatMaxChillC": "Maximum Wind Chill (°C)",
   "livingwind.config.section.seasonalCompatibility": "Seasonal Compatibility",
   "livingwind.config.seasonalWindEnabled": "Seasonal Wind",
   "livingwind.config.seasonalWindIntensity": "Seasonal Wind Intensity",
@@ -318,5 +325,9 @@
   "livingwind.config.vsWindWithWeather2": "VS Wind With Weather2",
   "livingwind.config.section.tumbleweed": "Tumbleweed",
   "livingwind.config.tumbleweedWindEnabled": "Tumbleweed Wind Enabled",
-  "livingwind.config.tumbleweedWindMultiplier": "Tumbleweed Wind Multiplier"
+  "livingwind.config.tumbleweedWindMultiplier": "Tumbleweed Wind Multiplier",
+  "livingwind.overlay.wind.calm": "Calm",
+  "livingwind.overlay.wind.direction": "Wind: %s",
+  "livingwind.overlay.wind.strength": "Wind strength: %s",
+  "livingwind.overlay.wind.both": "Wind: %s · %s"
 }

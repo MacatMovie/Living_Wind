@@ -20,6 +20,7 @@ public final class EuphoriaMcwindPatch {
     // Gate on the exact native hook body from EP 1.11.2. Unknown revisions keep
     // the established LW patch instead of compiling against unknown functions.
     private static final String HOOK_HASH = "0e4e5dce20b11ea594d04c20ac7c054345d631f1bb9ae07d3e1c93a3a1a0b1ea";
+    private static final String HOOK_1_11_6 = "85491c86ac4a5e931379b19f06d0f643dfe518279453f44ad37c30b69aa8a880";
     private static final String HEADER = """
         // Living Wind: scalar-only MCWIND foliage adapter (not a general MCWIND provider).
         // This block is requested only by the recognized Euphoria wavingBlocks include.
@@ -110,7 +111,9 @@ public final class EuphoriaMcwindPatch {
         int a = s.indexOf(GUARD), b = s.indexOf("\nvec3 GetRawWave(", Math.max(0, a));
         if (a < 0 || b < 0 || !s.contains(CALL)) return source;
         String original = s.substring(a, b);
-        if (!HOOK_HASH.equals(hash(original))) return source;
+        String fingerprint = hash(original);
+        boolean newerHook = HOOK_1_11_6.equals(fingerprint);
+        if (!newerHook && !HOOK_HASH.equals(fingerprint)) return source;
         String declarationStart = "uniform float livingWindActive;";
         String declarationEnd = "uniform float livingWindTime;";
         if (count(s, declarationStart) != 1 || count(s, declarationEnd) != 1) return source;
@@ -123,8 +126,14 @@ public final class EuphoriaMcwindPatch {
         hook = hook.replace("#ifdef MCW_WAVE_LOD", "#if defined MCWIND_INTERNAL && defined MCW_WAVE_LOD")
                    .replace("#ifdef MCWIND_FOLIAGE", "#if defined MCWIND_FOLIAGE && (defined MCWIND_INTERNAL || defined WAVING_FOLIAGE)")
                    .replace("#ifdef MCWIND_LEAVES", "#if defined MCWIND_LEAVES && (defined MCWIND_INTERNAL || defined WAVING_LEAVES_ENABLED)")
-                   .replace("        if (MAT_SNOW_LAYER) {", "        #ifdef MCWIND_INTERNAL\n        if (MAT_SNOW_LAYER) {")
-                   .replace("    #endif\n\n    #if defined MCWIND_VINES", "        #endif\n    #endif\n\n    #if defined MCWIND_INTERNAL && defined MCWIND_VINES");
+                   .replace("        if (MAT_SNOW_LAYER) {", "        #ifdef MCWIND_INTERNAL\n        if (MAT_SNOW_LAYER) {");
+        // 1.11.6 inserts cobwebs between canopy snow and vines. Both require
+        // the real provider's spatial data. Close the snow guard before either.
+        String nextFamily = newerHook ? "MCW_WEBS" : "MCWIND_VINES";
+        String familyGuard = "#if defined " + nextFamily;
+        hook = hook.replace("    #endif\n\n    " + familyGuard,
+            "        #endif\n    #endif\n\n    #if defined MCWIND_INTERNAL && defined " + nextFamily);
+        if (newerHook) hook = hook.replace("#if defined MCWIND_VINES", "#if defined MCWIND_INTERNAL && defined MCWIND_VINES");
         for (String family : new String[]{"PENDANTS", "FIRE", "STALKS", "LILY_PAD"}) {
             hook = hook.replace("#ifdef MCWIND_" + family, "#if defined MCWIND_INTERNAL && defined MCWIND_" + family);
         }

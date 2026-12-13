@@ -17,6 +17,15 @@ import net.minecraftforge.fml.common.Mod;
 public final class ServerWindEvents {
     private ServerWindEvents() {}
 
+    // Accessed only on the server thread. Weak keys do not keep unloaded worlds alive.
+    private static final java.util.Set<ServerLevel> CONFIG_SYNC_PENDING =
+        java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    public static void requestConfigSync(net.minecraft.server.MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) CONFIG_SYNC_PENDING.add(level);
+    }
+
+
     @SubscribeEvent
     public static void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
@@ -27,8 +36,11 @@ public final class ServerWindEvents {
         if (net.minecraftforge.fml.ModList.get().isLoaded("vs_sails"))
             com.macatmovie.livingwind.compat.ValkyrienSailsWindCompat.serverTick(level);
 
+        com.macatmovie.livingwind.compat.ColdSweatWindCompat.serverTick(level);
+
         int interval = WindConfig.SYNC_INTERVAL_TICKS.get();
-        if (interval > 0 && level.getGameTime() % interval == 0L && !level.players().isEmpty()) {
+        boolean configSync = CONFIG_SYNC_PENDING.remove(level);
+        if ((configSync || (interval > 0 && level.getGameTime() % interval == 0L)) && !level.players().isEmpty()) {
             WindNetworking.sendToLevel(level, WindApi.get(level));
         }
     }

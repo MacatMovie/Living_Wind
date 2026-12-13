@@ -1,0 +1,68 @@
+package com.macatmovie.livingwind.block.entity;
+
+import com.macatmovie.livingwind.config.WindConfig;
+import com.macatmovie.livingwind.registry.ModBlockEntities;
+import java.util.Arrays;
+import net.minecraft.core.BlockPos;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+public final class BalloonBunchEntity extends BlockEntity {
+    private int[] colors = new int[0];
+
+    public BalloonBunchEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.BALLOON_BUNCH.get(), pos, state);
+    }
+
+    public int[] colors() { return colors; }
+    public void removeBalloon(int index) {
+        if (level == null || level.isClientSide || index < 0 || index >= count()) return;
+        colors = com.macatmovie.livingwind.balloon.BalloonIds.without(colors,index);
+        setChanged();
+        if (count() == 0) level.removeBlock(worldPosition, false);
+        else level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+    public int count() { return colors.length; }
+    public int color(int index) { return colors[index] & 0xFFFFFF; }
+
+    public boolean add(int color) {
+        if (level == null || level.isClientSide || count() >= WindConfig.BALLOONS_PER_FENCE.get()) return false;
+        colors = com.macatmovie.livingwind.balloon.BalloonIds.append(colors, color);
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        return true;
+    }
+
+    @Override public void load(CompoundTag tag) {
+        super.load(tag);
+        int[] saved = tag.getIntArray("Colors");
+        colors = com.macatmovie.livingwind.balloon.BalloonIds.restore(saved);
+    }
+
+    @Override protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putIntArray("Colors", colors);
+    }
+
+    @Override public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
+    }
+
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+    @Override public void setLevel(net.minecraft.world.level.Level world) {
+        super.setLevel(world);
+        if(world instanceof net.minecraft.server.level.ServerLevel server)
+            com.macatmovie.livingwind.balloon.BalloonHits.track(server,this);
+    }
+    @Override public void setRemoved() {
+        if(level instanceof net.minecraft.server.level.ServerLevel server)
+            com.macatmovie.livingwind.balloon.BalloonHits.remove(server,this);
+        super.setRemoved();
+    }
+}

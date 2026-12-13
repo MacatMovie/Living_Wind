@@ -21,12 +21,27 @@ public final class LivingWind {
     public static final String MOD_ID = "livingwind";
 
     public LivingWind(IEventBus modBus, ModContainer container) {
+        modBus.addListener(com.macatmovie.livingwind.server.CommonConfigReload::onLoad);
         container.registerConfig(ModConfig.Type.COMMON, WindConfig.SPEC, "livingwind-common.toml");
         container.registerConfig(ModConfig.Type.CLIENT, ClientWindConfig.SPEC, "livingwind-client.toml");
+        com.macatmovie.livingwind.balloon.BalloonTypes.register(modBus);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.balloon.MobBalloons::interact);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.balloon.MobBalloons::cutFence);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.balloon.MobBalloons::tick);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.balloon.MobBalloons::fall);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.balloon.MobBalloons::leave);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.balloon.BalloonHits::traveled);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.balloon.BalloonHits::impact);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.balloon.BalloonHits::unload);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.kite.KiteItem::tieMob);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.kite.KiteItem::retrieveFence);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.flag.FlagItem::untie);
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        com.macatmovie.livingwind.registry.ModCreativeTabs.register(modBus);
+        com.macatmovie.livingwind.registry.ModInstrumentRecipes.register(modBus);
         ModBlockEntities.register(modBus);
-        modBus.addListener(com.macatmovie.livingwind.registry.ModCreativeTabs::onBuildCreativeTab);
+
         ModParticles.register(modBus);
         modBus.addListener(WindNetworking::register);
         NeoForge.EVENT_BUS.addListener(ServerWindCommands::register);

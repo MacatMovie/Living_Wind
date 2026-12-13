@@ -1,6 +1,8 @@
 package com.macatmovie.livingwind.network;
+import com.macatmovie.livingwind.balloon.BalloonStrike;
 
 import com.macatmovie.livingwind.client.ClientWindState;
+import com.macatmovie.livingwind.balloon.*;
 import com.macatmovie.livingwind.wind.WindSnapshot;
 import com.macatmovie.livingwind.server.WindSavedData;
 import com.macatmovie.livingwind.wind.WindDimensionBlacklist;
@@ -17,6 +19,10 @@ public final class WindNetworking {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("11");
+        registrar.playToServer(BalloonStrike.TYPE,BalloonStrike.CODEC,(hit,ctx)->ctx.enqueueWork(()->BalloonStrike.handle(hit,(ServerPlayer)ctx.player())));
+        registrar.playToClient(BalloonBurst.TYPE, BalloonBurst.CODEC,
+            (burst,ctx) -> com.macatmovie.livingwind.client.instrument.BalloonRenderer.burst(burst));
+        registrar.playToClient(TetherRules.TYPE,TetherRules.CODEC,(rules,ctx)->TetherSettings.accept(rules));
         registrar.playToClient(
             WindSyncPayload.TYPE,
             WindSyncPayload.STREAM_CODEC,
@@ -39,6 +45,7 @@ public final class WindNetworking {
     }
 
     public static void sendToPlayer(ServerPlayer player, WindSnapshot snapshot) {
+        TetherRules.sync(player);
         boolean blocked = WindDimensionBlacklist.contains(player.level());
         // The Beyond's clear-weather breeze is biome-scoped. Send each player
         // their OWN position-aware wind rather than broadcasting the same

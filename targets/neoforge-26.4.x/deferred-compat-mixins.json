@@ -1,0 +1,37 @@
+{
+  "client": [
+    "PrettyRainShrubMixin",
+    "OculusCommonUniformsMixin",
+    "AtmosphericsWindStreakMixin",
+    "AmbiWindSoundMixin",
+    "EuphoriaAutoShaderMixin",
+    "OculusIncludeGraphShaderMixin",
+    "AmendmentsPendulumWindMixin",
+    "SupplementariesWindVaneMixin",
+    "HighSeasWindVaneSmoothingMixin",
+    "BeyondWindParticleMixin",
+    "InteractiveFoliageLegacyShaderMixin",
+    "SmallShipsClientWindManagerMixin"
+  ],
+  "mixins": [
+    "CreateWindmillBearingMixin",
+    "AeronauticsKineticBearingMixin",
+    "HighSeasWindManagerMixin",
+    "SableBlockChangeMixin",
+    "SmallShipsWindManagerMixin",
+    "TreasureBalloonsUpdateMixin",
+    "DelightOfFlightBalloonMixin",
+    "IcyHorseGliderWindMixin",
+    "SuperbWarfareAircraftWindMixin"
+  ],
+  "superseded": [
+    "FallingLeavesPlusParticleMixin",
+    "FallingLeavesPlusWindAccess",
+    "FallingLeavesPlusSpawnMixin",
+    "ChimesIronRendererMixin",
+    "ChimesCopperRendererMixin",
+    "ChimesBambooRendererMixin",
+    "ChimesAmethystRendererMixin",
+    "ChimesGlassRendererMixin"
+  ]
+}

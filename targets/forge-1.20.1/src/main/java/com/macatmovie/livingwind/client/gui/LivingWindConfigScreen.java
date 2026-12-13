@@ -78,6 +78,12 @@ public final class LivingWindConfigScreen extends Screen {
         bool("Gust Clusters", WindConfig.GUST_CLUSTERS_ENABLED.get(), WindConfig.GUST_CLUSTERS_ENABLED::set);
         number("Gust Cluster Chance", WindConfig.GUST_CLUSTER_CHANCE_MULTIPLIER.get(), WindConfig.GUST_CLUSTER_CHANCE_MULTIPLIER::set, 0, 3);
 
+        header("Cold Sweat");
+        boolTooltip("Wind Chill", WindConfig.COLD_SWEAT_WIND_ENABLED.get(), WindConfig.COLD_SWEAT_WIND_ENABLED::set,
+            "OFF by default. Exposed players feel colder in stronger wind; calm conditions and shelter remove the effect.");
+        slider("Wind Chill Multiplier", WindConfig.COLD_SWEAT_WIND_MULTIPLIER.get(), WindConfig.COLD_SWEAT_WIND_MULTIPLIER::set, 0, 3);
+        slider("Maximum Wind Chill (°C)", WindConfig.COLD_SWEAT_MAX_CHILL_C.get(), WindConfig.COLD_SWEAT_MAX_CHILL_C::set, 0, 15);
+
         header("Seasonal Compatibility (Wind)");
         bool("Seasonal Wind", WindConfig.SEASONAL_WIND_ENABLED.get(), WindConfig.SEASONAL_WIND_ENABLED::set);
         number("Seasonal Wind Intensity", WindConfig.SEASONAL_WIND_INTENSITY.get(), WindConfig.SEASONAL_WIND_INTENSITY::set, 0, 2);
@@ -199,6 +205,18 @@ public final class LivingWindConfigScreen extends Screen {
         number("Altitude Minimum Multiplier", WindConfig.ALTITUDE_MIN_MULTIPLIER.get(), WindConfig.ALTITUDE_MIN_MULTIPLIER::set, 0, 3);
         number("Altitude Maximum Multiplier", WindConfig.ALTITUDE_MAX_MULTIPLIER.get(), WindConfig.ALTITUDE_MAX_MULTIPLIER::set, 0, 3);
 
+        header("Blocks");
+        nav("Balloons", () -> openPage("Balloons"));
+        header("Balloons");
+        slider("Balloon Spacing", WindConfig.BALLOON_SPACING.get(), WindConfig.BALLOON_SPACING::set, .65, 2.46);
+        integer("Balloons per Anchor", WindConfig.BALLOONS_PER_FENCE.get(), WindConfig.BALLOONS_PER_FENCE::set, 1, 512);
+        integer("Balloons per Mob", WindConfig.MOB_LIMIT.get(), WindConfig.MOB_LIMIT::set, 1, 512);
+        integer("Pop Height", WindConfig.POP_HEIGHT.get(), WindConfig.POP_HEIGHT::set, -2048, 4096);
+        slider("Lift per Balloon", WindConfig.LIFT.get(), WindConfig.LIFT::set, 0, 8);
+        bool("Allow Mob Ascent", WindConfig.ASCEND.get(), WindConfig.ASCEND::set);
+        bool("Projectiles Pop Balloons", WindConfig.POP_PROJECTILES.get(), WindConfig.POP_PROJECTILES::set);
+        bool("Projectiles Pierce Balloons", WindConfig.PIERCE.get(), WindConfig.PIERCE::set);
+        number("Minimum Pop Speed", WindConfig.MIN_SPEED.get(), WindConfig.MIN_SPEED::set, 0, 32);
         header("Networking");
         integer("Sync Interval Ticks", WindConfig.SYNC_INTERVAL_TICKS.get(), WindConfig.SYNC_INTERVAL_TICKS::set, 10, 200);
 
@@ -321,6 +339,8 @@ public final class LivingWindConfigScreen extends Screen {
         header("Weather-Related Blocks");
         facingMode("Bird Vane Direction", ClientWindConfig.WIND_VANE_POINTS_DOWNWIND.get(), ClientWindConfig.WIND_VANE_POINTS_DOWNWIND::set);
         facingMode("Windmill Direction", ClientWindConfig.WINDMILL_POINTS_DOWNWIND.get(), ClientWindConfig.WINDMILL_POINTS_DOWNWIND::set);
+        facingMode("Wind Pointer Direction", ClientWindConfig.WIND_POINTER_POINTS_DOWNWIND.get(), ClientWindConfig.WIND_POINTER_POINTS_DOWNWIND::set);
+        bool("Random Pinwheel Tilt", ClientWindConfig.PINWHEEL_RANDOM_TILT.get(), ClientWindConfig.PINWHEEL_RANDOM_TILT::set);
         header("Exposure");
         nav("Local Shelter Overrides", () -> minecraft.setScreen(new ShelterBlockOverrideScreen(this)));
         bool("Reduce Wind Indoors", ClientWindConfig.REDUCE_WIND_INDOORS.get(), ClientWindConfig.REDUCE_WIND_INDOORS::set);
@@ -359,6 +379,7 @@ public final class LivingWindConfigScreen extends Screen {
             }
             nav("Dimension Settings", () -> minecraft.setScreen(new DimensionSettingsScreen(this)));
             nav("Entity Wind", () -> openPage("Entity Wind"));
+            nav("Blocks", () -> openPage("Blocks"));
             nav("Networking", () -> openPage("Networking"));
             nav("Compatibility", () -> openPage("commonCompatibility"));
         } else if ("client".equals(page)) {
@@ -368,7 +389,7 @@ public final class LivingWindConfigScreen extends Screen {
             }
             nav("Compatibility", () -> openPage("clientCompatibility"));
         } else if ("commonCompatibility".equals(page)) {
-            for (String integration : new String[] {"Seasonal Compatibility (Wind)", "Create Windmills", "Valkyrien Skies 2 / Eureka / Clockwork", "Gliders & Paragliders", "Immersive Aircraft", "Mekanism Generators", "Immersive Engineering", "Valkyrien Sails", "Small Ships 2.0", "Aleki's Nifty Ships", "Treasure Balloons", "Tumbleweed", "Delight o' Flight", "Superb Warfare"}) {
+            for (String integration : new String[] {"Cold Sweat", "Seasonal Compatibility (Wind)", "Create Windmills", "Valkyrien Skies 2 / Eureka / Clockwork", "Gliders & Paragliders", "Immersive Aircraft", "Mekanism Generators", "Immersive Engineering", "Valkyrien Sails", "Small Ships 2.0", "Aleki's Nifty Ships", "Treasure Balloons", "Tumbleweed", "Delight o' Flight", "Superb Warfare"}) {
                 nav(integration, () -> openPage(integration));
             }
         } else if ("clientCompatibility".equals(page)) {

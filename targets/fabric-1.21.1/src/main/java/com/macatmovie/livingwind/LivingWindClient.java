@@ -14,6 +14,8 @@ import com.macatmovie.livingwind.client.windmill.WindmillRenderer;
 import com.macatmovie.livingwind.client.windmill.WindmillItemRenderer;
 import com.macatmovie.livingwind.network.ClientWindNetworking;
 import com.macatmovie.livingwind.registry.ModParticles;
+import com.macatmovie.livingwind.client.instrument.PinwheelRenderer;
+import com.macatmovie.livingwind.client.instrument.InstrumentClient;
 import com.macatmovie.livingwind.registry.ModBlockEntities;
 import com.macatmovie.livingwind.registry.ModBlocks;
 import com.macatmovie.livingwind.registry.ModItems;
@@ -38,6 +40,18 @@ import org.lwjgl.glfw.GLFW;
 
 public final class LivingWindClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.macatmovie.livingwind.balloon.BalloonTypes.LOOSE.get(),
+            com.macatmovie.livingwind.client.instrument.LooseBalloonRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.BALLOON_BUNCH.get(), com.macatmovie.livingwind.client.instrument.BalloonRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack,index) ->
+            index==0 ? 0xFF000000 | com.macatmovie.livingwind.item.BalloonItem.color(stack) : -1,ModItems.BALLOON.get());
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler,client) ->
+            com.macatmovie.livingwind.client.instrument.BalloonRenderer.clearClient());
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.macatmovie.livingwind.registry.KiteTypes.KITE.get(),
+            com.macatmovie.livingwind.client.instrument.KiteRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(com.macatmovie.livingwind.kite.KiteItem::tint,ModItems.KITE.get());
+        net.minecraft.client.renderer.item.ItemProperties.register(ModItems.KITE.get(), LivingWind.id("kite_out"),
+            (stack, level, owner, seed) -> com.macatmovie.livingwind.kite.KiteItem.link(stack) == null ? 0F : 1F);
         com.macatmovie.livingwind.client.shader.LivingWindShaderBridge.setGameDirectory(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir());
         // Client-only settings must never be loaded during dedicated-server initialization.
         ClientWindConfig.SPEC.load("livingwind-client-fabric.json");
@@ -60,9 +74,20 @@ public final class LivingWindClient implements ClientModInitializer {
         particles.register(ModParticles.WIND_PETAL.get(), WindLeafParticle.PetalProvider::new);
         BlockEntityRendererRegistry.register(ModBlockEntities.WIND_VANE.get(), WindVaneRenderer::new);
         BlockEntityRendererRegistry.register(ModBlockEntities.WINDMILL.get(), WindmillRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.PINWHEEL.get(), PinwheelRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, index) -> 0xFF000000 | com.macatmovie.livingwind.flag.FlagItem.color(stack), ModItems.FLAG.get());
+        BlockEntityRendererRegistry.register(ModBlockEntities.FLAG.get(), com.macatmovie.livingwind.client.instrument.FlagRenderer::new);
+        for (var item : new net.minecraft.world.item.Item[]{ModItems.WIND_COMPASS.get(), ModItems.ANEMOMETER.get(), ModItems.PINWHEEL.get()}) {
+            net.minecraft.client.renderer.item.ItemProperties.register(item, LivingWind.id("instrument_frame"), (stack, level, owner, seed) -> InstrumentClient.modelFrame(stack,level,owner)/32f);
+        }
+        var instrumentRenderer = new com.macatmovie.livingwind.client.instrument.InstrumentItemRenderer();
+        for (var item : new net.minecraft.world.item.Item[]{ModItems.WIND_COMPASS.get(), ModItems.ANEMOMETER.get(), ModItems.PINWHEEL.get()})
+            BuiltinItemRendererRegistry.INSTANCE.register(item, instrumentRenderer::renderByItem);
         WindmillItemRenderer itemRenderer = new WindmillItemRenderer();
         BuiltinItemRendererRegistry.INSTANCE.register(ModItems.WINDMILL.get(), itemRenderer::renderByItem);
         BuiltinItemRendererRegistry.INSTANCE.register(ModItems.REDSTONE_WINDMILL.get(), itemRenderer::renderByItem);
+        for (var item : new net.minecraft.world.item.Item[]{ModItems.WIND_VANE.get(), ModItems.BIRD_WIND_VANE.get(), ModItems.REDSTONE_WIND_VANE.get()})
+            BuiltinItemRendererRegistry.INSTANCE.register(item, itemRenderer::renderByItem);
         HudRenderCallback.EVENT.register(WindDebugHud::render);
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> CreateWindmillTooltip.onTooltip(stack, lines));
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
@@ -76,6 +101,7 @@ public final class LivingWindClient implements ClientModInitializer {
             // Fabric client entrypoints have run, without a hard dependency.
             com.macatmovie.livingwind.client.compat.FwaSwingDriverCompat.register();
             ClientWindEvents.onClientTick();
+            InstrumentClient.tick(client.screen != null, message -> client.gui.setOverlayMessage(message, false));
             while (settingsKey.consumeClick()) client.setScreen(new FabricSettingsScreen(client.screen));
         });
     }

@@ -19,10 +19,14 @@ public final class ClientWindNetworking {
     private ClientWindNetworking() {}
 
     public static void register() {
+        ClientPlayNetworking.registerGlobalReceiver(com.macatmovie.livingwind.balloon.BalloonBurst.TYPE,
+            (burst,ctx) -> ctx.client().execute(() -> com.macatmovie.livingwind.client.instrument.BalloonRenderer.burst(burst)));
+        ClientPlayNetworking.registerGlobalReceiver(com.macatmovie.livingwind.balloon.TetherRules.TYPE,(rules,ctx)->ctx.client().execute(()->com.macatmovie.livingwind.balloon.TetherSettings.accept(rules)));
         ClientPlayNetworking.registerGlobalReceiver(WindSyncPayload.TYPE, (payload, context) ->
             context.client().execute(() -> receive(payload)));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             clearPending();
+            com.macatmovie.livingwind.client.instrument.BalloonRenderer.clearClient();
             ClientWindEvents.resetForDisconnect();
         }));
     }

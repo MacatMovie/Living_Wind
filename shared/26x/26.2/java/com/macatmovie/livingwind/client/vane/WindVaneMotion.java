@@ -2,6 +2,7 @@ package com.macatmovie.livingwind.client.vane;
 
 import com.macatmovie.livingwind.block.entity.WindVaneBlockEntity;
 import com.macatmovie.livingwind.compat.InstrumentSpatialContext;
+import com.macatmovie.livingwind.client.instrument.InstrumentAnimationClock;
 import com.macatmovie.livingwind.client.ClientWindState;
 import com.macatmovie.livingwind.client.WindShelter;
 import com.macatmovie.livingwind.wind.WindMath;
@@ -13,12 +14,13 @@ import net.minecraft.util.Mth;
 public final class WindVaneMotion {
     private WindVaneMotion() {}
 
-    public static float angle(WindVaneBlockEntity vane, double frameTick) {
+    public static float angle(WindVaneBlockEntity vane, float partialTick) {
+        double frameTick = InstrumentAnimationClock.now();
         double previous = vane.getLastRenderTick();
         vane.setLastRenderTick(frameTick);
-        if (!ClientWindState.hasServerState()) return vane.getRotationDegrees();
+        if (!ClientWindState.hasServerState() || net.minecraft.client.Minecraft.getInstance().isPaused()) return vane.getRotationDegrees();
 
-        var frame = InstrumentSpatialContext.at(vane.getLevel(), vane.getBlockPos(), (float) (frameTick % 1.0));
+        var frame = InstrumentSpatialContext.at(vane.getLevel(), vane.getBlockPos(), partialTick);
         // A swiveling vane retains its WORLD heading as the parent ship rotates.
         // Compensate that frame change immediately; the damped spring still governs
         // actual wind changes and its gentle natural sway.
@@ -62,14 +64,15 @@ public final class WindVaneMotion {
                                                 + 0.32 * Math.sin(t * 0.017 + phase * 1.47));
         float target = WindMath.normalizeDegrees(base + sway);
 
-        if (!vane.isInitialized() || !Double.isFinite(previous) || frameTick - previous > 40.0) {
+        if (!vane.isInitialized()) {
             vane.setInitialized(true);
             vane.setRotationDegrees(target);
             vane.setRotationVelocity(0.0f);
             return target;
         }
 
-        float dt = (float) Math.max(0.0, Math.min(2.0, frameTick - previous));
+        if (InstrumentAnimationClock.discontinuity(previous, frameTick)) vane.setRotationVelocity(0f);
+        float dt = InstrumentAnimationClock.delta(previous, frameTick);
         if (dt <= 0.0f) return vane.getRotationDegrees();
 
         // A damped angular spring gives natural acceleration and deceleration, slightly overshooting

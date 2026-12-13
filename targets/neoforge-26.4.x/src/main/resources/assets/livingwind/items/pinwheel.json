@@ -1,0 +1,31 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand",
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ],
+        "model": {
+          "type": "minecraft:special",
+          "base": "livingwind:item/instruments/pinwheel_base",
+          "model": {
+            "type": "livingwind:instrument"
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "livingwind:item/instruments/pinwheel_base",
+      "model": {
+        "type": "livingwind:instrument",
+        "animated": false
+      }
+    }
+  }
+}

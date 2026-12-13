@@ -26,6 +26,8 @@ echo   G) Neoforge 26.2.x
 echo   H) Fabric   26.2.x
 echo   I) Neoforge 26.3.x
 echo   J) Fabric   26.3.x
+echo   U) NeoForge 26.4.x
+echo   V) Fabric   26.4.x
 echo.
 echo   K) NeoForge 1.21.1 - Client Edition
 echo   L) Forge    1.20.1 - Client Edition
@@ -37,8 +39,10 @@ echo   Q) NeoForge 26.2.x - Client Edition
 echo   R) Fabric   26.2.x - Client Edition
 echo   S) NeoForge 26.3.x - Client Edition
 echo   T) Fabric   26.3.x - Client Edition
+echo   W) NeoForge 26.4.x - Client Edition
+echo   X) Fabric   26.4.x - Client Edition
 echo.
-echo Enter A-T, or combine letters to select multiple targets.
+echo Enter A-X, or combine letters to select multiple targets.
 echo Example: A,C
 echo.
 
@@ -71,7 +75,7 @@ echo.
 echo ============================================================
 if "%EXITCODE%"=="0" (
     echo BUILD SELECTED FINISHED SUCCESSFULLY.
-    echo Finished jars are in: %~dp0dist
+    echo Output folder^(s^) listed above.
 ) else (
     echo BUILD SELECTED FAILED. Exit code: %EXITCODE%
     echo Check the logs folder for the failing target log.

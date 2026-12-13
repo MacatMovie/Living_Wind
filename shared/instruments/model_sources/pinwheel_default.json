@@ -1,0 +1,104 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"0": "pinwheel_default",
+		"particle": "pinwheel_default"
+	},
+	"elements": [
+		{
+			"name": "Wooden pin cap",
+			"from": [7, 9.5, 9.6],
+			"to": [9, 11.5, 10.6],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7.65, 10.15, 9.935]},
+			"faces": {
+				"north": {"uv": [4, 14, 6, 16], "texture": "#0"},
+				"east": {"uv": [6, 14, 7, 16], "texture": "#0"},
+				"south": {"uv": [4, 14, 6, 16], "texture": "#0"},
+				"west": {"uv": [7, 14, 8, 16], "texture": "#0"},
+				"up": {"uv": [8, 15, 10, 16], "texture": "#0"},
+				"down": {"uv": [8, 14, 10, 15], "texture": "#0"}
+			}
+		},
+		{
+			"name": "Axle",
+			"from": [7.5, 10, 8.25],
+			"to": [8.5, 11, 10.25],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 10.5, 9.15]},
+			"faces": {
+				"north": {"uv": [1, 13, 2, 14], "texture": "#0"},
+				"east": {"uv": [2, 15, 4, 16], "texture": "#0"},
+				"south": {"uv": [0, 13, 1, 14], "texture": "#0"},
+				"west": {"uv": [2, 14, 4, 15], "texture": "#0"},
+				"up": {"uv": [0, 14, 2, 15], "rotation": 90, "texture": "#0"},
+				"down": {"uv": [0, 15, 2, 16], "rotation": 90, "texture": "#0"}
+			}
+		},
+		{
+			"name": "Oak stake",
+			"from": [7.5, 0, 7.25],
+			"to": [8.5, 12, 8.25],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 5.9, 7.75]},
+			"faces": {
+				"north": {"uv": [15, 0, 16, 12], "texture": "#0"},
+				"east": {"uv": [12, 0, 13, 12], "texture": "#0"},
+				"south": {"uv": [14, 0, 15, 12], "texture": "#0"},
+				"west": {"uv": [13, 0, 14, 12], "texture": "#0"},
+				"up": {"uv": [13, 12, 14, 13], "texture": "#0"},
+				"down": {"uv": [12, 12, 13, 13], "texture": "#0"}
+			}
+		},
+		{
+			"from": [3, 10.5, 9.5],
+			"to": [8, 15.5, 9.5],
+			"rotation": {"angle": 10, "axis": "y", "origin": [8, 10.5, 9.5]},
+			"faces": {
+				"north": {"uv": [0, 0, 5, 5], "rotation": 270, "texture": "#0"},
+				"south": {"uv": [0, 0, 5, 5], "texture": "#0"}
+			}
+		},
+		{
+			"from": [3, 5.5, 9.5],
+			"to": [8, 10.5, 9.5],
+			"rotation": {"angle": -10, "axis": "x", "origin": [8, 10.5, 9.5]},
+			"faces": {
+				"north": {"uv": [0, 5, 5, 10], "rotation": 90, "texture": "#0"},
+				"south": {"uv": [0, 5, 5, 10], "texture": "#0"}
+			}
+		},
+		{
+			"from": [8, 5.5, 9.5],
+			"to": [13, 10.5, 9.5],
+			"rotation": {"angle": -10, "axis": "y", "origin": [8, 10.5, 9.5]},
+			"faces": {
+				"north": {"uv": [5, 5, 10, 10], "rotation": 270, "texture": "#0"},
+				"south": {"uv": [5, 5, 10, 10], "texture": "#0"}
+			}
+		},
+		{
+			"from": [8, 10.5, 9.5],
+			"to": [13, 15.5, 9.5],
+			"rotation": {"angle": 10, "axis": "x", "origin": [8, 10.5, 9.5]},
+			"faces": {
+				"north": {"uv": [5, 0, 10, 5], "rotation": 90, "texture": "#0"},
+				"south": {"uv": [5, 0, 10, 5], "texture": "#0"}
+			}
+		}
+	],
+	"groups": [
+		{
+			"name": "Base",
+			"origin": [7.65, 10.15, 9.935],
+			"scope": 0,
+			"color": 0,
+			"children": [0, 1, 2]
+		},
+		{
+			"name": "propeller",
+			"origin": [8, 10.5, 9.5],
+			"scope": 0,
+			"color": 0,
+			"children": [3, 4, 5, 6]
+		}
+	]
+}

@@ -613,7 +613,7 @@
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/client/ParticleWindFilter.java",
     "output": "com/macatmovie/livingwind/client/ParticleWindFilter.java",
-    "sha256": "e0dedd28dc0ffebe6007335b0a77db7516c3b2a5e10d3ae757d4a680a8fa0997",
+    "sha256": "9471ab38e4b79b6ec0e1c72c36d0e8de3c830df1d3202ad58d4257e98c7be041",
     "edits": [
       {
         "start": 30,
@@ -684,6 +684,11 @@
         "start": 602,
         "end": 603,
         "text": "        if (!enabled || !particularLeavesCompat || !ClientWindState.hasWindState()\n"
+      },
+      {
+        "start": 613,
+        "end": 614,
+        "text": "        return ClientWindState.hasWindState() && !ClientWindState.dimensionWindDisabled()\n"
       }
     ]
   },
@@ -702,7 +707,7 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/SkyLandsParticleWindCompat.java",
     "output": "com/macatmovie/livingwind/client/SkyLandsParticleWindCompat.java",
-    "sha256": "0412c2237c2e96337ebc8fa90c02c42acbfdaa0e7cf5ed79c9c8004056bb351e",
+    "sha256": "1bf1ca24d878d0b5df0a88ebfb981be41b190f9cfaaed1260a4d196b80d7b883",
     "edits": [
       {
         "start": 120,
@@ -869,7 +874,7 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/client/compat/ChimesWindMotion.java",
     "output": "com/macatmovie/livingwind/client/compat/ChimesWindMotion.java",
-    "sha256": "4b6790d1412c0f37ca18af59cb07238ec351c16f6dfde00e218e3ff24662f8b6",
+    "sha256": "9f02c32eaaa21ab26d31f13c1bab2b50010b5aa85206fbaa132188d73f45088d",
     "edits": [
       {
         "start": 43,
@@ -1008,7 +1013,7 @@
   {
     "source": "targets/forge-1.20.1/src/main/java/com/macatmovie/livingwind/client/gui/LivingWindConfigScreen.java",
     "output": "com/macatmovie/livingwind/client/gui/LivingWindConfigScreen.java",
-    "sha256": "01d44a5dfc055cc6d30673f6486b153b0af0318294c7dc3468dd6a5a31e9fece",
+    "sha256": "1672c4d1cd7b9b908d299728c523ef3996678bdb0a8e035946cbd113dfba92e5",
     "edits": [
       {
         "start": 31,
@@ -1031,43 +1036,48 @@
         "text": "        bool(\"Breezy Days Enabled\", WindConfig.BREEZY_DAYS_ENABLED.get(), WindConfig.BREEZY_DAYS_ENABLED::set);\n"
       },
       {
-        "start": 84,
-        "end": 194,
+        "start": 80,
+        "end": 86,
         "text": ""
       },
       {
-        "start": 200,
-        "end": 203,
+        "start": 89,
+        "end": 199,
         "text": ""
       },
       {
-        "start": 320,
-        "end": 323,
+        "start": 206,
+        "end": 221,
         "text": ""
       },
       {
-        "start": 360,
-        "end": 362,
+        "start": 338,
+        "end": 343,
+        "text": ""
+      },
+      {
+        "start": 380,
+        "end": 383,
         "text": "            \n            \n"
       },
       {
-        "start": 364,
-        "end": 364,
+        "start": 385,
+        "end": 385,
         "text": "            nav(\"Wind Simulation\", () -> openPage(\"common\"));\n"
       },
       {
-        "start": 365,
-        "end": 366,
+        "start": 386,
+        "end": 387,
         "text": "                    \"Wind Streaks\", \"Windblown Leaves\", \"Wind Sounds\", \"Exposure\", \"Debug\"}) {\n"
       },
       {
-        "start": 370,
-        "end": 371,
+        "start": 391,
+        "end": 392,
         "text": "            for (String integration : new String[] {\"Seasonal Compatibility (Wind)\"}) {\n"
       },
       {
-        "start": 445,
-        "end": 458,
+        "start": 466,
+        "end": 479,
         "text": ""
       }
     ]
@@ -1156,7 +1166,7 @@
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/config/ClientWindConfig.java",
     "output": "com/macatmovie/livingwind/config/ClientWindConfig.java",
-    "sha256": "932021e5010b22aaf23978f00a1efa00a69a36f738bed1256042a7756596808d",
+    "sha256": "c5a9a39874fb60f237461272ae7f516e545fcbaa39f9d2da3a9ed46676fb1f38",
     "edits": [
       {
         "start": 6,
@@ -1165,57 +1175,57 @@
       },
       {
         "start": 25,
-        "end": 120,
+        "end": 122,
         "text": "    public static final ForgeConfigSpec SPEC;\n    public static final ForgeConfigSpec.BooleanValue AFFECT_EXISTING_PARTICLES;\n    public static final ForgeConfigSpec.DoubleValue PARTICLE_WIND_FORCE;\n    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARTICLE_FILTER;\n    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> BUILTIN_BLACKLIST_EXCEPTIONS;\n    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARTICLE_RESPONSE_MULTIPLIERS;\n    public static final ForgeConfigSpec.BooleanValue STREAMS_REFLOWING_DEFAULTS_MIGRATED;\n    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> AMBIENT_BLOCK_EMITTER_OVERRIDES;\n    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> SHELTER_BLOCK_OVERRIDES;\n    public static final ForgeConfigSpec.BooleanValue AMBIENT_PARTICLES;\n    public static final ForgeConfigSpec.IntValue AMBIENT_SAMPLES_PER_TICK;\n    public static final ForgeConfigSpec.IntValue AMBIENT_RADIUS;\n    public static final ForgeConfigSpec.DoubleValue AMBIENT_MIN_WIND;\n    public static final ForgeConfigSpec.DoubleValue AMBIENT_DENSITY_MULTIPLIER;\n    public static final ForgeConfigSpec.DoubleValue AMBIENT_WIND_RESPONSE_SCALE;\n    public static final ForgeConfigSpec.DoubleValue AMBIENT_LIFT_MULTIPLIER;\n    public static final ForgeConfigSpec.DoubleValue AMBIENT_SWAY_MULTIPLIER;\n    public static final ForgeConfigSpec.IntValue AMBIENT_LIFETIME_MIN_TICKS;\n    public static final ForgeConfigSpec.IntValue AMBIENT_LIFETIME_MAX_TICKS;\n    public static final ForgeConfigSpec.BooleanValue WIND_STREAKS_ENABLED;\n    public static final ForgeConfigSpec.DoubleValue WIND_STREAKS_DENSITY;\n    public static final ForgeConfigSpec.DoubleValue WIND_STREAKS_MIN_STRENGTH;\n    public static final ForgeConfigSpec.IntValue WIND_STREAKS_MAX_ACTIVE;\n    public static final ForgeConfigSpec.BooleanValue LEAF_PARTICLES_ENABLED;\n    public static final ForgeConfigSpec.DoubleValue LEAF_PARTICLE_DENSITY;\n    public static final ForgeConfigSpec.BooleanValue LEAF_TEXTURE_COLORS;\n    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> LEAF_TYPE_OVERRIDES;\n    public static final ForgeConfigSpec.DoubleValue CONIFER_SPAWN_MULTIPLIER;\n    public static final ForgeConfigSpec.IntValue LEAF_PARTICLE_RADIUS;\n    public static final ForgeConfigSpec.DoubleValue LEAF_PARTICLE_WIND_RESPONSE;\n    public static final ForgeConfigSpec.BooleanValue SEASONAL_PARTICLES_ENABLED;\n    public static final ForgeConfigSpec.DoubleValue SEASONAL_PARTICLES_INTENSITY;\n    public static final ForgeConfigSpec.BooleanValue SEASONAL_SNOW_ENABLED;\n    public static final ForgeConfigSpec.EnumValue<EclipticLeavesSource> ECLIPTIC_LEAVES_SOURCE;\n    public static final ForgeConfigSpec.BooleanValue PRETTY_RAIN_COMPAT;\n    public static final ForgeConfigSpec.BooleanValue PARTICLE_RAIN_COMPAT;\n    public static final ForgeConfigSpec.BooleanValue BIOME_PARTICLE_WEATHER_COMPAT;\n    public static final ForgeConfigSpec.DoubleValue BIOME_PARTICLE_WEATHER_MULTIPLIER;\n    public static final ForgeConfigSpec.BooleanValue SCORCHFUL_DUST_COMPAT;\n    public static final ForgeConfigSpec.DoubleValue SCORCHFUL_DUST_MULTIPLIER;\n    public static final ForgeConfigSpec.BooleanValue ADVANCED_CHIMNEYS_WIND_COMPAT;\n    public static final ForgeConfigSpec.DoubleValue PARTICLE_RAIN_WIND_MULTIPLIER;\n    public static final ForgeConfigSpec.DoubleValue PRETTY_RAIN_WIND_MULTIPLIER;\n    public static final ForgeConfigSpec.EnumValue<FallingLeavesSource> FALLING_LEAVES_SOURCE;\n    public static final ForgeConfigSpec.EnumValue<FallingLeavesPlusSource> FALLING_LEAVES_PLUS_SOURCE;\n    public static final ForgeConfigSpec.BooleanValue FALLING_LEAVES_PLUS_WIND_COMPAT;\n    public static final ForgeConfigSpec.BooleanValue PARTICULAR_FALLING_LEAVES_COMPAT;\n    public static final ForgeConfigSpec.DoubleValue PARTICULAR_LEAF_MIN_DENSITY;\n    public static final ForgeConfigSpec.DoubleValue PARTICULAR_LEAF_MAX_DENSITY;\n    public static final ForgeConfigSpec.DoubleValue PARTICULAR_LEAF_FULL_WIND_STRENGTH;\n    public static final ForgeConfigSpec.BooleanValue WIND_AUDIO_ENABLED;\n    public static final ForgeConfigSpec.DoubleValue WIND_AUDIO_VOLUME;\n    public static final ForgeConfigSpec.BooleanValue WIND_AUDIO_GUSTS;\n    public static final ForgeConfigSpec.BooleanValue WIND_AUDIO_DIRECTIONAL_ENABLED;\n    public static final ForgeConfigSpec.DoubleValue WIND_AUDIO_DIRECTIONAL_VOLUME;\n    public static final ForgeConfigSpec.EnumValue<WindAudioDebugMode> WIND_AUDIO_DEBUG_MODE;\n    public static final ForgeConfigSpec.BooleanValue WIND_AUDIO_ENVIRONMENTAL;\n    public static final ForgeConfigSpec.EnumValue<WindAudioMode> WIND_AUDIO_MODE;\n    public static final ForgeConfigSpec.EnumValue<DynamicSurroundingsWindMode> DYNAMIC_SURROUNDINGS_WIND_MODE;\n    public static final ForgeConfigSpec.EnumValue<AmbiWindMode> AMBI_WIND_MODE;\n    public static final ForgeConfigSpec.BooleanValue REDUCE_WIND_INDOORS;\n    public static final ForgeConfigSpec.DoubleValue SHELTER_EFFECTIVENESS;\n    public static final ForgeConfigSpec.DoubleValue INDOOR_AUDIO_ATTENUATION;\n    public static final ForgeConfigSpec.BooleanValue SHELTER_LOW_COST;\n    public static final ForgeConfigSpec.BooleanValue SWINGING_SIGNS_COMPAT;\n    public static final ForgeConfigSpec.DoubleValue SWINGING_SIGNS_WIND_MULTIPLIER;\n    public static final ForgeConfigSpec.BooleanValue AMENDMENTS_WIND_COMPAT;\n    public static final ForgeConfigSpec.DoubleValue AMENDMENTS_WIND_MULTIPLIER;\n    public static final ForgeConfigSpec.BooleanValue SWINGING_LANTERNS_COMPAT;\n    public static final ForgeConfigSpec.DoubleValue SWINGING_LANTERNS_WIND_MULTIPLIER;\n    public static final ForgeConfigSpec.BooleanValue FWA_WIND_COMPAT;\n    public static final ForgeConfigSpec.BooleanValue CHIMES_WIND_COMPAT;\n    public static final ForgeConfigSpec.DoubleValue CHIMES_ANIMATION_WIND_MULTIPLIER;\n    public static final ForgeConfigSpec.DoubleValue CHIMES_SOUND_WIND_MULTIPLIER;\n    public static final ForgeConfigSpec.BooleanValue SUPPLEMENTARIES_WIND_VANE_COMPAT;\n    public static final ForgeConfigSpec.BooleanValue WINDBLOWN_WIND_COMPAT;\n    public static final ForgeConfigSpec.DoubleValue WINDBLOWN_WIND_MULTIPLIER;\n    public static final ForgeConfigSpec.BooleanValue INTERACTIVE_FOLIAGE_WIND_COMPAT;\n    public static final ForgeConfigSpec.BooleanValue GRASSIER_GRASS_WIND_COMPAT;\n    public static final ForgeConfigSpec.DoubleValue GRASSIER_GRASS_WIND_MULTIPLIER;\n    public static final ForgeConfigSpec.DoubleValue GRASSIER_GRASS_WAVE_SPEED_MULTIPLIER;\n    public static final ForgeConfigSpec.DoubleValue FWA_WIND_IMPACT;\n    public static final ForgeConfigSpec.DoubleValue FWA_CHAIN_INTENSITY;\n    public static final ForgeConfigSpec.DoubleValue FWA_LANTERN_INTENSITY;\n    public static final ForgeConfigSpec.BooleanValue DEBUG_HUD; // Legacy showHud value, retained for config migration.\n    public static final ForgeConfigSpec.EnumValue<DebugHudMode> DEBUG_HUD_MODE;\n    public static final ForgeConfigSpec.BooleanValue SHADER_CLOUD_WIND_ENABLED;\n    public static final ForgeConfigSpec.DoubleValue SHADER_CLOUD_WIND_MULTIPLIER;\n    public static final ForgeConfigSpec.BooleanValue SHADER_BRIDGE_ENABLED;\n    public static final ForgeConfigSpec.BooleanValue SHADER_AUTO_PATCH;\n    public static final ForgeConfigSpec.DoubleValue SHADER_WAVING_MULTIPLIER;\n"
       },
       {
-        "start": 125,
-        "end": 126,
+        "start": 127,
+        "end": 128,
         "text": "        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();\n"
       },
       {
-        "start": 142,
-        "end": 145,
+        "start": 144,
+        "end": 147,
         "text": "                List.of(), o -> o instanceof String s && ResourceLocation.tryParse(s) != null\n"
       },
       {
-        "start": 150,
-        "end": 152,
+        "start": 152,
+        "end": 154,
         "text": "            .defineListAllowEmpty(\"builtinBlacklistExceptions\", List.of(), o -> o instanceof String id && ResourceLocation.tryParse(id) != null);\n"
       },
       {
-        "start": 161,
-        "end": 164,
+        "start": 163,
+        "end": 166,
         "text": "                DEFAULT_PARTICLE_RESPONSES, ClientWindConfig::isResponseEntry\n"
       },
       {
-        "start": 180,
-        "end": 181,
+        "start": 182,
+        "end": 183,
         "text": "            .defineListAllowEmpty(\"blockEmitterOverrides\", List.of(), AmbientEmitterBlocks::validEntry);\n"
       },
       {
-        "start": 275,
-        "end": 277,
+        "start": 277,
+        "end": 279,
         "text": "            .defineListAllowEmpty(\"leafTypeOverrides\", List.of(), LeafParticleTypes::validEntry);\n"
       },
       {
-        "start": 563,
-        "end": 566,
+        "start": 565,
+        "end": 568,
         "text": ""
       },
       {
-        "start": 640,
-        "end": 646,
+        "start": 642,
+        "end": 650,
         "text": ""
       },
       {
-        "start": 651,
-        "end": 652,
+        "start": 655,
+        "end": 656,
         "text": "            .defineListAllowEmpty(\"shelterBlockOverrides\", List.of(), com.macatmovie.livingwind.client.ShelterBlockOverrides::validEntry);\n"
       },
       {
-        "start": 661,
-        "end": 664,
+        "start": 665,
+        "end": 668,
         "text": ""
       }
     ]
@@ -1223,7 +1233,7 @@
   {
     "source": "targets/neoforge-1.21.1/src/main/java/com/macatmovie/livingwind/config/WindConfig.java",
     "output": "com/macatmovie/livingwind/config/WindConfig.java",
-    "sha256": "75b94d65dd5defe603659764a02b3379d92325b0e6af85e50bf94e47bfc160e6",
+    "sha256": "b445dc84b8f11c64090f68d50d4d40cead28191dc047ed67f07e751e840659a8",
     "edits": [
       {
         "start": 6,
@@ -1232,137 +1242,137 @@
       },
       {
         "start": 9,
-        "end": 50,
+        "end": 56,
         "text": "    public static final ForgeConfigSpec SPEC;\n    public static final ForgeConfigSpec.DoubleValue MIN_BASE_STRENGTH;\n    public static final ForgeConfigSpec.DoubleValue MAX_BASE_STRENGTH;\n    public static final ForgeConfigSpec.DoubleValue MAX_EFFECTIVE_STRENGTH;\n    public static final ForgeConfigSpec.DoubleValue GLOBAL_STRENGTH_MULTIPLIER;\n    public static final ForgeConfigSpec.DoubleValue RAIN_STRENGTH_BONUS;\n    public static final ForgeConfigSpec.DoubleValue THUNDER_STRENGTH_BONUS;\n    public static final ForgeConfigSpec.BooleanValue WEATHER_STRENGTH_RANGES_ENABLED;\n    public static final ForgeConfigSpec.DoubleValue CLEAR_WEATHER_MIN_STRENGTH;\n    public static final ForgeConfigSpec.DoubleValue CLEAR_WEATHER_MAX_STRENGTH;\n    public static final ForgeConfigSpec.DoubleValue RAIN_WEATHER_MIN_STRENGTH;\n    public static final ForgeConfigSpec.DoubleValue RAIN_WEATHER_MAX_STRENGTH;\n    public static final ForgeConfigSpec.DoubleValue THUNDER_WEATHER_MIN_STRENGTH;\n    public static final ForgeConfigSpec.DoubleValue THUNDER_WEATHER_MAX_STRENGTH;\n    public static final ForgeConfigSpec.DoubleValue WEATHER_STRENGTH_FLUCTUATION;\n    public static final ForgeConfigSpec.DoubleValue CALM_DAY_CHANCE;\n    public static final ForgeConfigSpec.BooleanValue BREEZY_DAYS_ENABLED;\n    public static final ForgeConfigSpec.DoubleValue BREEZY_DAY_CHANCE;\n    public static final ForgeConfigSpec.DoubleValue WINDY_PERIOD_CHANCE;\n    public static final ForgeConfigSpec.BooleanValue GUST_CLUSTERS_ENABLED;\n    public static final ForgeConfigSpec.DoubleValue GUST_CLUSTER_CHANCE_MULTIPLIER;\n    public static final ForgeConfigSpec.IntValue WINDY_PERIOD_MIN_TICKS;\n    public static final ForgeConfigSpec.IntValue WINDY_PERIOD_MAX_TICKS;\n"
       },
       {
-        "start": 51,
-        "end": 64,
+        "start": 57,
+        "end": 70,
         "text": ""
       },
       {
-        "start": 65,
-        "end": 105,
+        "start": 71,
+        "end": 111,
         "text": ""
       },
       {
-        "start": 106,
-        "end": 108,
+        "start": 112,
+        "end": 114,
         "text": "    public static final ForgeConfigSpec.BooleanValue SEASONAL_WIND_ENABLED;\n    public static final ForgeConfigSpec.DoubleValue SEASONAL_WIND_INTENSITY;\n"
       },
       {
-        "start": 111,
-        "end": 121,
+        "start": 117,
+        "end": 127,
         "text": "    public static final ForgeConfigSpec.EnumValue<NetherWindMode> NETHER_WIND_MODE;\n    public static final ForgeConfigSpec.EnumValue<EndWindMode> END_WIND_MODE;\n    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DIMENSION_BLACKLIST;\n    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DIMENSION_MODES;\n    public static final ForgeConfigSpec.EnumValue<WindDimensionSettings.Mode> DEFAULT_DIMENSION_MODE;\n    public static final ForgeConfigSpec.BooleanValue ALTITUDE_SCALING_ENABLED;\n    public static final ForgeConfigSpec.IntValue ALTITUDE_MIN_Y;\n    public static final ForgeConfigSpec.IntValue ALTITUDE_MAX_Y;\n    public static final ForgeConfigSpec.DoubleValue ALTITUDE_MIN_MULTIPLIER;\n    public static final ForgeConfigSpec.DoubleValue ALTITUDE_MAX_MULTIPLIER;\n"
       },
       {
-        "start": 123,
-        "end": 125,
+        "start": 129,
+        "end": 131,
         "text": "        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();\n        b.comment(\"Core local wind simulation values.\")\n"
       },
       {
-        "start": 137,
-        "end": 138,
+        "start": 143,
+        "end": 144,
         "text": "                \"Final multiplier applied to the whole local wind result.\",\n"
       },
       {
-        "start": 185,
-        "end": 191,
+        "start": 191,
+        "end": 197,
         "text": ""
       },
       {
-        "start": 202,
-        "end": 209,
+        "start": 208,
+        "end": 215,
         "text": ""
       },
       {
-        "start": 267,
-        "end": 269,
+        "start": 273,
+        "end": 275,
         "text": "            .defineListAllowEmpty(\"dimensionBlacklist\", List.<String>of(), entry -> entry instanceof String id && ResourceLocation.tryParse(id) != null);\n"
       },
       {
-        "start": 271,
-        "end": 273,
+        "start": 277,
+        "end": 279,
         "text": "            .defineListAllowEmpty(\"dimensionModes\", List.<String>of(), entry -> WindDimensionSettings.validEntry(entry));\n"
       },
       {
-        "start": 278,
-        "end": 279,
+        "start": 284,
+        "end": 299,
         "text": "        b.comment(\"Optional Serene Seasons / Ecliptic Seasons seasonal atmosphere. Controls local visual wind.\")\n"
       },
       {
-        "start": 289,
-        "end": 299,
+        "start": 309,
+        "end": 319,
         "text": ""
       },
       {
-        "start": 300,
-        "end": 310,
+        "start": 320,
+        "end": 330,
         "text": ""
       },
       {
-        "start": 311,
-        "end": 327,
+        "start": 331,
+        "end": 347,
         "text": ""
       },
       {
-        "start": 328,
-        "end": 338,
+        "start": 348,
+        "end": 358,
         "text": ""
       },
       {
-        "start": 339,
-        "end": 442,
+        "start": 359,
+        "end": 462,
         "text": ""
       },
       {
-        "start": 443,
-        "end": 468,
+        "start": 463,
+        "end": 488,
         "text": ""
       },
       {
-        "start": 469,
-        "end": 494,
+        "start": 489,
+        "end": 514,
         "text": ""
       },
       {
-        "start": 495,
-        "end": 505,
+        "start": 515,
+        "end": 525,
         "text": ""
       },
       {
-        "start": 506,
-        "end": 519,
+        "start": 526,
+        "end": 539,
         "text": ""
       },
       {
-        "start": 520,
-        "end": 530,
+        "start": 540,
+        "end": 550,
         "text": ""
       },
       {
-        "start": 531,
-        "end": 538,
+        "start": 551,
+        "end": 558,
         "text": ""
       },
       {
-        "start": 539,
-        "end": 549,
+        "start": 559,
+        "end": 569,
         "text": ""
       },
       {
-        "start": 550,
-        "end": 560,
+        "start": 570,
+        "end": 580,
         "text": ""
       },
       {
-        "start": 561,
-        "end": 571,
+        "start": 581,
+        "end": 591,
         "text": ""
       },
       {
-        "start": 572,
-        "end": 579,
+        "start": 592,
+        "end": 610,
         "text": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
       }
     ]
@@ -1630,5 +1640,29 @@
   {
     "source": "shared/common/java/com/macatmovie/livingwind/wind/WindSnapshot.java",
     "output": "com/macatmovie/livingwind/wind/WindSnapshot.java"
+  },
+  {
+    "source": "shared/common/java/com/macatmovie/livingwind/client/ParticleSourceCompat.java",
+    "output": "com/macatmovie/livingwind/client/ParticleSourceCompat.java",
+    "sha256": "753c562eac0cd3ad8e62783e17da3fc58897b22d53cc6505ee0df6939766edc8",
+    "edits": []
+  },
+  {
+    "source": "shared/immersive-overlays/java/com/macatmovie/livingwind/client/compat/ImmersiveOverlaysWind.java",
+    "output": "com/macatmovie/livingwind/client/compat/ImmersiveOverlaysWind.java",
+    "sha256": "a0abe771f96159342b828d399a6d9729cefe3b5179d84f7fb504bf2bbf6aa150",
+    "edits": []
+  },
+  {
+    "source": "shared/immersive-overlays/java/com/macatmovie/livingwind/mixin/ImmersiveOverlaysInventoryMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/ImmersiveOverlaysInventoryMixin.java",
+    "sha256": "8ad2428b6d939f8082e245fecb1414704fc55416bd76905eb53e378cafdf2207",
+    "edits": []
+  },
+  {
+    "source": "shared/immersive-overlays/java/com/macatmovie/livingwind/mixin/ImmersiveOverlaysWindMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/ImmersiveOverlaysWindMixin.java",
+    "sha256": "5b75e41b25d37f9926e6ef853e6fd40f96eab8715131ccba9c655720002a5128",
+    "edits": []
   }
 ]

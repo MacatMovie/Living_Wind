@@ -10,6 +10,8 @@ import com.macatmovie.livingwind.client.particle.AmbientPixelParticle;
 import com.macatmovie.livingwind.client.particle.WindStreakParticle;
 import com.macatmovie.livingwind.client.particle.WindLeafParticle;
 import com.macatmovie.livingwind.registry.ModParticles;
+import com.macatmovie.livingwind.client.instrument.PinwheelRenderer;
+import com.macatmovie.livingwind.client.instrument.InstrumentClient;
 import com.macatmovie.livingwind.registry.ModBlockEntities;
 import com.macatmovie.livingwind.client.vane.WindVaneRenderer;
 import com.macatmovie.livingwind.client.windmill.WindmillRenderer;
@@ -36,9 +38,13 @@ public final class LivingWindClient {
             )
         );
         NeoForge.EVENT_BUS.addListener(ClientWindEvents::onClientTick);
+        NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.client.instrument.BalloonRenderer::includeVisibleBunches);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> InstrumentClient.tick(net.minecraft.client.Minecraft.getInstance().gui.screen() != null, message -> net.minecraft.client.Minecraft.getInstance().gui.hud.setOverlayMessage(message, false)));
         NeoForge.EVENT_BUS.addListener(CreateWindmillTooltip::onTooltip);
         modBus.addListener(LivingWindClient::registerParticleProviders);
         modBus.addListener(LivingWindClient::registerBlockEntityRenderers);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent e) -> e.register(LivingWind.id("instrument"), com.macatmovie.livingwind.client.instrument.InstrumentItemRenderer.Unbaked.CODEC));
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent e) -> e.register(LivingWind.id("instrument_frame"), com.macatmovie.livingwind.client.instrument.InstrumentFrameProperty.CODEC));
         modBus.addListener(LivingWindClient::registerClientReloadListeners);
         modBus.addListener(LivingWindClient::registerGuiLayers);
         CosyCrittersCompat.register();
@@ -66,6 +72,11 @@ public final class LivingWindClient {
     private static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.WIND_VANE.get(), WindVaneRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WINDMILL.get(), WindmillRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PINWHEEL.get(), PinwheelRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FLAG.get(), com.macatmovie.livingwind.client.instrument.FlagRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BALLOON_BUNCH.get(), com.macatmovie.livingwind.client.instrument.BalloonRenderer::new);
+        event.registerEntityRenderer(com.macatmovie.livingwind.balloon.BalloonTypes.KITE.get(), com.macatmovie.livingwind.client.instrument.KiteRenderer::new);
+        event.registerEntityRenderer(com.macatmovie.livingwind.balloon.BalloonTypes.LOOSE.get(), com.macatmovie.livingwind.client.instrument.LooseBalloonRenderer::new);
     }
 
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {

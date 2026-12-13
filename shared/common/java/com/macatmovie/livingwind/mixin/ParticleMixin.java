@@ -30,11 +30,11 @@ public abstract class ParticleMixin implements WindParticleAccess {
     @Shadow protected boolean onGround;
 
     @Unique private @Nullable ResourceLocation livingwind$particleType;
-    @Unique private boolean livingwind$skylandsSourceAnchored;
+    @Unique private boolean livingwind$sourceAnchored;
     @Unique private boolean livingwind$scorchfulStormDust;
 
-    @Override public void livingwind$setSkylandsSourceAnchored(boolean anchored) {
-        livingwind$skylandsSourceAnchored = anchored;
+    @Override public void livingwind$setSourceAnchored(boolean anchored) {
+        livingwind$sourceAnchored = anchored;
     }
     @Override public void livingwind$setScorchfulStormDust(boolean value) {
         livingwind$scorchfulStormDust = value;
@@ -42,8 +42,8 @@ public abstract class ParticleMixin implements WindParticleAccess {
     @Override public boolean livingwind$isScorchfulStormDust() {
         return livingwind$scorchfulStormDust;
     }
-    @Override public boolean livingwind$isSkylandsSourceAnchored() {
-        return livingwind$skylandsSourceAnchored;
+    @Override public boolean livingwind$isSourceAnchored() {
+        return livingwind$sourceAnchored;
     }
     @Unique private boolean livingwind$particularLeafSettled;
     @Unique private int livingwind$lastShelteredTick = -1;

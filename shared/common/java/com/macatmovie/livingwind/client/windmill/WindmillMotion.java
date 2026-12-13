@@ -2,6 +2,7 @@ package com.macatmovie.livingwind.client.windmill;
 
 import com.macatmovie.livingwind.block.entity.WindmillBlockEntity;
 import com.macatmovie.livingwind.compat.InstrumentSpatialContext;
+import com.macatmovie.livingwind.client.instrument.InstrumentAnimationClock;
 import com.macatmovie.livingwind.client.ClientWindState;
 import com.macatmovie.livingwind.client.WindShelter;
 import com.macatmovie.livingwind.wind.WindMath;
@@ -11,12 +12,13 @@ import net.minecraft.util.Mth;
 public final class WindmillMotion {
     private WindmillMotion() {}
 
-    public static void update(WindmillBlockEntity mill, double tick) {
+    public static void update(WindmillBlockEntity mill, float partialTick) {
+        double tick = InstrumentAnimationClock.now();
         double previous = mill.getLastRenderTick();
         mill.setLastRenderTick(tick);
-        if (!ClientWindState.hasServerState()) return;
+        if (!ClientWindState.hasServerState() || net.minecraft.client.Minecraft.getInstance().isPaused()) return;
 
-        var frame = InstrumentSpatialContext.at(mill.getLevel(), mill.getBlockPos(), (float) (tick % 1.0));
+        var frame = InstrumentSpatialContext.at(mill.getLevel(), mill.getBlockPos(), partialTick);
         // Counter-rotate the directional head with the parent craft, rather than
         // waiting for its wind spring to catch up to a turning airship.
         if (frame.moving()) {
@@ -48,13 +50,14 @@ public final class WindmillMotion {
                 .75 * Math.sin(tick * .028 + phase) + .25 * Math.sin(tick * .011 + phase * 1.5));
             targetYaw = WindMath.normalizeDegrees(targetYaw + sway);
         }
-        if (!mill.isInitialized() || !Double.isFinite(previous) || tick - previous > 40) {
+        if (!mill.isInitialized()) {
             mill.setInitialized(true);
             mill.setYaw(targetYaw);
             mill.setYawVelocity(0);
             return;
         }
-        float dt = (float)Math.max(0.0, Math.min(2.0, tick - previous));
+        if (InstrumentAnimationClock.discontinuity(previous, tick)) mill.setYawVelocity(0f);
+        float dt = InstrumentAnimationClock.delta(previous, tick);
         if (dt <= 0.0f) return;
 
         // Damped spring for the directional head; no snap, with gentle inertial overshoot.

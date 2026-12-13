@@ -30,6 +30,10 @@ $map = [ordered]@{
     'R' = 'fabric-26.2.x-client'
     'S' = 'neoforge-26.3.x-client'
     'T' = 'fabric-26.3.x-client'
+    'U' = 'neoforge-26.4.x'
+    'V' = 'fabric-26.4.x'
+    'W' = 'neoforge-26.4.x-client'
+    'X' = 'fabric-26.4.x-client'
 }
 
 # Accept A, A,C, A C, or AC. Each letter builds one target.
@@ -38,7 +42,7 @@ $targets = New-Object System.Collections.Generic.List[string]
 $invalid = New-Object System.Collections.Generic.List[string]
 
 foreach ($token in $tokens) {
-    if ($token -notmatch '^[A-T]+$') {
+    if ($token -notmatch '^[A-X]+$') {
         $invalid.Add($token)
         continue
     }
@@ -51,7 +55,7 @@ foreach ($token in $tokens) {
 # Refuse an invalid selection instead of silently building only part of it.
 if ($targets.Count -eq 0 -or $invalid.Count -gt 0) {
     Write-Host ""
-    Write-Host "Choose A through T (multiple letters are allowed)." -ForegroundColor Red
+    Write-Host "Choose A through X (multiple letters are allowed)." -ForegroundColor Red
     if ($invalid.Count -gt 0) {
         Write-Host ("Unknown selection(s): " + ($invalid -join ', ')) -ForegroundColor Red
     }
@@ -112,7 +116,12 @@ Write-Host "============================================================"
 if ($failures.Count -eq 0) {
     Write-Host "ALL SELECTED BUILDS FINISHED SUCCESSFULLY." -ForegroundColor Green
     Write-Host "Built $built target(s)."
-    Write-Host "Finished jars are in: $(Join-Path $Root 'dist')"
+    if ($targets | Where-Object { $_ -notlike '*-client' }) {
+        Write-Host "Full edition jars: $(Join-Path $Root 'dist')"
+    }
+    if ($targets | Where-Object { $_ -like '*-client' }) {
+        Write-Host "Client Edition jars: $(Join-Path $Root 'dist-client-edition')"
+    }
     Write-Host "============================================================"
     exit 0
 }

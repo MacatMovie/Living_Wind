@@ -7,6 +7,13 @@ import net.minecraft.resources.ResourceLocation;
 import com.macatmovie.livingwind.fabric.config.FabricConfigSpec;
 
 public final class WindConfig {
+    public static final FabricConfigSpec.IntValue MOB_LIMIT;
+    public static final FabricConfigSpec.DoubleValue LIFT, MIN_SPEED;
+    public static final FabricConfigSpec.BooleanValue ASCEND, POP_PROJECTILES, PIERCE;
+    public static final FabricConfigSpec.ConfigValue<List<? extends String>> GENTLE;
+    public static final FabricConfigSpec.IntValue BALLOONS_PER_FENCE, POP_HEIGHT;
+    public static final FabricConfigSpec.DoubleValue BALLOON_SPACING;
+    public static final FabricConfigSpec.ConfigValue<List<? extends String>> EXTRA_ANCHORS;
     public static final FabricConfigSpec SPEC;
     public static final FabricConfigSpec.DoubleValue MIN_BASE_STRENGTH;
     public static final FabricConfigSpec.DoubleValue MAX_BASE_STRENGTH;
@@ -479,6 +486,22 @@ public final class WindConfig {
             .translation("livingwind.config.syncIntervalTicks")
             .defineInRange("syncIntervalTicks", 40, 10, 200);
         b.pop();
+        b.push("blocks").push("balloons");
+        MOB_LIMIT = b.defineInRange("balloonsPerMob",32,1,512);
+        LIFT = b.defineInRange("liftPerBalloon",.12,0.0,8.0);
+        ASCEND = b.define("allowMobAscent",true);
+        POP_PROJECTILES = b.define("projectilesPopBalloons",true);
+        PIERCE = b.define("projectilesPierceBalloons",true);
+        MIN_SPEED = b.defineInRange("minimumPopSpeed",.5,0.0,32.0);
+        GENTLE = b.defineListAllowEmpty("projectilePopBlacklist",
+            List.of("minecraft:snowball","minecraft:ender_pearl","minecraft:wind_charge","minecraft:breeze_wind_charge"),
+            WindConfig::validProjectileId);
+        BALLOONS_PER_FENCE = b.defineInRange("balloonsPerFence",12,1,512);
+        POP_HEIGHT = b.defineInRange("releasedBalloonPopY",320,-2048,4096);
+        BALLOON_SPACING = b.defineInRange("balloonSpacing",1.0,.65,2.46);
+        EXTRA_ANCHORS = b.defineListAllowEmpty("additionalBalloonAnchors",List.<String>of(),
+            v -> v instanceof String s && ResourceLocation.tryParse(s)!=null);
+        b.pop().pop();
         SPEC = b.build();
     }
 

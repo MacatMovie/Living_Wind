@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 public final class LivingWindConfigurationSectionScreen extends ConfigurationScreen.ConfigurationSectionScreen {
     // UI-only grouping: keep the existing TOML paths untouched for existing worlds.
     private static final List<String> COMMON_COMPAT = List.of(
-        "fallingLeavesPlus", "theBeyond", "seasonalCompatibility", "createWindmills", "aeronautics", "highSeas", "createAtmospherics", "smallShips", "treasureBalloons", "delightOfFlight", "superbWarfare", "gliderWind", "immersiveAircraft"
+        "fallingLeavesPlus", "theBeyond", "coldSweatWind", "seasonalCompatibility", "createWindmills", "aeronautics", "highSeas", "createAtmospherics", "smallShips", "treasureBalloons", "delightOfFlight", "superbWarfare", "gliderWind", "immersiveAircraft"
     );
     private record SectionInfo(Map<String, Object> specs, Set<? extends Entry> entries, Component title) {}
     private final Map<String, SectionInfo> commonSections = new LinkedHashMap<>();
@@ -74,7 +74,7 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
             var shelter = new java.util.LinkedHashSet<Entry>();
             var blocks = new java.util.LinkedHashSet<Entry>();
             for (Entry entry : subsection.entrySet()) {
-                if (com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(entry.getKey())) blocks.add(entry);
+                if (com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(entry.getKey()) || "windPointerPointsDownwind".equals(entry.getKey()) || "pinwheelRandomTilt".equals(entry.getKey())) blocks.add(entry);
                 else shelter.add(entry);
             }
             weatherBlocks = new SectionInfo(subconfig.valueMap(), blocks, Component.translatable("livingwind.config.section.weatherBlocks"));
@@ -190,7 +190,7 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
         Consumer<Boolean> target
     ) {
         if ("playerDirectionalWind".equals(key) && context.keylist().contains("entityWind")) return null;
-        if (com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(key)) {
+        if (com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(key) || "windPointerPointsDownwind".equals(key)) {
             Button button = Button.builder(Component.literal(com.macatmovie.livingwind.wind.EntityWindPresentation.directionLabel(source.get())), b -> {
                 boolean next = !source.get(); target.accept(next); onChanged(key);
                 b.setMessage(Component.literal(com.macatmovie.livingwind.wind.EntityWindPresentation.directionLabel(next)));
@@ -241,7 +241,7 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
         Supplier<Double> source,
         Consumer<Double> target
     ) {
-        if ((("volume".equals(key) || "directionalWindVolume".equals(key)) && context.keylist().contains("windAudio"))
+        if ("balloonSpacing".equals(key) || (("volume".equals(key) || "directionalWindVolume".equals(key)) && context.keylist().contains("windAudio"))
                 || ("windImpact".equals(key) && context.keylist().contains("fancyWorldAnimations"))
                 || (("forceMultiplier".equals(key) || "ordinaryForceMultiplier".equals(key)) && context.keylist().contains("aeronautics"))
                 || ("windmillInfluence".equals(key) && context.keylist().contains("immersiveEngineering"))
@@ -250,9 +250,12 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
                     || context.keylist().contains("superbWarfare")
                     || context.keylist().contains("createAtmospherics")))
                 || ("strengthFluctuation".equals(key) && context.keylist().contains("weather"))
+                || context.keylist().contains("coldSweatWind")
                 || context.keylist().contains("entityWind")) {
             final boolean percent = "strengthFluctuation".equals(key);
-            final double maxVolume = context.keylist().contains("entityWind") ? (key.endsWith("DirectionalMultiplier") ? 3.0 : 5.0)
+            final double minValue = "balloonSpacing".equals(key) ? .65 : 0;
+            final double maxVolume = "balloonSpacing".equals(key) ? 2.46 : context.keylist().contains("entityWind") ? (key.endsWith("DirectionalMultiplier") ? 3.0 : 5.0)
+                    : context.keylist().contains("coldSweatWind") ? ("maxChillCelsius".equals(key) ? 15.0 : 3.0)
                     : context.keylist().contains("createAtmospherics") ? 3.0 : percent ? 1.0
                     : "windImpact".equals(key) ? 12.0
                     : ("forceMultiplier".equals(key) || "ordinaryForceMultiplier".equals(key) || "windMultiplier".equals(key)
@@ -260,7 +263,7 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
                             && ("clearWeatherMultiplier".equals(key) || "rainMultiplier".equals(key)
                                 || "thunderMultiplier".equals(key)))) ? 5.0 : 3.0;
             double actualInitial = Math.max(0.0, Math.min(maxVolume, source.get()));
-            double initial = actualInitial / maxVolume;
+            double initial = (actualInitial-minValue)/(maxVolume-minValue);
             AbstractSliderButton slider = new AbstractSliderButton(0, 0, 150, 20,
                 Component.literal(percent ? String.format(Locale.ROOT, "%.0f%%", actualInitial * 100.0)
                     : String.format(Locale.ROOT, "%.2f", actualInitial)), initial) {
@@ -268,14 +271,14 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
 
                 @Override
                 protected void updateMessage() {
-                    double actual = Math.round(value * maxVolume * 100.0) / 100.0;
+                    double actual = Math.round((minValue + value * (maxVolume-minValue)) * 100.0) / 100.0;
                     setMessage(Component.literal(percent ? String.format(Locale.ROOT, "%.0f%%", actual * 100.0)
                         : String.format(Locale.ROOT, "%.2f", actual)));
                 }
 
                 @Override
                 protected void applyValue() {
-                    double actual = Math.round(value * maxVolume * 100.0) / 100.0;
+                    double actual = Math.round((minValue + value * (maxVolume-minValue)) * 100.0) / 100.0;
                     if (Double.compare(actual, lastApplied) != 0) {
                         lastApplied = actual;
                         target.accept(actual);

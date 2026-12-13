@@ -21,12 +21,16 @@ public final class LivingWind {
     public static final String MOD_ID = "livingwind";
 
     public LivingWind(IEventBus modBus, ModContainer container) {
+        modBus.addListener(com.macatmovie.livingwind.server.CommonConfigReload::onLoad);
         container.registerConfig(ModConfig.Type.LOCAL, WindConfig.SPEC, "livingwind-common.toml");
         container.registerConfig(ModConfig.Type.CLIENT, ClientWindConfig.SPEC, "livingwind-client.toml");
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        com.macatmovie.livingwind.balloon.BalloonTypes.register(modBus);
+        com.macatmovie.livingwind.registry.ModCreativeTabs.register(modBus);
+        com.macatmovie.livingwind.registry.ModInstrumentRecipes.register(modBus);
         ModBlockEntities.register(modBus);
-        modBus.addListener(com.macatmovie.livingwind.registry.ModCreativeTabs::onBuildCreativeTab);
+
         ModParticles.register(modBus);
         modBus.addListener(WindNetworking::register);
         NeoForge.EVENT_BUS.addListener(ServerWindCommands::register);

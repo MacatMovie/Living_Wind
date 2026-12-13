@@ -1089,7 +1089,7 @@
   {
     "source": "shared/26x/26.3/java/com/macatmovie/livingwind/client/compat/ChimesWindMotion.java",
     "output": "com/macatmovie/livingwind/client/compat/ChimesWindMotion.java",
-    "sha256": "ed4a3db982fd2a60e48f4f589a5c8d7a5c053a4d5a7bfd0ab7079e954d92c125",
+    "sha256": "2c0149aa36b6f84685b2e740495be22213e4ad8c98ccf5e98522188c075bc2a3",
     "edits": [
       {
         "start": 43,
@@ -1220,7 +1220,7 @@
   {
     "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/client/gui/FabricSettingsScreen.java",
     "output": "com/macatmovie/livingwind/client/gui/FabricSettingsScreen.java",
-    "sha256": "e38b68918123ad79810ad2ef82bf775e081011e8240b706fbd71c6b1c3f348d7",
+    "sha256": "188533b3bd1f52008bb19b6bd8216f7c235a01e75717c17fb199e67f5d62e272",
     "edits": [
       {
         "start": 58,
@@ -1233,9 +1233,14 @@
         "text": "        super(Component.literal(\"Living Wind: Client Edition\"));\n"
       },
       {
+        "start": 103,
+        "end": 104,
+        "text": "            } else if (!common && com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(leaf)) {\n"
+      },
+      {
         "start": 180,
         "end": 182,
-        "text": "        if (path.isEmpty()) return \"Living Wind: Client Edition\";\n        if (path.size() == 1) return \"Living Wind: Client Edition \u2014 \" + (\"common\".equals(path.get(0)) ? \"Wind Simulation\" : \"Settings\");\n"
+        "text": "        if (path.isEmpty()) return \"Living Wind: Client Edition\";\n        if (path.size() == 1) return \"Living Wind: Client Edition — \" + (\"common\".equals(path.get(0)) ? \"Wind Simulation\" : \"Settings\");\n"
       },
       {
         "start": 210,
@@ -1246,6 +1251,11 @@
         "start": 218,
         "end": 218,
         "text": "            if (path.equals(List.of(\"client\"))) navigation(\"Wind Simulation\", () -> minecraft.gui.setScreen(new FabricSettingsScreen(this, List.of(\"common\"))), true, \"Local wind strength, weather, events and dimensions\");\n"
+      },
+      {
+        "start": 256,
+        "end": 257,
+        "text": "        if (current instanceof Boolean && com.macatmovie.livingwind.wind.EntityWindPresentation.weatherBlock(setting.path.substring(setting.path.lastIndexOf('.') + 1))) {\n"
       },
       {
         "start": 272,
@@ -1266,6 +1276,11 @@
         "start": 346,
         "end": 347,
         "text": ""
+      },
+      {
+        "start": 391,
+        "end": 392,
+        "text": "        return key.startsWith(\"entityWind.\") || key.endsWith(\"strengthFluctuation\")\n"
       },
       {
         "start": 487,
@@ -1378,26 +1393,26 @@
   {
     "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/config/ClientWindConfig.java",
     "output": "com/macatmovie/livingwind/config/ClientWindConfig.java",
-    "sha256": "4b8179bd1bbd654214e4140f35197ff693b800e7a31c8c63ff3f962f0a5d6c5d",
+    "sha256": "7b8318a0d34f2b0f5fc44f8eaaf520aef30dee524a69b9c2a9ff4481c0828e78",
     "edits": [
       {
         "start": 90,
-        "end": 92,
+        "end": 94,
         "text": "\n"
       },
       {
-        "start": 95,
-        "end": 96,
+        "start": 97,
+        "end": 98,
         "text": "\n"
       },
       {
-        "start": 647,
-        "end": 653,
+        "start": 649,
+        "end": 657,
         "text": "\n"
       },
       {
-        "start": 668,
-        "end": 671,
+        "start": 672,
+        "end": 675,
         "text": "\n"
       }
     ]
@@ -1405,91 +1420,96 @@
   {
     "source": "targets/fabric-26.3.x/src/main/java/com/macatmovie/livingwind/config/WindConfig.java",
     "output": "com/macatmovie/livingwind/config/WindConfig.java",
-    "sha256": "461d448c882142e3c4f1e5dcd7b7829fbf5c1ddbf0c9d6a5c19ef98ad98038b2",
+    "sha256": "f8fa016dc2001447d0629c851bd5d2e6c91240181dca0d118a3df80fc26d3016",
     "edits": [
       {
-        "start": 26,
-        "end": 27,
+        "start": 9,
+        "end": 16,
         "text": ""
       },
       {
         "start": 33,
-        "end": 46,
+        "end": 34,
         "text": ""
       },
       {
-        "start": 47,
+        "start": 40,
         "end": 53,
         "text": ""
       },
       {
         "start": 54,
-        "end": 86,
+        "end": 60,
         "text": ""
       },
       {
-        "start": 105,
-        "end": 106,
+        "start": 61,
+        "end": 93,
+        "text": ""
+      },
+      {
+        "start": 112,
+        "end": 113,
         "text": "        b.comment(\"Core local wind simulation values.\")\n"
       },
       {
-        "start": 118,
-        "end": 119,
+        "start": 125,
+        "end": 126,
         "text": "                \"Final multiplier applied to the whole local wind result.\",\n"
       },
       {
-        "start": 166,
-        "end": 172,
+        "start": 173,
+        "end": 179,
         "text": ""
       },
       {
-        "start": 183,
-        "end": 190,
+        "start": 190,
+        "end": 197,
         "text": ""
       },
       {
-        "start": 259,
-        "end": 260,
+        "start": 266,
+        "end": 267,
         "text": "        b.comment(\"Optional Serene Seasons / Ecliptic Seasons seasonal atmosphere. Controls local visual wind.\")\n"
       },
       {
-        "start": 270,
-        "end": 280,
+        "start": 277,
+        "end": 287,
         "text": ""
       },
       {
-        "start": 281,
-        "end": 384,
+        "start": 288,
+        "end": 391,
         "text": ""
       },
       {
-        "start": 385,
-        "end": 410,
+        "start": 392,
+        "end": 417,
         "text": ""
       },
       {
-        "start": 411,
-        "end": 430,
+        "start": 418,
+        "end": 437,
         "text": ""
       },
       {
-        "start": 431,
-        "end": 441,
+        "start": 438,
+        "end": 448,
         "text": ""
       },
       {
-        "start": 442,
-        "end": 449,
+        "start": 449,
+        "end": 456,
         "text": ""
       },
       {
-        "start": 450,
-        "end": 460,
+        "start": 457,
+        "end": 467,
         "text": ""
       },
       {
-        "start": 461,
-        "end": 468,
+        "start": 468,
+        "end": 492,
         "text": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
       }
     ]
@@ -1773,5 +1793,23 @@
   {
     "source": "shared/26x/26.3/java/com/macatmovie/livingwind/wind/WindSnapshot.java",
     "output": "com/macatmovie/livingwind/wind/WindSnapshot.java"
+  },
+  {
+    "source": "shared/immersive-overlays/java/com/macatmovie/livingwind/client/compat/ImmersiveOverlaysWind.java",
+    "output": "com/macatmovie/livingwind/client/compat/ImmersiveOverlaysWind.java",
+    "sha256": "a0abe771f96159342b828d399a6d9729cefe3b5179d84f7fb504bf2bbf6aa150",
+    "edits": []
+  },
+  {
+    "source": "shared/immersive-overlays/java/com/macatmovie/livingwind/mixin/ImmersiveOverlaysInventoryMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/ImmersiveOverlaysInventoryMixin.java",
+    "sha256": "8ad2428b6d939f8082e245fecb1414704fc55416bd76905eb53e378cafdf2207",
+    "edits": []
+  },
+  {
+    "source": "shared/immersive-overlays/java/com/macatmovie/livingwind/mixin/ImmersiveOverlaysWindMixin.java",
+    "output": "com/macatmovie/livingwind/mixin/ImmersiveOverlaysWindMixin.java",
+    "sha256": "5b75e41b25d37f9926e6ef853e6fd40f96eab8715131ccba9c655720002a5128",
+    "edits": []
   }
 ]

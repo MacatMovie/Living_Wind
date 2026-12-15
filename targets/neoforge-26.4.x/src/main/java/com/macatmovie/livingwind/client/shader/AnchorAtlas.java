@@ -1,10 +1,8 @@
 package com.macatmovie.livingwind.client.shader;
 
-import java.lang.reflect.Method;
 import com.macatmovie.livingwind.config.ClientWindConfig;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
-import java.util.function.IntSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -14,9 +12,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import org.lwjgl.opengl.GL11C;
-import org.lwjgl.opengl.GL15C;
-import org.lwjgl.opengl.GL21C;
 
 /** One render-thread-owned ring of four sections vertically. Each 16x257 tile starts
  * with its absolute section address. Stale tiles never match a different section. */
@@ -51,7 +46,6 @@ public final class AnchorAtlas {
         Column c=columns[index(x,z)];
         if (c!=null && c.known && c.x==x && c.z==z) c.dirty=true;
     }
-    private static int texture;
     private static long lastSample;
     private static boolean registered, warned;
     private static AnchorAtlas cache;
@@ -63,64 +57,16 @@ public final class AnchorAtlas {
     private int sections;
     private static final Direction[] SIDES = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
 
-    // Never claim a fixed texture unit. Only the optional Iris builder owns unit allocation.
-    public static void bind(Object builder) {
-        try {
-            Class<?> type = builder.getClass();
-            String name = "livingWindAnchors";
-            Method has = type.getMethod("hasSampler", String.class);
-            if (!Boolean.TRUE.equals(has.invoke(builder, name))) return;
-            Method add = type.getMethod("addDynamicSampler", IntSupplier.class, String[].class);
-            Object ok = add.invoke(builder, (IntSupplier)AnchorAtlas::id, new String[]{name});
-            if (Boolean.FALSE.equals(ok)) return;
-            registered = true;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
-            if (!warned) System.err.println("[Living Wind] Optional sampler unavailable: " + error);
-            warned = true;
-        }
-    }
+    static void bound() { registered = true; }
+    static void prepareView() { AnchorBridge.allocate(W,H); }
 
     public static double ready() {
         lastSample = System.nanoTime();
-        return registered && texture != 0 && cache != null && cache.world != null ? 1f + cache.elapsed() : 0;
+        return registered && AnchorBridge.allocated() && cache != null && cache.world != null ? 1f + cache.elapsed() : 0;
     }
 
-    private static int id() {
-        if (texture == 0) {
-            texture = GL11C.glGenTextures();
-            write(-1, null);
-        }
-        return texture;
-    }
-
-    // Preserve all unpack state touched by other texture uploaders, including PBO use.
     private static void write(int slot, ByteBuffer data) {
-        int old = GL11C.glGetInteger(GL11C.GL_TEXTURE_BINDING_2D);
-        int row = GL11C.glGetInteger(GL11C.GL_UNPACK_ROW_LENGTH);
-        int sx = GL11C.glGetInteger(GL11C.GL_UNPACK_SKIP_PIXELS);
-        int sy = GL11C.glGetInteger(GL11C.GL_UNPACK_SKIP_ROWS);
-        int pbo = GL11C.glGetInteger(GL21C.GL_PIXEL_UNPACK_BUFFER_BINDING);
-        int target = GL11C.GL_TEXTURE_2D;
-        try {
-            if (pbo != 0) GL15C.glBindBuffer(GL21C.GL_PIXEL_UNPACK_BUFFER, 0);
-            GL11C.glPixelStorei(GL11C.GL_UNPACK_ROW_LENGTH, 0);
-            GL11C.glPixelStorei(GL11C.GL_UNPACK_SKIP_PIXELS, 0);
-            GL11C.glPixelStorei(GL11C.GL_UNPACK_SKIP_ROWS, 0);
-            GL11C.glBindTexture(target, texture);
-            if (slot < 0) {
-                GL11C.glTexParameteri(target, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_NEAREST);
-                GL11C.glTexParameteri(target, GL11C.GL_TEXTURE_MAG_FILTER, GL11C.GL_NEAREST);
-                GL11C.glTexImage2D(target, 0, GL11C.GL_RGBA8, W, H, 0, GL11C.GL_RGBA,
-                        GL11C.GL_UNSIGNED_BYTE, ByteBuffer.allocateDirect(W*H*4));
-            } else GL11C.glTexSubImage2D(target, 0, (slot%(side*side))*16, (slot/(side*side))*257,
-                    16, 257, GL11C.GL_RGBA, GL11C.GL_UNSIGNED_BYTE, data);
-        } finally {
-            GL11C.glBindTexture(target, old);
-            GL11C.glPixelStorei(GL11C.GL_UNPACK_ROW_LENGTH, row);
-            GL11C.glPixelStorei(GL11C.GL_UNPACK_SKIP_PIXELS, sx);
-            GL11C.glPixelStorei(GL11C.GL_UNPACK_SKIP_ROWS, sy);
-            if (pbo != 0) GL15C.glBindBuffer(GL21C.GL_PIXEL_UNPACK_BUFFER, pbo);
-        }
+        AnchorBridge.upload(W,H,side,slot,data);
     }
 
     public static void tick() {
@@ -129,23 +75,32 @@ public final class AnchorAtlas {
         if (mc.level == null || System.nanoTime() - lastSample > 3000000000L) {
             if (cache != null) {
                 cache = null;
-                if (texture != 0) write(-1, null);
+                // ready() stays zero until the next tick initializes a fresh cache.
             }
             lastSample = 0;
             return;
         }
-        if (!registered || texture == 0) {
+        if (!registered || !AnchorBridge.allocated()) {
             if (!warned) System.err.println("[Living Wind] Shader requested anchors but no texture bound. Using fallback.");
             warned = true;
             return;
         }
+        try {
+            updateActive(mc);
+        } catch (RuntimeException | LinkageError failure) {
+            cache = null;
+            registered = false;
+            AnchorBridge.fail(failure);
+        }
+    }
+
+    private static void updateActive(Minecraft mc) {
         int requested=ClientWindConfig.SPATIAL_DISTANCE.get().blocks / 8;
         int transition=ClientWindConfig.SPATIAL_FADE.get();
         if (cache == null || cache.world != mc.level || side!=requested || cache.fade!=transition) {
-            boolean reset=cache!=null || side!=requested;
             side=requested;
             W=16*side*side;
-            if (reset) write(-1,null);
+            write(-1,null);
             cache = new AnchorAtlas();
             cache.world = mc.level;
             cache.fade=transition;

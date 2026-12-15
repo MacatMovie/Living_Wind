@@ -49,7 +49,6 @@
     "IrisCommonUniformsMixin",
     "AnchorSamplerMixin",
     "AnchorUpdatesMixin",
-    "OculusAnchorSamplerMixin",
     "IrisIncludeGraphShaderMixin",
     "EuphoriaUniformsMixin",
     "ImmersiveOverlaysInventoryMixin",

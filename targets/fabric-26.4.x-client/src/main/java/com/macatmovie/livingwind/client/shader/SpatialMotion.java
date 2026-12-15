@@ -97,6 +97,7 @@ public final class SpatialMotion {
         """;
 
     public static String apply(String source, EuphoriaMaterials.Settings settings, boolean match) {
+        if (!AnchorBridge.supported()) return source;
         if (!source.contains("LW_EP_EXTRA_MATERIALS") || source.contains("LW_ANCHORS_RUNTIME")) return source;
         String marker = "bool DoWave_MCWIND(inout vec3 playerPos, vec3 worldPos, int mat)";
         if (!source.contains(marker)) return source;

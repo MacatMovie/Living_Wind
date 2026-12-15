@@ -139,6 +139,13 @@ public final class BalloonRenderer implements BlockEntityRenderer<BalloonBunchEn
         }
     }
 
+    static Vec3 confettiCenter(Object anchor, int index, Vec3 fallback) {
+        Breeze breeze = breezes.get(anchor);
+        if (breeze == null || breeze.renderedTie == null || index < 0 || index >= breeze.renderedColors.length
+                || Minecraft.getInstance().level.getGameTime() - breeze.renderedTick > 4) return fallback;
+        return burstCenter(breeze, index);
+    }
+
     private static Vec3 burstCenter(Breeze breeze, int index) {
         var motion = breeze.motion;
         var bob = motion.bob(index);

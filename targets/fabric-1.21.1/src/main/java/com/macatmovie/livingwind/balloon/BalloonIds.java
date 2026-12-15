@@ -23,13 +23,19 @@ public final class BalloonIds {
     // Reassign only on removal. Start with unchanged slots and relax pairs to
     // minimize total squared travel, including transitions between inner layers.
     public static int[] without(int[] packed, int removed) {
+        return without(packed, removed, null);
+    }
+
+    public static int[] without(int[] packed, int removed, Object owner) {
         int count = packed.length - 1;
+        int[] sources = owner != null && ConfettiData.pockets(owner) != null ? new int[count] : null;
         int[] next = Arrays.copyOf(packed, count);
-        if (count == 0) return next;
+        if (count == 0 && sources == null) return next;
         BalloonLayout[] from = new BalloonLayout[count], to = new BalloonLayout[count];
         for (int i = 0; i < count; i++) {
             int source = i == removed ? count : i;
             next[i] = packed[source];
+            if (sources != null) sources[i] = source;
             from[i] = BalloonLayout.slot(count + 1, source, 0, 0, 1);
             to[i] = BalloonLayout.slot(count, i, 0, 0, 1);
         }
@@ -47,11 +53,17 @@ public final class BalloonIds {
                     int color = next[i];
                     next[i] = next[k];
                     next[k] = color;
+                    if (sources != null) {
+                        int old = sources[i];
+                        sources[i] = sources[k];
+                        sources[k] = old;
+                    }
                     changed = true;
                 }
             }
             if (!changed) break;
         }
+        if (sources != null) ConfettiData.remap(owner, sources);
         return next;
     }
     public static int hitToken(int[] colors, int slot) {

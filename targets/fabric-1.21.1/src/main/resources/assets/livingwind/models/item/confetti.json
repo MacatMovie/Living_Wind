@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [{"predicate":{"livingwind:mixed":1.0},"model":"livingwind:item/mixed_confetti"}],
+  "textures": {
+    "layer0": "livingwind:item/confetti"
+  }
+}

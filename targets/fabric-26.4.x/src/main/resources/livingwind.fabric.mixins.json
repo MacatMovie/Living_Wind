@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "InstrumentCraftingMixin",
+    "ConfettiCraftingMixin",
     "EntityWindMovementMixin",
     "IcyHorseGliderWindMixin",
     "FlagUntieMixin",
@@ -55,10 +56,14 @@
     "Chimes26AmbientMixin",
     "Chimes26BellAmbientMixin",
     "IrisCommonUniformsMixin",
+    "AnchorSamplerMixin",
+    "AnchorUpdatesMixin",
     "IrisIncludeGraphShaderMixin",
     "EuphoriaUniformsMixin",
     "ImmersiveOverlaysInventoryMixin",
-    "ImmersiveOverlaysWindMixin"
+    "ImmersiveOverlaysWindMixin",
+    "PhysicsWeatherMixin",
+    "ElytraPhysicsWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -18,6 +18,7 @@ public final class ClientWindEvents {
     private ClientWindEvents() {}
 
     public static void onClientTick(ClientTickEvent.Post event) {
+        com.macatmovie.livingwind.client.shader.AnchorAtlas.tick();
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         Player player = mc.player;

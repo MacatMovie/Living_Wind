@@ -38,12 +38,18 @@
     "AmbiWindSoundMixin",
     "SupplementariesWindVaneMixin",
     "IrisCommonUniformsMixin",
+    "AnchorSamplerMixin",
+    "AnchorUpdatesMixin",
+    "OculusAnchorSamplerMixin",
     "IrisIncludeGraphShaderMixin",
     "EuphoriaUniformsMixin",
     "OculusCommonUniformsMixin",
     "OculusIncludeGraphShaderMixin",
     "ImmersiveOverlaysInventoryMixin",
-    "ImmersiveOverlaysWindMixin"
+    "ImmersiveOverlaysWindMixin",
+    "PhysicsWeatherMixin",
+    "ElytraPhysicsWindMixin",
+    "WeatherGlassWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 public final class LivingWindConfigurationSectionScreen extends ConfigurationScreen.ConfigurationSectionScreen {
     // UI-only grouping: keep the existing TOML paths untouched for existing worlds.
     private static final List<String> COMMON_COMPAT = List.of(
-        "fallingLeavesPlus", "theBeyond", "coldSweatWind", "seasonalCompatibility", "createWindmills", "aeronautics", "highSeas", "createAtmospherics", "smallShips", "treasureBalloons", "delightOfFlight", "superbWarfare", "gliderWind", "immersiveAircraft", "mekanismWind", "immersiveEngineering"
+        "fallingLeavesPlus", "theBeyond", "coldSweatWind", "seasonalCompatibility", "createWindmills", "aeronautics", "highSeas", "createAtmospherics", "smallShips", "treasureBalloons", "delightOfFlight", "superbWarfare", "immersiveVehicles", "gliderWind", "immersiveAircraft", "mekanismWind", "immersiveEngineering"
     );
     private record SectionInfo(Map<String, Object> specs, Set<? extends Entry> entries, Component title) {}
     private final Map<String, SectionInfo> commonSections = new LinkedHashMap<>();
@@ -234,6 +234,41 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
     }
 
     @Override
+    protected Element createIntegerValue(String key, ModConfigSpec.ValueSpec spec,
+            Supplier<Integer> source, Consumer<Integer> target) {
+        if (context.keylist().contains("windLeaves") &&
+                ("radius".equals(key) || "petalRadius".equals(key) || "grassRadius".equals(key))) {
+            return foliageSlider(key, source.get(), 8, 48, true, v -> target.accept((int)Math.round(v)));
+        }
+        return super.createIntegerValue(key, spec, source, target);
+    }
+
+    private Element foliageSlider(String key, double initial, double low, double high,
+                                  boolean whole, Consumer<Double> commit) {
+        AbstractSliderButton slider = new AbstractSliderButton(0, 0, 150, 20,
+                Component.literal(whole ? Integer.toString((int)initial) : String.format(Locale.ROOT, "%.2f", initial)),
+                (initial - low) / (high - low)) {
+            private double last = initial;
+            private double selected() {
+                double n = low + value * (high - low);
+                return whole ? Math.round(n) : Math.round(n * 100.0) / 100.0;
+            }
+            @Override protected void updateMessage() {
+                setMessage(Component.literal(whole ? Integer.toString((int)selected())
+                        : String.format(Locale.ROOT, "%.2f", selected())));
+            }
+            @Override protected void applyValue() {
+                if (last != selected()) {
+                    last = selected();
+                    commit.accept(last);
+                    LivingWindConfigurationSectionScreen.this.onChanged(key);
+                }
+            }
+        };
+        return new Element(getTranslationComponent(key), shortTooltip(key, null), slider, false);
+    }
+
+    @Override
     @Nullable
     protected Element createDoubleValue(
         String key,
@@ -241,7 +276,12 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
         Supplier<Double> source,
         Consumer<Double> target
     ) {
+        if (context.keylist().contains("windLeaves") &&
+                ("leafSize".equals(key) || "petalSize".equals(key) || "grassSize".equals(key))) {
+            return foliageSlider(key, source.get(), .25, 3.0, false, target);
+        }
         if ("balloonSpacing".equals(key) || (("volume".equals(key) || "directionalWindVolume".equals(key)) && context.keylist().contains("windAudio"))
+                || context.keylist().contains("euphoriaMotion")
                 || ("windImpact".equals(key) && context.keylist().contains("fancyWorldAnimations"))
                 || (("forceMultiplier".equals(key) || "ordinaryForceMultiplier".equals(key)) && context.keylist().contains("aeronautics"))
                 || ("windmillInfluence".equals(key) && context.keylist().contains("immersiveEngineering"))

@@ -14,6 +14,32 @@ public final class LivingWindCommonCompatibilityScreen extends Screen {
     private final List<String> sectionKeys;
     private final BiConsumer<String, Screen> openSection;
     private int scroll;
+    private int grab = -1;
+    private int rows() { return Math.max(1,(height-100)/26); }
+    private int track() { return rows()*26-6; }
+    private int thumb() { return Math.max(12,track()*rows()/Math.max(1,sectionKeys.size())); }
+    private int topY() { return 46+scroll*(track()-thumb())/Math.max(1,sectionKeys.size()-rows()); }
+    private int barX() { return Math.min(width-12,width/2+146); }
+    private void seek(double y) {
+        int max=sectionKeys.size()-rows();
+        int n=Math.max(0,Math.min(max,(int)Math.round((y-46-grab)*max/Math.max(1,track()-thumb()))));
+        if (n!=scroll) { scroll=n; init(); }
+    }
+    @Override public boolean mouseClicked(double x,double y,int b) {
+        if (b==0 && sectionKeys.size()>rows() && x>=barX()-2 && x<=barX()+8 && y>=46 && y<=46+track()) {
+            grab=y>=topY() && y<topY()+thumb() ? (int)y-topY() : thumb()/2;
+            seek(y); return true;
+        }
+        return super.mouseClicked(x,y,b);
+    }
+    @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy) {
+        if (grab>=0 && b==0) { seek(y); return true; }
+        return super.mouseDragged(x,y,b,dx,dy);
+    }
+    @Override public boolean mouseReleased(double x,double y,int b) {
+        if (grab>=0 && b==0) { grab=-1; return true; }
+        return super.mouseReleased(x,y,b);
+    }
 
     public LivingWindCommonCompatibilityScreen(Screen parent, List<String> sectionKeys,
             BiConsumer<String, Screen> openSection) {
@@ -39,7 +65,7 @@ public final class LivingWindCommonCompatibilityScreen extends Screen {
             // Labels on the left, action button on the right.
             int y = top + (i - scroll) * 26;
             addRenderableWidget(Button.builder(Component.translatable("livingwind.config.configure"), b ->
-                openSection.accept(key, this)).bounds(width / 2 + 15, y, Math.min(125, Math.max(60, width / 2 - 22)), 20)
+                openSection.accept(key, this)).bounds(width / 2 + 15, y, Math.min(125, Math.max(60, width / 2 - 34)), 20)
                 .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("livingwind.config.section." + key))).build());
         }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
@@ -61,6 +87,11 @@ public final class LivingWindCommonCompatibilityScreen extends Screen {
         // Screen.render handles vanilla blur/dim before drawing its buttons. Draw
         // our custom labels afterward so they are not blurred with the background.
         super.render(g, mouseX, mouseY, partialTick);
+        if (sectionKeys.size()>rows()) {
+            int x=barX(),y=topY();
+            g.fill(x,46,x+6,46+track(),0xff101010);
+            g.fill(x,y,x+6,y+thumb(),grab>=0 ? 0xffffffff : 0xffbbbbbb);
+        }
         g.drawCenteredString(font, title, width / 2, 17, 0xFFFFFF);
         int visible = Math.max(1, (height - 100) / 26);
         int end = Math.min(sectionKeys.size(), scroll + visible);

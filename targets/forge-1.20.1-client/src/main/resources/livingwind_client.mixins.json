@@ -12,6 +12,9 @@
     "OfficialParticleRainSnowWindMixin",
     "OfficialParticleRainDataAccess",
     "EuphoriaAutoShaderMixin",
+    "AnchorSamplerMixin",
+    "AnchorUpdatesMixin",
+    "OculusAnchorSamplerMixin",
     "IrisIncludeGraphShaderMixin",
     "OculusIncludeGraphShaderMixin",
     "EuphoriaUniformsMixin",
@@ -47,7 +50,10 @@
     "ChimesAmethystAmbientMixin",
     "ChimesGlassAmbientMixin",
     "ImmersiveOverlaysInventoryMixin",
-    "ImmersiveOverlaysWindMixin"
+    "ImmersiveOverlaysWindMixin",
+    "PhysicsWeatherMixin",
+    "ElytraPhysicsWindMixin",
+    "WeatherGlassWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -25,6 +25,7 @@ public final class LivingWind {
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientWindConfig.SPEC, "livingwind-client.toml");
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) -> { event.enqueueWork(com.macatmovie.livingwind.item.ConfettiItem::setup); });
         com.macatmovie.livingwind.balloon.BalloonTypes.register(modBus);
         com.macatmovie.livingwind.registry.ModCreativeTabs.register(modBus);
         com.macatmovie.livingwind.registry.ModInstrumentRecipes.register(modBus);

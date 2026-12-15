@@ -40,6 +40,7 @@ import org.lwjgl.glfw.GLFW;
 
 public final class LivingWindClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
+        net.minecraft.client.renderer.item.ItemProperties.register(ModItems.CONFETTI.get(),LivingWind.id("mixed"),(stack,level,owner,seed)->com.macatmovie.livingwind.item.ConfettiItem.mixed(stack)?1F:0F);
         net.minecraft.client.renderer.item.ItemProperties.register(ModItems.KITE.get(),LivingWind.id("kite_out"),
             (stack,level,owner,seed)->com.macatmovie.livingwind.kite.KiteItem.link(stack)==null ? 0F : 1F);
         com.macatmovie.livingwind.client.shader.LivingWindShaderBridge.setGameDirectory(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir());
@@ -68,6 +69,7 @@ public final class LivingWindClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, index) -> 0xFF000000 | com.macatmovie.livingwind.flag.FlagItem.color(stack), ModItems.FLAG.get());
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(com.macatmovie.livingwind.kite.KiteItem::tint,ModItems.KITE.get());
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack,index)->index==0 ? 0xff000000 | com.macatmovie.livingwind.item.BalloonItem.color(stack) : -1,ModItems.BALLOON.get());
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack,index)->index==0 ? 0xff000000 | com.macatmovie.livingwind.item.ConfettiItem.color(stack) : -1,ModItems.CONFETTI.get());
         BlockEntityRendererRegistry.register(ModBlockEntities.FLAG.get(), com.macatmovie.livingwind.client.instrument.FlagRenderer::new);
         BlockEntityRendererRegistry.register(ModBlockEntities.BALLOON_BUNCH.get(), com.macatmovie.livingwind.client.instrument.BalloonRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.macatmovie.livingwind.registry.KiteTypes.KITE.get(), com.macatmovie.livingwind.client.instrument.KiteRenderer::new);

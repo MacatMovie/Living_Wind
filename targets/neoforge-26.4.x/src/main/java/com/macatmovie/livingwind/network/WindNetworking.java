@@ -1,4 +1,5 @@
 package com.macatmovie.livingwind.network;
+import com.macatmovie.livingwind.balloon.ConfettiBurst;
 import com.macatmovie.livingwind.balloon.BalloonStrike;
 
 import com.macatmovie.livingwind.client.ClientWindState;
@@ -22,6 +23,8 @@ public final class WindNetworking {
         registrar.playToServer(BalloonStrike.TYPE,BalloonStrike.CODEC,(hit,ctx)->ctx.enqueueWork(()->BalloonStrike.handle(hit,(ServerPlayer)ctx.player())));
         registrar.playToClient(BalloonBurst.TYPE, BalloonBurst.CODEC,
             (burst,ctx) -> com.macatmovie.livingwind.client.instrument.BalloonRenderer.burst(burst));
+        registrar.playToClient(ConfettiBurst.TYPE, ConfettiBurst.CODEC,
+            (burst,ctx) -> com.macatmovie.livingwind.client.instrument.ConfettiParticle.emit(burst));
         registrar.playToClient(TetherRules.TYPE,TetherRules.CODEC,(rules,ctx)->TetherSettings.accept(rules));
         registrar.playToClient(
             WindSyncPayload.TYPE,

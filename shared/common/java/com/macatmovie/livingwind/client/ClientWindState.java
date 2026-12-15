@@ -287,4 +287,12 @@ public final class ClientWindState {
     public static float altitudeWindZ() { return WindMath.windZ(altitudeStrength(), currentDirection); }
     public static float localWindX() { return WindMath.windX(localStrength(), currentDirection); }
     public static float localWindZ() { return WindMath.windZ(localStrength(), currentDirection); }
+
+    private static java.util.function.BooleanSupplier supplementariesDownwind = () -> true;
+    public static void setSupplementariesDirection(java.util.function.BooleanSupplier downwind) {
+        supplementariesDownwind = downwind;
+    }
+    public static float supplementariesBearing() {
+        return directionDegrees() + (supplementariesDownwind.getAsBoolean() ? 0f : 180f);
+    }
 }

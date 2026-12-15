@@ -40,10 +40,10 @@ public final class FabricSettingsScreen extends Screen {
     // persisted JSON paths, but show them under Compatibility in both UIs.
     private static final List<String> LEGACY_CLIENT_COMPAT_ROOTS = List.of(
         "fancyWorldAnimations", "chimes", "swingingSigns", "swingingLanterns",
-        "windblown", "interactiveFoliage", "supplementaries", "shaderBridge");
+        "windblown", "interactiveFoliage", "physicsMod", "elytraPhysics", "weatherGlass", "supplementaries", "shaderBridge");
     private static final List<String> CLIENT_COMPAT_ORDER = List.of(
         "seasonalCompatibility", "prettyRain", "particleRain", "biomeParticleWeather", "scorchful", "particular",
-        "advancedChimneys", "supplementaries", "swingingSigns", "swingingLanterns",
+        "advancedChimneys", "physicsMod", "elytraPhysics", "weatherGlass", "supplementaries", "swingingSigns", "swingingLanterns",
         "chimes", "fancyWorldAnimations", "windblown", "interactiveFoliage", "grassierGrass", "shaderBridge");
 
     private final Screen parent;
@@ -387,6 +387,11 @@ public final class FabricSettingsScreen extends Screen {
     }
 
     private static boolean isSlider(FabricConfigSpec.ConfigValue<?> entry) {
+        if (entry.path.startsWith("windLeaves.") && switch (entry.path) {
+            case "windLeaves.radius", "windLeaves.petalRadius", "windLeaves.grassRadius",
+                 "windLeaves.leafSize", "windLeaves.petalSize", "windLeaves.grassSize" -> true;
+            default -> false;
+        }) return true;
         String key = entry.path;
         return key.equals("blocks.balloons.balloonSpacing") || key.startsWith("entityWind.") || key.endsWith("strengthFluctuation")
             || key.endsWith("windImpact")
@@ -426,12 +431,19 @@ public final class FabricSettingsScreen extends Screen {
         }
         private double actual() { return Math.round((min + (max - min) * value) * 100.0) / 100.0; }
         @Override protected void updateMessage() {
+            if (setting instanceof FabricConfigSpec.IntValue) {
+                setMessage(Component.literal(Long.toString(Math.round(actual()))));
+                return;
+            }
             setMessage(Component.literal(percent ? String.format(Locale.ROOT, "%.0f%%", actual() * 100.0)
                 : String.format(Locale.ROOT, "%.2f", actual())));
         }
         @Override protected void applyValue() {
             double n = actual();
-            if (setting.accepts(n)) preview(setting, n);
+            if (setting instanceof FabricConfigSpec.IntValue) {
+                int blocks = (int)Math.round(n);
+                if (setting.accepts(blocks)) preview(setting, blocks);
+            } else if (setting.accepts(n)) preview(setting, n);
             updateMessage();
             updateResetButtons();
         }

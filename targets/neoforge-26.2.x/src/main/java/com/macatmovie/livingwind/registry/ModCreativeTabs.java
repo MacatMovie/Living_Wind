@@ -26,6 +26,10 @@ public final class ModCreativeTabs {
             output.accept(ModItems.ANEMOMETER.get());
             output.accept(pinwheel());
             output.accept(ModItems.BALLOON.get());
+            output.accept(new net.minecraft.world.item.ItemStack(ModItems.CONFETTI.get()));
+            var paperMix=new net.minecraft.world.item.ItemStack(ModItems.CONFETTI.get());
+            com.macatmovie.livingwind.balloon.ConfettiData.write(paperMix,new int[]{0x05FF425B,0xFFCF34,0x45E6BC,0x52ACFF,0xD584FF});
+            output.accept(paperMix);
             output.accept(ModItems.KITE.get());
             output.accept(ModItems.FLAG.get());
         }).build());}

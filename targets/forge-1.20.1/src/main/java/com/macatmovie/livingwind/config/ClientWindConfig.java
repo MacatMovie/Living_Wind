@@ -44,12 +44,24 @@ public final class ClientWindConfig {
     public static final ForgeConfigSpec.DoubleValue WIND_STREAKS_DENSITY;
     public static final ForgeConfigSpec.DoubleValue WIND_STREAKS_MIN_STRENGTH;
     public static final ForgeConfigSpec.IntValue WIND_STREAKS_MAX_ACTIVE;
+    public enum FoliageResolution { DEFAULT_8X8, VANILLA_6X6, ORIGINAL_16X16 }
+    public static final ForgeConfigSpec.EnumValue<FoliageResolution> FOLIAGE_RESOLUTION;
+    public static final ForgeConfigSpec.BooleanValue PIXEL_PETALS;
+    public static final ForgeConfigSpec.BooleanValue WEATHER_GLASS;
+    public static final ForgeConfigSpec.DoubleValue WEATHER_GLASS_SCALE;
+    public static final ForgeConfigSpec.BooleanValue ELYTRA_PHYSICS;
+    public static final ForgeConfigSpec.DoubleValue ELYTRA_PHYSICS_SCALE;
+    public static final ForgeConfigSpec.BooleanValue PHYSICS_MOD_ENABLED;
+    public static final ForgeConfigSpec.DoubleValue PHYSICS_MOD_STRENGTH;
+    public static final ForgeConfigSpec.BooleanValue PHYSICS_MOD_TURBULENCE;
     public static final ForgeConfigSpec.BooleanValue LEAF_PARTICLES_ENABLED;
     public static final ForgeConfigSpec.DoubleValue LEAF_PARTICLE_DENSITY;
     public static final ForgeConfigSpec.BooleanValue LEAF_TEXTURE_COLORS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> LEAF_TYPE_OVERRIDES;
     public static final ForgeConfigSpec.DoubleValue CONIFER_SPAWN_MULTIPLIER;
     public static final ForgeConfigSpec.IntValue LEAF_PARTICLE_RADIUS;
+    public static final ForgeConfigSpec.IntValue PETAL_RADIUS, GRASS_RADIUS;
+    public static final ForgeConfigSpec.DoubleValue LEAF_SIZE, PETAL_SIZE, GRASS_SIZE;
     public static final ForgeConfigSpec.DoubleValue LEAF_PARTICLE_WIND_RESPONSE;
     public static final ForgeConfigSpec.BooleanValue SEASONAL_PARTICLES_ENABLED;
     public static final ForgeConfigSpec.DoubleValue SEASONAL_PARTICLES_INTENSITY;
@@ -96,7 +108,7 @@ public final class ClientWindConfig {
     public static final ForgeConfigSpec.DoubleValue CHIMES_ANIMATION_WIND_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue CHIMES_SOUND_WIND_MULTIPLIER;
     public static final ForgeConfigSpec.BooleanValue SUPPLEMENTARIES_WIND_VANE_COMPAT;
-    public static final ForgeConfigSpec.BooleanValue WINDBLOWN_WIND_COMPAT;
+    public static final ForgeConfigSpec.BooleanValue WINDBLOWN_WIND_COMPAT, WINDBLOWN_WATER_WAVES;
     public static final ForgeConfigSpec.DoubleValue WINDBLOWN_WIND_MULTIPLIER;
     public static final ForgeConfigSpec.BooleanValue INTERACTIVE_FOLIAGE_WIND_COMPAT;
     public static final ForgeConfigSpec.BooleanValue GRASSIER_GRASS_WIND_COMPAT;
@@ -109,6 +121,34 @@ public final class ClientWindConfig {
     public static final ForgeConfigSpec.DoubleValue SHADER_CLOUD_WIND_MULTIPLIER;
     public static final ForgeConfigSpec.BooleanValue SHADER_BRIDGE_ENABLED;
     public static final ForgeConfigSpec.BooleanValue SHADER_AUTO_PATCH;
+    public static final ForgeConfigSpec.DoubleValue EP_FOLIAGE;
+    public static final ForgeConfigSpec.DoubleValue EP_LEAVES;
+    public static final ForgeConfigSpec.DoubleValue EP_VINES;
+    public static final ForgeConfigSpec.DoubleValue EP_FIRE;
+    public static final ForgeConfigSpec.DoubleValue EP_LILIES;
+    public static final ForgeConfigSpec.DoubleValue EP_STALKS;
+    public enum SpatialDistance {
+        SHORT_16(16), MEDIUM_32(32), HIGH_48(48), FAR_64(64), ULTRA_96(96);
+        public final int blocks;
+        SpatialDistance(int blocks) { this.blocks=blocks; }
+    }
+    public enum SpatialBudget {
+        LOW(2,350), BALANCED(4,600), FAST(8,1000);
+        public final int sections, micros;
+        SpatialBudget(int sections,int micros) { this.sections=sections; this.micros=micros; }
+    }
+    public static final ForgeConfigSpec.EnumValue<SpatialDistance> SPATIAL_DISTANCE;
+    public static final ForgeConfigSpec.EnumValue<SpatialBudget> SPATIAL_BUDGET;
+    public static final ForgeConfigSpec.IntValue SPATIAL_FADE;
+    public static final ForgeConfigSpec.BooleanValue SPATIAL_TRAVEL;
+    public enum EpSpatialMode { SPATIAL, LEGACY, OFF }
+    public static final ForgeConfigSpec.EnumValue<EpSpatialMode> EP_SPATIAL_MODE;
+    public enum EpLanternMode { AUTOMATIC, ENABLED, DISABLED }
+    public static final ForgeConfigSpec.EnumValue<EpLanternMode> EP_LANTERN_MODE;
+    public static final ForgeConfigSpec.BooleanValue EP_MATCH_WALL_VINES;
+    public static final ForgeConfigSpec.DoubleValue EP_LANTERNS;
+    public static final ForgeConfigSpec.DoubleValue EP_WEATHER;
+    public static final ForgeConfigSpec.BooleanValue EXTENDED_EUPHORIA;
     public static final ForgeConfigSpec.DoubleValue SHADER_WAVING_MULTIPLIER;
     public static final ForgeConfigSpec.BooleanValue DEBUG_HUD; // Legacy showHud value, retained for config migration.
     public static final ForgeConfigSpec.EnumValue<DebugHudMode> DEBUG_HUD_MODE;
@@ -246,6 +286,10 @@ public final class ClientWindConfig {
         b.comment("Canopy-born, visibly tumbling native Minecraft leaf particles.")
             .translation("livingwind.config.section.windLeaves")
             .push("windLeaves");
+        FOLIAGE_RESOLUTION = b.comment("Particle textures for newly spawned leaves, needles, grass and petals.")
+            .translation("livingwind.config.foliageResolution").defineEnum("foliageResolution", FoliageResolution.DEFAULT_8X8);
+        PIXEL_PETALS = b.comment("Replace flower petals with small colored pixels.")
+            .translation("livingwind.config.pixelPetals").define("pixelPetals", false);
         LEAF_PARTICLES_ENABLED = b.comment("Generate native, tumbling leaves/petals/grass blades from exposed foliage and plants, independently of the tiny ambient particles.")
             .translation("livingwind.config.windLeavesEnabled")
             .define("enabled", true);
@@ -272,9 +316,19 @@ public final class ClientWindConfig {
             )
             .translation("livingwind.config.windLeavesConiferDensity")
             .defineInRange("coniferSpawnMultiplier", 0.85, 0.0, 1.0);
-        LEAF_PARTICLE_RADIUS = b.comment("Radius of the lightweight foliage/plant-source sampling area in blocks.")
+        LEAF_PARTICLE_RADIUS = b.comment("Horizontal leaf and needle source radius in blocks.")
             .translation("livingwind.config.windLeavesRadius")
-            .defineInRange("radius", 22, 8, 48);
+            .defineInRange("radius", 32, 8, 48);
+        LEAF_SIZE = b.comment("Size of newly spawned leaves and needles.")
+            .translation("livingwind.config.leafSize").defineInRange("leafSize", 1.0, 0.25, 3.0);
+        PETAL_RADIUS = b.comment("Horizontal petal source radius in blocks.")
+            .translation("livingwind.config.petalRadius").defineInRange("petalRadius", 22, 8, 48);
+        PETAL_SIZE = b.comment("Size of new petals, including pixel petals. 1.0 uses the smaller default.")
+            .translation("livingwind.config.petalSize").defineInRange("petalSize", 1.0, 0.25, 3.0);
+        GRASS_RADIUS = b.comment("Horizontal grass blade source radius in blocks.")
+            .translation("livingwind.config.grassRadius").defineInRange("grassRadius", 22, 8, 48);
+        GRASS_SIZE = b.comment("Size of newly spawned grass blades.")
+            .translation("livingwind.config.grassSize").defineInRange("grassSize", 1.0, 0.25, 3.0);
         LEAF_PARTICLE_WIND_RESPONSE = b.comment("How strongly the dedicated leaf particles follow Living Wind. Independent of generic particle wind force.")
             .translation("livingwind.config.windLeavesWindResponse")
             .defineInRange("windResponse", 1.0, 0.0, 3.0);
@@ -439,7 +493,7 @@ public final class ClientWindConfig {
             .push("exposure");
         WIND_POINTER_POINTS_DOWNWIND = b.comment("Choose whether the Wind Pointer points into the wind or downwind.").translation("livingwind.config.windPointerPointsDownwind").define("windPointerPointsDownwind", false);
         PINWHEEL_RANDOM_TILT = b.comment("Give placed pinwheels a small stable random tilt. Wall mounts retain their upward angle.").translation("livingwind.config.pinwheelRandomTilt").define("pinwheelRandomTilt", true);
-        WIND_VANE_POINTS_DOWNWIND = b.comment("Reverse Living Wind bird vane visuals to point downwind instead of toward the wind source. Does not change redstone output or third-party vanes.")
+        WIND_VANE_POINTS_DOWNWIND = b.comment("Point Living Wind and compatible Supplementaries vanes downwind. Redstone stays unchanged.")
             .translation("livingwind.config.windVanePointsDownwind")
             .define("windVanePointsDownwind", false);
         WINDMILL_POINTS_DOWNWIND = b.comment("Choose whether Living Wind windmill heads face into the wind or downwind. Visual only; redstone strength is unchanged.")
@@ -526,7 +580,10 @@ public final class ClientWindConfig {
             .push("windblown");
         WINDBLOWN_WIND_COMPAT = b.comment("Use Living Wind direction and intensity for Windblown foliage and vines. Water vegetation keeps Windblown's original current. Shader-pack compatibility follows Windblown.")
             .define("enabled", true);
-        WINDBLOWN_WIND_MULTIPLIER = b.comment("Intensity of Living Wind on Windblown foliage; Windblown's own strength slider is respected as an additional multiplier.")
+        WINDBLOWN_WATER_WAVES = b.comment("Let Living Wind steer Windblown surface waves and adjust their height and speed. Requires both Windblown Wind Integration and waves in Windblown. Underwater plants keep their own current.")
+            .translation("livingwind.config.windblownWaterWaves")
+            .define("waterWaves", true);
+        WINDBLOWN_WIND_MULTIPLIER = b.comment("Intensity of Living Wind on Windblown foliage and waves; Windblown's own strength slider is respected as an additional multiplier.")
             .defineInRange("windMultiplier", 1.0, 0.0, 5.0);
         b.pop();
 
@@ -554,6 +611,29 @@ public final class ClientWindConfig {
         b.pop();
         b.pop(); // compatibility; existing legacy client option paths are unchanged
 
+        b.comment("Weather Glass client wind integration.").translation("livingwind.config.section.weatherGlass").push("weatherGlass");
+        WEATHER_GLASS = b.comment("Use outdoor wind for rain and sand on glass. Enable Wind in Weather Glass too. Disable here to restore its own providers.")
+            .translation("livingwind.config.weatherGlassEnabled").define("enabled", true);
+        WEATHER_GLASS_SCALE = b.comment("Wind response multiplier for Weather Glass.")
+            .translation("livingwind.config.weatherGlassScale").defineInRange("strengthMultiplier", 1.0, 0.0, 3.0);
+        b.pop();
+
+        b.comment("Elytra Physics client wind integration.").translation("livingwind.config.section.elytraPhysics").push("elytraPhysics");
+        ELYTRA_PHYSICS = b.comment("Let exposed folded wings sway in wind. Gliding and flight speed are unchanged.")
+            .translation("livingwind.config.elytraPhysicsEnabled").define("enabled", true);
+        ELYTRA_PHYSICS_SCALE = b.comment("Wind response multiplier for Elytra Physics.")
+            .translation("livingwind.config.elytraPhysicsScale").defineInRange("strengthMultiplier", 1.0, 0.0, 3.0);
+        b.pop();
+
+        b.comment("Physics Mod client wind integration.").translation("livingwind.config.section.physicsMod").push("physicsMod");
+        PHYSICS_MOD_ENABLED = b.comment("Use Living Wind direction and strength for Physics Mod. Disable to restore its weather settings.")
+            .translation("livingwind.config.physicsModEnabled").define("enabled", true);
+        PHYSICS_MOD_STRENGTH = b.comment("Scale Physics Mod wind. Zero stops wind forces.")
+            .translation("livingwind.config.physicsModStrength").defineInRange("strengthMultiplier", 1.0, 0.0, 5.0);
+        PHYSICS_MOD_TURBULENCE = b.comment("Keep Physics Mod's local variations in horizontal force and vertical lift.")
+            .translation("livingwind.config.physicsModTurbulence").define("preserveTurbulence", true);
+        b.pop();
+
         b.comment("Optional Supplementaries wind vane animation compatibility.")
             .translation("livingwind.config.section.supplementaries")
             .push("supplementaries");
@@ -576,6 +656,41 @@ public final class ClientWindConfig {
         SHADER_BRIDGE_ENABLED = b.comment("Use Living Wind's direction and strength for enabled foliage/leaf waving and Nether Storm drift.")
             .translation("livingwind.config.shaderBridgeEnabled")
             .define("enabled", true);
+        EXTENDED_EUPHORIA = b.comment("Use additional Euphoria material effects and tuning. Reload shaders after changing.")
+            .translation("livingwind.config.extendedEuphoria").define("extendedEuphoria", true);
+        b.comment("Euphoria effect multipliers. Reload shaders after editing. Set a value to 0 to remove that contribution.")
+            .translation("livingwind.config.section.euphoriaMotion").push("euphoriaMotion");
+        EP_FOLIAGE = b.comment("Adjust grass and flower bending. Reload shaders to apply.")
+            .translation("livingwind.config.epFoliageMultiplier").defineInRange("epFoliageMultiplier", 1.0, 0.0, 3.0);
+        EP_LEAVES = b.comment("Change leaf sway and the matching motion of attached vines. Reload shaders to apply.")
+            .translation("livingwind.config.epLeavesMultiplier").defineInRange("epLeavesMultiplier", 1.0, 0.0, 3.0);
+        EP_VINES = b.comment("Scale vine movement relative to leaves. Keep 1.0 for matching wall vines. Reload shaders to apply.")
+            .translation("livingwind.config.epVinesMultiplier").defineInRange("epVinesMultiplier", 1.0, 0.0, 3.0);
+        EP_FIRE = b.comment("Scale how far flame tips lean in the wind. Reload shaders to apply.")
+            .translation("livingwind.config.epFireMultiplier").defineInRange("epFireMultiplier", 1.0, 0.0, 3.0);
+        EP_LILIES = b.comment("Adjust vertical movement of lily pads. Reload shaders to apply.")
+            .translation("livingwind.config.epLiliesMultiplier").defineInRange("epLiliesMultiplier", 1.0, 0.0, 3.0);
+        EP_STALKS = b.comment("Use gentle continuous sway along stacked stalks. Set 0 to keep them still. Reload shaders to apply.")
+            .translation("livingwind.config.epStalksMultiplier").defineInRange("epStalksMultiplier", 1.0, 0.0, 3.0);
+        SPATIAL_DISTANCE = b.comment("Nominal radius in blocks. The last 8 blocks allow for chunk alignment.")
+            .translation("livingwind.config.spatialDistance").defineEnum("spatialDistance", SpatialDistance.HIGH_48);
+        SPATIAL_FADE = b.comment("Blend distance inside the spatial coverage, in blocks.")
+            .translation("livingwind.config.spatialFade").defineInRange("spatialFade", 12, 1, 32);
+        SPATIAL_BUDGET = b.comment("Soft update budget. Complete each vertical column before yielding.")
+            .translation("livingwind.config.spatialBudget").defineEnum("spatialBudget", SpatialBudget.BALANCED);
+        SPATIAL_TRAVEL = b.comment("Prioritize terrain ahead and raise the section budget during fast travel.")
+            .translation("livingwind.config.spatialTravel").define("spatialTravel", true);
+        EP_SPATIAL_MODE = b.comment("Spatial wind mode. SPATIAL uses cached anchors. LEGACY and OFF skip the cache. Reload shaders after changing.")
+            .translation("livingwind.config.epSpatialMode").defineEnum("epSpatialMode", EpSpatialMode.SPATIAL);
+        EP_MATCH_WALL_VINES = b.comment("Match ordinary vines to moving leaves. Turn off for free sway on long vines. Reload shaders.")
+            .translation("livingwind.config.epMatchWallVines").define("epMatchWallVines", true);
+        EP_LANTERN_MODE = b.comment("Automatic avoids known lantern animators. Enabled overrides detection and uses 1 if the old multiplier is zero. Reload shaders.")
+            .translation("livingwind.config.epLanternMode").defineEnum("epLanternMode", EpLanternMode.AUTOMATIC);
+        EP_LANTERNS = b.comment("Swing amount for ordinary hanging lanterns. Reload shaders to apply.")
+            .translation("livingwind.config.epLanternsMultiplier").defineInRange("epLanternsMultiplier", 1.0, 0.0, 3.0);
+        EP_WEATHER = b.comment("Experimental. Tilt precipitation in the weather shader. Leave off if another mod moves precipitation. Reload shaders to apply.")
+            .translation("livingwind.config.epWeatherMultiplier").defineInRange("epWeatherMultiplier", 0.0, 0.0, 3.0);
+        b.pop();
         SHADER_WAVING_MULTIPLIER = b.comment("Amplitude multiplier for shader grass and leaf waving, 0 = calm.")
             .translation("livingwind.config.shaderWavingMultiplier")
             .defineInRange("wavingMultiplier", 1.0, 0.0, 3.0);

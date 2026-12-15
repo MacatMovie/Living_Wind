@@ -144,7 +144,7 @@
   {
     "source": "targets/neoforge-26.4.x/src/main/java/com/macatmovie/livingwind/client/ClientWindEvents.java",
     "output": "com/macatmovie/livingwind/client/ClientWindEvents.java",
-    "sha256": "a6d6fb5889e4bc0ba494bf4f72ef76b27b73e95c8fc5f7e73c4bb54f109b469b",
+    "sha256": "c70bdff4acfc13df49e3fc97999294d7d0761e455b4251fd791d231b6ee8988c",
     "edits": [
       {
         "start": 4,
@@ -152,63 +152,63 @@
         "text": "import com.macatmovie.livingwind.wind.WindDimensionSettings;\n"
       },
       {
-        "start": 11,
-        "end": 11,
+        "start": 12,
+        "end": 12,
         "text": "    private static ClientLevel previousLevel;\n    private static LocalWindSimulation simulation;\n    private static String summary;\n"
       },
       {
-        "start": 19,
-        "end": 19,
+        "start": 20,
+        "end": 20,
         "text": "    static LocalWindSimulation activeSimulation(ClientLevel level) {\n        return level != null && previousLevel == level && Minecraft.getInstance().player != null ? simulation : null;\n    }\n\n    static void invalidateDebugSummary() { summary = null; }\n\n"
       },
       {
-        "start": 23,
-        "end": 24,
+        "start": 26,
+        "end": 27,
         "text": "        if (level != previousLevel || level == null || player == null) {\n"
       },
       {
-        "start": 27,
-        "end": 28,
+        "start": 30,
+        "end": 31,
         "text": ""
       },
       {
-        "start": 33,
-        "end": 34,
+        "start": 36,
+        "end": 37,
         "text": "            simulation = null;\n            summary = null;\n            previousLevel = level;\n            LocalEmitterTags.invalidate();\n"
       },
       {
-        "start": 37,
-        "end": 38,
+        "start": 40,
+        "end": 41,
         "text": "            if (level == null || player == null) return;\n"
       },
       {
-        "start": 39,
-        "end": 40,
+        "start": 42,
+        "end": 43,
         "text": "        if (mc.isPaused()) return;\n        if (simulation == null) simulation = new LocalWindSimulation();\n        if (LocalEmitterTags.refresh(level)) {\n            WindLeafSpawner.reset();\n            WindFoliageColorCache.clear();\n        }\n        if (tickCounter % 20 == 0) ParticleWindFilter.refresh();\n        simulation.tick(level);\n        boolean disabled = WindDimensionSettings.mode(level) == WindDimensionSettings.Mode.DISABLED;\n        if (summary == null || tickCounter % 20 == 0) summary = \"Local | \" + simulation.debugSummary(level);\n        ClientWindState.acceptLocal(simulation.snapshot(tickCounter), level.dimension().identifier().toString(), simulation.cloudDrift(), disabled, summary);\n"
       },
       {
-        "start": 47,
-        "end": 48,
+        "start": 50,
+        "end": 51,
         "text": "            tickCounter++;\n\n"
       },
       {
-        "start": 54,
-        "end": 55,
+        "start": 57,
+        "end": 58,
         "text": "\n"
       },
       {
-        "start": 56,
-        "end": 57,
+        "start": 59,
+        "end": 60,
         "text": "\n"
       },
       {
-        "start": 70,
-        "end": 74,
+        "start": 73,
+        "end": 77,
         "text": "\n"
       },
       {
-        "start": 82,
-        "end": 90,
+        "start": 85,
+        "end": 93,
         "text": ""
       }
     ]
@@ -858,7 +858,7 @@
   {
     "source": "targets/neoforge-26.4.x/src/main/java/com/macatmovie/livingwind/client/ParticleWindFilter.java",
     "output": "com/macatmovie/livingwind/client/ParticleWindFilter.java",
-    "sha256": "a9b69b84c5bcb7e3e152291d8bc1b460d61ec6b30128a7c1a927e0ba370e2ead",
+    "sha256": "5bcac9341ce4aef8442d341d4d992d51ba1530b8d07082e131da9a2beeb5984d",
     "edits": [
       {
         "start": 164,
@@ -896,23 +896,33 @@
         "text": "        return enabled && particleRainCompat && ClientWindState.hasWindState();\n"
       },
       {
-        "start": 538,
-        "end": 539,
+        "start": 465,
+        "end": 467,
+        "text": "            * response(id) * customResponse(id) * highWindVisualMultiplier(localStrength);\n"
+      },
+      {
+        "start": 477,
+        "end": 479,
+        "text": "            * response(id) * customResponse(id) * highWindVisualMultiplier(localStrength);\n"
+      },
+      {
+        "start": 540,
+        "end": 541,
         "text": "        return ClientWindState.hasWindState() && !ClientWindState.dimensionWindDisabled()\n"
       },
       {
-        "start": 571,
-        "end": 572,
+        "start": 573,
+        "end": 574,
         "text": "        return ClientWindConfig.FALLING_LEAVES_PLUS_WIND_COMPAT.get() && ClientWindState.hasWindState()\n"
       },
       {
-        "start": 599,
-        "end": 600,
+        "start": 601,
+        "end": 602,
         "text": "                || !ClientWindState.hasWindState() || ClientWindState.dimensionWindDisabled()) return movement;\n"
       },
       {
-        "start": 642,
-        "end": 643,
+        "start": 644,
+        "end": 645,
         "text": "        if (!enabled || !particularLeavesCompat || !ClientWindState.hasWindState()\n"
       }
     ]
@@ -997,7 +1007,7 @@
   {
     "source": "shared/26x/26.4/java/com/macatmovie/livingwind/client/WindLeafSpawner.java",
     "output": "com/macatmovie/livingwind/client/WindLeafSpawner.java",
-    "sha256": "611c1306896c88b732821228f0138abca7ef6655a3eecac6eefd20f25304d575",
+    "sha256": "942a03d4473da4baf500cd5247e0b02633cd970434f143ce8d8c1dc10f5248f0",
     "edits": [
       {
         "start": 4,
@@ -1005,48 +1015,48 @@
         "text": ""
       },
       {
-        "start": 201,
-        "end": 202,
+        "start": 233,
+        "end": 234,
         "text": "        if (LocalEmitterTags.matches(state, WindBlockTags.LEAF_EMITTERS) || state.is(BlockTags.LEAVES)\n"
       },
       {
-        "start": 209,
-        "end": 210,
+        "start": 241,
+        "end": 242,
         "text": "        if (LocalEmitterTags.matches(state, WindBlockTags.GRASS_EMITTERS) || isGrasslike(state, name)) return Profile.GRASSLIKE;\n"
       },
       {
-        "start": 544,
-        "end": 545,
+        "start": 619,
+        "end": 620,
         "text": "                    LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_NEEDLES, x, y, z, red, green, blue);\n"
       },
       {
-        "start": 546,
-        "end": 546,
+        "start": 621,
+        "end": 621,
         "text": "            } else if (kind == Kind.CANOPY) {\n                LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_LEAF, x, y, z, red, green, blue);\n"
       },
       {
-        "start": 547,
-        "end": 548,
+        "start": 622,
+        "end": 623,
         "text": "                LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_GRASS, x, y, z, red, green, blue);\n"
       },
       {
-        "start": 550,
-        "end": 551,
+        "start": 625,
+        "end": 626,
         "text": "                    LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_PETAL, x, y, z, red, green, blue);\n"
       },
       {
-        "start": 552,
-        "end": 553,
+        "start": 627,
+        "end": 628,
         "text": "                    LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_GRASS, x, y, z, red * 0.82, green * 1.02, blue * 0.82);\n"
       },
       {
-        "start": 556,
-        "end": 557,
+        "start": 631,
+        "end": 632,
         "text": "                    LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_GRASS, x, y, z, red, green, blue);\n"
       },
       {
-        "start": 558,
-        "end": 559,
+        "start": 633,
+        "end": 634,
         "text": "                    LocalWindParticles.spawn(level, LocalWindParticles.Kind.WIND_PETAL, x, y, z, red, green, blue);\n"
       }
     ]
@@ -1198,11 +1208,11 @@
   {
     "source": "shared/26x/26.4/java/com/macatmovie/livingwind/client/compat/WindblownWindCompat.java",
     "output": "com/macatmovie/livingwind/client/compat/WindblownWindCompat.java",
-    "sha256": "1399805a482905e144aef99a5df7880441084a588048779f1b5174f9a32227b9",
+    "sha256": "271b93043fa7596f08b2c0c0f8bff20cf8523d0bcb1a4382f99064584fa0aca7",
     "edits": [
       {
-        "start": 28,
-        "end": 29,
+        "start": 128,
+        "end": 129,
         "text": "                || !ClientWindState.hasWindState()\n"
       }
     ]
@@ -1242,7 +1252,7 @@
   {
     "source": "targets/neoforge-26.4.x/src/main/java/com/macatmovie/livingwind/client/gui/LivingWindConfigurationSectionScreen.java",
     "output": "com/macatmovie/livingwind/client/gui/LivingWindConfigurationSectionScreen.java",
-    "sha256": "1b4ad228132309eae8e92c904f9bcc81ca57f0c18eb75ccfa391ab4c00326858",
+    "sha256": "0ac166e2e3c6e14119f5e2b13ae7ba4bee9d06770290d72999892c0b8d71e0c9",
     "edits": [
       {
         "start": 37,
@@ -1270,43 +1280,43 @@
         "text": "\n"
       },
       {
-        "start": 243,
-        "end": 244,
+        "start": 282,
+        "end": 283,
         "text": "        if (((\"volume\".equals(key) || \"directionalWindVolume\".equals(key)) && context.keylist().contains(\"windAudio\"))\n"
       },
       {
-        "start": 254,
-        "end": 256,
+        "start": 293,
+        "end": 295,
         "text": "            final double maxVolume = context.keylist().contains(\"entityWind\") ? (key.endsWith(\"DirectionalMultiplier\") ? 3.0 : 5.0)\n"
       },
       {
-        "start": 263,
-        "end": 264,
+        "start": 302,
+        "end": 303,
         "text": "            double initial = actualInitial / maxVolume;\n"
       },
       {
-        "start": 271,
-        "end": 272,
+        "start": 310,
+        "end": 311,
         "text": "                    double actual = Math.round(value * maxVolume * 100.0) / 100.0;\n"
       },
       {
-        "start": 278,
-        "end": 279,
+        "start": 317,
+        "end": 318,
         "text": "                    double actual = Math.round(value * maxVolume * 100.0) / 100.0;\n"
       },
       {
-        "start": 301,
-        "end": 317,
+        "start": 340,
+        "end": 356,
         "text": "\n\n"
       },
       {
-        "start": 318,
-        "end": 326,
+        "start": 357,
+        "end": 365,
         "text": "\n"
       },
       {
-        "start": 363,
-        "end": 370,
+        "start": 402,
+        "end": 409,
         "text": "\n"
       }
     ]
@@ -1362,7 +1372,9 @@
   },
   {
     "source": "targets/neoforge-26.4.x/src/main/java/com/macatmovie/livingwind/client/particle/WindLeafParticle.java",
-    "output": "com/macatmovie/livingwind/client/particle/WindLeafParticle.java"
+    "output": "com/macatmovie/livingwind/client/particle/WindLeafParticle.java",
+    "sha256": "f735b72352334082af91021db53698c9f346c147442e129a0ce4bf3b7ab7e9ff",
+    "edits": []
   },
   {
     "source": "targets/neoforge-26.4.x/src/main/java/com/macatmovie/livingwind/client/particle/WindStreakParticle.java",
@@ -1379,7 +1391,7 @@
   {
     "source": "targets/neoforge-26.4.x/src/main/java/com/macatmovie/livingwind/client/shader/LivingWindEuphoriaUniforms.java",
     "output": "com/macatmovie/livingwind/client/shader/LivingWindEuphoriaUniforms.java",
-    "sha256": "1a4d37d4f56f0a0eb09eb6bef8e3b094cd4e7f3a67c599c07e60726761057e12",
+    "sha256": "b98297b316969ec380950a0fa4158bfb953dae00654a894558e3f90e20aeda3e",
     "edits": [
       {
         "start": 35,
@@ -1399,36 +1411,51 @@
   {
     "source": "targets/neoforge-26.4.x/src/main/java/com/macatmovie/livingwind/config/ClientWindConfig.java",
     "output": "com/macatmovie/livingwind/config/ClientWindConfig.java",
-    "sha256": "295698fe0731ff0efb4f01c3899ee268378be42030e9ddfef06e767b9d1696da",
+    "sha256": "809101c77c9f21e3eecff4fa147a05b583424b43d604c82bffbd0f304d0b613d",
     "edits": [
       {
-        "start": 90,
-        "end": 94,
+        "start": 58,
+        "end": 58,
+        "text": "    public static final ModConfigSpec.BooleanValue WIND_VANE_POINTS_DOWNWIND;\n"
+      },
+      {
+        "start": 100,
+        "end": 104,
         "text": "\n"
       },
       {
-        "start": 97,
-        "end": 98,
+        "start": 107,
+        "end": 108,
         "text": "\n"
       },
       {
-        "start": 112,
-        "end": 113,
+        "start": 122,
+        "end": 123,
         "text": "\n"
       },
       {
-        "start": 581,
-        "end": 584,
+        "start": 671,
+        "end": 674,
         "text": "\n"
       },
       {
-        "start": 658,
-        "end": 666,
+        "start": 706,
+        "end": 706,
+        "text": "        com.macatmovie.livingwind.client.ClientOverlay.define(b);\n"
+      },
+      {
+        "start": 712,
+        "end": 712,
+        "text": "        WIND_VANE_POINTS_DOWNWIND = b.comment(\"Point Supplementaries wind vanes downwind.\")\n            .translation(\"livingwind.config.windVanePointsDownwind\").define(\"windVanePointsDownwind\", false);\n"
+      },
+      {
+        "start": 764,
+        "end": 772,
         "text": "\n"
       },
       {
-        "start": 681,
-        "end": 684,
+        "start": 787,
+        "end": 790,
         "text": "\n"
       }
     ]
@@ -1814,7 +1841,13 @@
     "source": "shared/immersive-overlays/java/com/macatmovie/livingwind/client/compat/ImmersiveOverlaysWind.java",
     "output": "com/macatmovie/livingwind/client/compat/ImmersiveOverlaysWind.java",
     "sha256": "a0abe771f96159342b828d399a6d9729cefe3b5179d84f7fb504bf2bbf6aa150",
-    "edits": []
+    "edits": [
+      {
+        "start": 45,
+        "end": 46,
+        "text": "        if (CLIENT_EDITION) return com.macatmovie.livingwind.client.ClientOverlay.visible() ? DIRECTION | STRENGTH : 0;\n"
+      }
+    ]
   },
   {
     "source": "shared/immersive-overlays/java/com/macatmovie/livingwind/mixin/ImmersiveOverlaysInventoryMixin.java",

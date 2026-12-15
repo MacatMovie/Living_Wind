@@ -126,3 +126,14 @@ tasks.named('processResources', ProcessResources) {
     }
     from('../../LICENSE.txt')
 }
+
+// Optional Figura API, never included in the output.
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeModule 'maven.modrinth', 'figura' }
+    }
+}
+ext.livingWindFiguraVersion = 'LXMnmMxn'
+ext.livingWindFiguraScope = 'compileOnly'
+apply from: file('../../scripts/figura-compile.gradle')

@@ -44,10 +44,16 @@
     "Chimes26GlassModelMixin",
     "AdvancedChimneysSmokeMixin",
     "IrisCommonUniformsMixin",
+    "AnchorSamplerMixin",
+    "AnchorUpdatesMixin",
+    "OculusAnchorSamplerMixin",
     "IrisIncludeGraphShaderMixin",
     "EuphoriaUniformsMixin",
     "ImmersiveOverlaysInventoryMixin",
-    "ImmersiveOverlaysWindMixin"
+    "ImmersiveOverlaysWindMixin",
+    "PhysicsWeatherMixin",
+    "ElytraPhysicsWindMixin",
+    "WeatherGlassWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

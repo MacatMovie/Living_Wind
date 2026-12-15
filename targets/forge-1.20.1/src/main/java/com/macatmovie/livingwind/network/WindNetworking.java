@@ -1,4 +1,5 @@
 package com.macatmovie.livingwind.network;
+import com.macatmovie.livingwind.balloon.ConfettiBurst;
 import com.macatmovie.livingwind.balloon.BalloonStrike;
 
 import com.macatmovie.livingwind.LivingWind;
@@ -37,6 +38,10 @@ public final class WindNetworking {
             ctx.get().enqueueWork(() -> com.macatmovie.livingwind.client.instrument.BalloonRenderer.burst(burst));
             ctx.get().setPacketHandled(true);
         }, java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(4, ConfettiBurst.class, ConfettiBurst::encode, ConfettiBurst::decode, (burst,ctx) -> {
+            ctx.get().enqueueWork(() -> com.macatmovie.livingwind.client.instrument.ConfettiParticle.emit(burst));
+            ctx.get().setPacketHandled(true);
+        }, java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(2,BalloonStrike.class,BalloonStrike::encode,BalloonStrike::decode,(hit,ctx)->{
             ServerPlayer sender=ctx.get().getSender();
             if (sender!=null) ctx.get().enqueueWork(()->BalloonStrike.handle(hit,sender));
@@ -58,6 +63,9 @@ public final class WindNetworking {
     public static void sendBurst(ServerPlayer player, BalloonBurst burst) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), burst);
     }
+    public static void sendConfetti(ServerPlayer player, ConfettiBurst burst) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), burst);
+    }
 
     public static void sendRules(ServerPlayer player,TetherRules rules) {
         CHANNEL.send(PacketDistributor.PLAYER.with(()->player),rules);
@@ -66,6 +74,7 @@ public final class WindNetworking {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
             ClientWindState.accept(payload);
+                com.macatmovie.livingwind.compat.ImmersiveVehicleWind.sync(payload.flags());
             ClientWindState.setAlekiShipsWindEnabled(payload.alekiShipsWindEnabled());
             ClientWindState.setAlekiShipsWindScale(payload.alekiShipsWindScale());
         });

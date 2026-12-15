@@ -30,6 +30,7 @@ public final class MobBalloons {
 
     static void set(Mob mob, int[] colors) {
         if (colors.length == 0) {
+            ConfettiData.set(mob, null);
             mob.removeData(BalloonTypes.COLORS);
             clearGravity(mob);
             BalloonHits.remove((ServerLevel)mob.level(), mob);
@@ -57,11 +58,12 @@ public final class MobBalloons {
                 return;
             }
             int[] next = BalloonIds.append(old, BalloonItem.color(stack));
+            ConfettiData.add(mob, old.length, ConfettiData.read(stack));
             set(mob, next);
             stack.consume(1, player);
             level.playSound(null, mob.blockPosition(), SoundEvents.LEASH_KNOT_PLACE, SoundSource.PLAYERS, .45F, 1.15F);
-        } else if (LooseBalloons.release(level, tie(mob), new int[]{old[old.length - 1]})) {
-            set(mob, BalloonIds.without(old, old.length - 1));
+        } else if (LooseBalloons.release(level, tie(mob), new int[]{old[old.length - 1]}, ConfettiData.single(mob, old.length - 1))) {
+            set(mob, BalloonIds.without(old, old.length - 1, mob));
             snip(player, event.getHand());
         }
     }
@@ -77,7 +79,7 @@ public final class MobBalloons {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
         if (level instanceof ServerLevel server && LooseBalloons.release(server, Vec3.atBottomCenterOf(pos),
-                new int[]{bunch.color(bunch.count() - 1)})) {
+                new int[]{bunch.color(bunch.count() - 1)}, ConfettiData.single(bunch, bunch.count() - 1))) {
             bunch.removeBalloon(bunch.count() - 1);
             snip(player, event.getHand());
         }
@@ -150,7 +152,7 @@ public final class MobBalloons {
         if (entity instanceof LooseBalloons || entity instanceof Mob && entity.hasData(BalloonTypes.COLORS)) {
             BalloonHits.remove(level, entity);
             if (entity instanceof Mob mob && mob.getRemovalReason() == Entity.RemovalReason.KILLED)
-                LooseBalloons.release(level, tie(mob), colors(mob));
+                LooseBalloons.release(level, tie(mob), colors(mob), ConfettiData.pockets(mob));
         }
     }
 }

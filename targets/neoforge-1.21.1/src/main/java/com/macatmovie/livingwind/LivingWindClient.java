@@ -36,6 +36,8 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = LivingWind.MOD_ID, dist = Dist.CLIENT)
 public final class LivingWindClient {
     public LivingWindClient(IEventBus modBus, ModContainer container) {
+        com.macatmovie.livingwind.client.ClientWindState.setSupplementariesDirection(
+            () -> com.macatmovie.livingwind.config.ClientWindConfig.WIND_VANE_POINTS_DOWNWIND.get());
         container.registerExtensionPoint(IConfigScreenFactory.class, (ignoredContainer, parent) ->
             new ConfigurationScreen(container, parent, (configScreen, type, modConfig, title) ->
                 new LivingWindConfigurationSectionScreen(configScreen, type, modConfig, title)
@@ -45,12 +47,18 @@ public final class LivingWindClient {
         NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.client.instrument.BalloonRenderer::renderMob);
         NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.client.instrument.BalloonRenderer::clearClient);
         NeoForge.EVENT_BUS.addListener(ClientWindEvents::onClientTick);
+        if (net.neoforged.fml.ModList.get().isLoaded("iris"))
+        if (net.neoforged.fml.ModList.get().isLoaded("physicsmod"))
+            NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.client.PhysicsWind::tick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> InstrumentClient.tick(net.minecraft.client.Minecraft.getInstance().screen != null, message -> net.minecraft.client.Minecraft.getInstance().gui.setOverlayMessage(message, false)));
         NeoForge.EVENT_BUS.addListener(CreateWindmillTooltip::onTooltip);
         modBus.addListener(LivingWindClient::registerParticleProviders);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) ->
             event.register((stack, index) -> index == 0 ? 0xFF000000 | com.macatmovie.livingwind.item.BalloonItem.color(stack) : -1,
                 ModItems.BALLOON.get()));
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) ->
+            event.register((stack, index) -> index == 0 && !com.macatmovie.livingwind.item.ConfettiItem.mixed(stack)
+                    ? 0xFF000000 | com.macatmovie.livingwind.item.BalloonItem.color(stack) : -1, ModItems.CONFETTI.get()));
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) ->
             event.register(com.macatmovie.livingwind.kite.KiteItem::tint, ModItems.KITE.get()));
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) ->
@@ -63,6 +71,8 @@ public final class LivingWindClient {
         CosyCrittersCompat.register();
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
             event.enqueueWork(() -> {
+                net.minecraft.client.renderer.item.ItemProperties.register(ModItems.CONFETTI.get(), LivingWind.id("mixed"),
+                    (stack, level, owner, seed) -> com.macatmovie.livingwind.item.ConfettiItem.mixed(stack) ? 1f : 0f);
                 com.macatmovie.livingwind.client.compat.FwaSwingDriverCompat.register();
                 net.minecraft.client.renderer.item.ItemProperties.register(ModItems.KITE.get(), LivingWind.id("kite_out"),
                     (stack, level, owner, seed) -> com.macatmovie.livingwind.kite.KiteItem.link(stack) == null ? 0F : 1F);

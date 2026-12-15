@@ -1,4 +1,5 @@
 package com.macatmovie.livingwind.network;
+import com.macatmovie.livingwind.balloon.ConfettiBurst;
 
 import com.macatmovie.livingwind.client.ClientWindState;
 import com.macatmovie.livingwind.client.ClientWindEvents;
@@ -21,6 +22,8 @@ public final class ClientWindNetworking {
     public static void register() {
         ClientPlayNetworking.registerGlobalReceiver(com.macatmovie.livingwind.balloon.BalloonBurst.TYPE,
             (burst,ctx) -> ctx.client().execute(() -> com.macatmovie.livingwind.client.instrument.BalloonRenderer.burst(burst)));
+        ClientPlayNetworking.registerGlobalReceiver(com.macatmovie.livingwind.balloon.ConfettiBurst.TYPE,
+            (burst,ctx) -> ctx.client().execute(() -> com.macatmovie.livingwind.client.instrument.ConfettiParticle.emit(burst)));
         ClientPlayNetworking.registerGlobalReceiver(com.macatmovie.livingwind.balloon.TetherRules.TYPE,(rules,ctx)->ctx.client().execute(()->com.macatmovie.livingwind.balloon.TetherSettings.accept(rules)));
         ClientPlayNetworking.registerGlobalReceiver(WindSyncPayload.TYPE, (payload, context) ->
             context.client().execute(() -> receive(payload)));

@@ -68,13 +68,15 @@ public record BalloonStrike(int entityId, BlockPos block, int balloon, Vec3 poin
             return;
         }
         if (!player.getMainHandItem().isEmpty()) return;
+        int[] fill = ConfettiData.at(key, i);
         int rgb = colors[i] & 0xFFFFFF;
         if (key instanceof BalloonBunchEntity bunch) {
             bunch.removeBalloon(i);
         } else if (key instanceof Mob mob) {
-            MobBalloons.set(mob, BalloonIds.without(colors,i));
+            MobBalloons.set(mob, BalloonIds.without(colors, i, mob));
         } else return;
         var item = new net.minecraft.world.item.ItemStack(com.macatmovie.livingwind.registry.ModItems.BALLOON.get());
+        ConfettiData.write(item, fill);
         if (rgb != BalloonItem.DEFAULT_RGB) BalloonItem.setColor(item,rgb);
         if (!player.addItem(item)) net.minecraft.world.level.block.Block.popResource(level,player.blockPosition(),item);
     }

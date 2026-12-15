@@ -26,6 +26,15 @@ public final class ModCreativeTabs {
             output.accept(ModItems.ANEMOMETER.get());
             output.accept(pinwheel());
             output.accept(ModItems.BALLOON.get());
+            int whiteId = DyeColor.WHITE.getId();
+            var confetti = new ItemStack(ModItems.CONFETTI.get());
+            com.macatmovie.livingwind.item.BalloonItem.setColor(confetti, PinwheelColors.rgb(PinwheelColors.pack(whiteId, whiteId, whiteId, whiteId), 0));
+            output.accept(confetti);
+            var mixed = new ItemStack(ModItems.CONFETTI.get());
+            int[][] strips = {{0xFF425B}, {0xFFCF34}, {0x45E6BC}, {0x52ACFF}, {0xD584FF}};
+            com.macatmovie.livingwind.balloon.ConfettiData.write(mixed,
+                    com.macatmovie.livingwind.balloon.PaperPalette.mix(strips, strips.length));
+            output.accept(mixed);
             output.accept(ModItems.KITE.get());
             output.accept(ModItems.FLAG.get());
 

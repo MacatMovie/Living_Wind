@@ -143,7 +143,8 @@ public record WindSyncPayload(
             | (WindConfig.TREASURE_BALLOONS_WIND_ENABLED.get() ? 32 : 0)
             | (WindConfig.ALEKI_SHIPS_WIND_ENABLED.get() ? 128 : 0)
             | (windDisabled ? 64 : 0)
-            | (WindConfig.ENTITY_WIND_CHECK_SHELTER.get() ? 256 : 0);
+            | (WindConfig.ENTITY_WIND_CHECK_SHELTER.get() ? 256 : 0)
+            | (com.macatmovie.livingwind.compat.ImmersiveVehicleWind.encodedScale() << 10);
         var clouds = WindSavedData.get(player.serverLevel()).cloudDrift();
         return new WindSyncPayload(
             s.strength(), s.directionDegrees(), s.turbulence(), s.directionInstability(),

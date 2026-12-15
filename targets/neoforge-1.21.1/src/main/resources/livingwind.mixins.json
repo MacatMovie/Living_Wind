@@ -4,6 +4,11 @@
   "package": "com.macatmovie.livingwind.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AnchorSamplerMixin",
+    "AnchorUpdatesMixin",
+    "WeatherGlassWindMixin",
+    "ElytraPhysicsWindMixin",
+    "PhysicsWeatherMixin",
     "ParticleEngineMixin",
     "ParticleMixin",
     "PrettyRainShrubMixin",
@@ -21,6 +26,7 @@
     "EuphoriaUniformsMixin",
     "EuphoriaAutoShaderMixin",
     "IrisIncludeGraphShaderMixin",
+    "OculusAnchorSamplerMixin",
     "OculusIncludeGraphShaderMixin",
     "SwingingSignsSwayMixin",
     "AmendmentsPendulumWindMixin",
@@ -73,6 +79,7 @@
     "EntityWindMovementMixin",
     "BalloonWindMixin",
     "IcyHorseGliderWindMixin",
-    "SuperbWarfareAircraftWindMixin"
+    "SuperbWarfareAircraftWindMixin",
+    "ImmersiveVehicleWindMixin"
   ]
 }

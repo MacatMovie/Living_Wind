@@ -16,6 +16,8 @@ public final class ModItems {
         new com.macatmovie.livingwind.flag.FlagItem(ModBlocks.FLAG.get(), new Item.Properties()));
     public static final RegistryObject<BlockItem> BALLOON = ITEMS.register("balloon", () ->
         new com.macatmovie.livingwind.item.BalloonItem(ModBlocks.BALLOON_BUNCH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CONFETTI = ITEMS.register("confetti", () ->
+        new com.macatmovie.livingwind.item.ConfettiItem( new Item.Properties()));
     public static final RegistryObject<Item> KITE = ITEMS.register("kite", () ->
         new com.macatmovie.livingwind.kite.KiteItem( new Item.Properties().stacksTo(1)));
     public static final RegistryObject<BlockItem> PINWHEEL = ITEMS.register("pinwheel", () ->

@@ -234,6 +234,41 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
     }
 
     @Override
+    protected Element createIntegerValue(String key, ModConfigSpec.ValueSpec spec,
+            Supplier<Integer> source, Consumer<Integer> target) {
+        if (context.keylist().contains("windLeaves") &&
+                ("radius".equals(key) || "petalRadius".equals(key) || "grassRadius".equals(key))) {
+            return foliageSlider(key, source.get(), 8, 48, true, v -> target.accept((int)Math.round(v)));
+        }
+        return super.createIntegerValue(key, spec, source, target);
+    }
+
+    private Element foliageSlider(String key, double initial, double low, double high,
+                                  boolean whole, Consumer<Double> commit) {
+        AbstractSliderButton slider = new AbstractSliderButton(0, 0, 150, 20,
+                Component.literal(whole ? Integer.toString((int)initial) : String.format(Locale.ROOT, "%.2f", initial)),
+                (initial - low) / (high - low)) {
+            private double last = initial;
+            private double selected() {
+                double n = low + value * (high - low);
+                return whole ? Math.round(n) : Math.round(n * 100.0) / 100.0;
+            }
+            @Override protected void updateMessage() {
+                setMessage(Component.literal(whole ? Integer.toString((int)selected())
+                        : String.format(Locale.ROOT, "%.2f", selected())));
+            }
+            @Override protected void applyValue() {
+                if (last != selected()) {
+                    last = selected();
+                    commit.accept(last);
+                    LivingWindConfigurationSectionScreen.this.onChanged(key);
+                }
+            }
+        };
+        return new Element(getTranslationComponent(key), shortTooltip(key, null), slider, false);
+    }
+
+    @Override
     @Nullable
     protected Element createDoubleValue(
         String key,
@@ -241,6 +276,10 @@ public final class LivingWindConfigurationSectionScreen extends ConfigurationScr
         Supplier<Double> source,
         Consumer<Double> target
     ) {
+        if (context.keylist().contains("windLeaves") &&
+                ("leafSize".equals(key) || "petalSize".equals(key) || "grassSize".equals(key))) {
+            return foliageSlider(key, source.get(), .25, 3.0, false, target);
+        }
         if ("balloonSpacing".equals(key) || (("volume".equals(key) || "directionalWindVolume".equals(key)) && context.keylist().contains("windAudio"))
                 || ("windImpact".equals(key) && context.keylist().contains("fancyWorldAnimations"))
                 || (("forceMultiplier".equals(key) || "ordinaryForceMultiplier".equals(key)) && context.keylist().contains("aeronautics"))

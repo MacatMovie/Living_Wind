@@ -1,0 +1,35 @@
+import java.security.MessageDigest
+
+// Use a checked local copy of the exact pinned compile-only artifact when available.
+// A clean checkout can still fetch it from the usual Modrinth repository.
+def pins = [
+    '7WXBplQj': ['figura/7WXBplQj-figura-0.1.6+1.20.1-fabric-mc.jar', 'cf6108f84f41337e185d053e29b799d2ded26acc5612b6ce17f8e329a1178fb6'],
+    'AvgeQoZm': ['figura/AvgeQoZm-figura-0.1.6+1.21.1-neoforge-mc.jar', 'f379147b52953e8013c27ee5b9d1552618b649f80a0cbe974ed0c6e8de89515c'],
+    'LXMnmMxn': ['figura/LXMnmMxn-figura-0.1.6+1.20.1-forge-mc.jar', '3988f6263875fad029e8ecdf692d3477c97d0e278505895936a97ff6f07c9e85'],
+    'ugF3NunW': ['figura/ugF3NunW-figura-0.1.6+1.21.1-fabric-mc.jar', '7b1278cadb52507abf6645955dcf3f92ec34bf9ea4a9a665c6a98423e2668628'],
+]
+
+def id = project.ext.livingWindFiguraVersion
+def pin = pins[id]
+def cachePath = "caches/modules-2/files-2.1/maven.modrinth/figura/${id}"
+def candidates = [project.file("../../${pin[0]}")]
+def homes = [gradle.gradleUserHomeDir, new File(System.getProperty('user.home'), '.gradle')]
+homes.unique().each { home ->
+    def directory = new File(home, cachePath)
+    if (directory.isDirectory()) {
+        directory.listFiles()?.each { entry ->
+            candidates.add(new File(entry, "figura-${id}.jar"))
+        }
+    }
+}
+def localJar = candidates.find { candidate ->
+    candidate.isFile() && MessageDigest.getInstance('SHA-256')
+        .digest(candidate.bytes).encodeHex().toString() == pin[1]
+}
+def scope = project.ext.livingWindFiguraScope
+if (localJar != null) {
+    logger.lifecycle("Living Wind - using verified local Figura ${id} for compilation")
+    dependencies.add(scope, project.files(localJar))
+} else {
+    dependencies.add(scope, "maven.modrinth:figura:${id}") { transitive = false }
+}

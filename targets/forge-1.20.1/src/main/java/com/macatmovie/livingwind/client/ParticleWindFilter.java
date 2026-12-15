@@ -484,7 +484,7 @@ public final class ParticleWindFilter {
             return;
         }
         float scale = exposure(particle, id) * force * response(id) * customResponse(id)
-            * highWindVisualMultiplier(localWindStrength);
+            * highWindVisualMultiplier(localWindStrength) * (particle instanceof com.macatmovie.livingwind.client.instrument.ConfettiParticle paper ? paper.windResponse() : 1F);
         out.x = WindMath.windX(localWindStrength, ClientWindState.directionDegrees()) * scale;
         out.z = WindMath.windZ(localWindStrength, ClientWindState.directionDegrees()) * scale;
     }

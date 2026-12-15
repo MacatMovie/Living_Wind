@@ -1,0 +1,62 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.jar.JarFile
+
+// Resolve the pinned Sable binary without requiring a Modrinth Maven POM.
+def sableJar = layout.buildDirectory.file('compile-only/sable-fg9dTRz9.jar')
+def local = file('../../sable/sable-fg9dTRz9.jar')
+def roots = [gradle.gradleUserHomeDir, new File(System.getProperty('user.home'), '.gradle')].unique()
+def cached = roots.collectMany { home ->
+    def path = new File(home, 'caches/modules-2/files-2.1/maven.modrinth/sable/fg9dTRz9')
+    path.isDirectory() ? (path.listFiles() ?: []).collect { new File(it,'sable-fg9dTRz9.jar') } : []
+}.find { it.isFile() }
+def offlineMode = gradle.startParameter.offline
+def resolveSable = tasks.register('prepareLivingWindSable') {
+    inputs.files(local, cached ?: []).optional()
+    outputs.file(sableJar)
+    doLast {
+        def dest = sableJar.get().asFile
+        dest.parentFile.mkdirs()
+        def tmp = File.createTempFile('sable-', '.tmp', dest.parentFile)
+        def fetch = { String url ->
+            def conn = new URI(url).toURL().openConnection()
+            conn.setRequestProperty('User-Agent','MacatMovie/LivingWind-Gradle/1.5.1 (github.com/MacatMovie/Living_Wind)')
+            conn.connectTimeout = 15000
+            conn.readTimeout = 90000
+            conn.inputStream
+        }
+        try {
+            def src = local.isFile() ? local : cached
+            if (src != null) {
+                Files.copy(src.toPath(), tmp.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                if (src != local && MessageDigest.getInstance('SHA-1').digest(tmp.bytes).encodeHex().toString() != src.parentFile.name)
+                    throw new GradleException('Invalid cached Sable checksum')
+                logger.lifecycle("Living Wind - using local Sable: ${src}")
+            } else {
+                if (offlineMode) throw new GradleException('No local Sable binary')
+                def meta = fetch('https://api.modrinth.com/v2/version/fg9dTRz9').withCloseable { new JsonSlurper().parse(it) }
+                def jar = meta.files.find { it.primary && it.filename.endsWith('.jar') }
+                if (meta.id != 'fg9dTRz9' || !jar || !jar.url.startsWith('https://cdn.modrinth.com/') ||
+                        !meta.loaders.contains('neoforge') || !meta.game_versions.contains('1.21.1'))
+                    throw new GradleException('Unexpected Sable release metadata')
+                fetch(jar.url).withCloseable { stream ->
+                    Files.copy(stream, tmp.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                }
+                if (MessageDigest.getInstance('SHA-512').digest(tmp.bytes).encodeHex().toString() != jar.hashes.sha512)
+                    throw new GradleException('Invalid Sable download checksum')
+            }
+            new JarFile(tmp).withCloseable { archive ->
+                if (!archive.getEntry('dev/ryanhcode/sable/Sable.class'))
+                    throw new GradleException('Sable API missing')
+            }
+            Files.move(tmp.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } catch (Exception problem) {
+            throw new GradleException('Place Sable NeoForge 2.0.6 for 1.21.1 at ' + local + ' and retry B.', problem)
+        } finally {
+            tmp.delete()
+        }
+    }
+}
+dependencies.add('compileOnly', files(resolveSable))

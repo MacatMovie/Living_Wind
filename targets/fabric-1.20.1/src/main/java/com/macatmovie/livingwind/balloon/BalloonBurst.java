@@ -28,6 +28,7 @@ public record BalloonBurst(int entityId, BlockPos block, int slot, int packed, V
     }
 
     static void send(ServerLevel level, Object key, int slot, int packed, Vec3 point) {
+        ConfettiBurst.pop(level,key,slot,point);
         var burst = new BalloonBurst(key instanceof Entity e ? e.getId() : -1,
                 key instanceof BalloonBunchEntity b ? b.getBlockPos() : BlockPos.ZERO, slot, packed, point);
         for (var player : level.players()) {

@@ -32,6 +32,8 @@ public final class ModItems {
         new com.macatmovie.livingwind.kite.KiteItem(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<Item, BlockItem> FLAG = ITEMS.register("flag", () ->
         new com.macatmovie.livingwind.flag.FlagItem(ModBlocks.FLAG.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> CONFETTI = ITEMS.register("confetti", () ->
+        new com.macatmovie.livingwind.item.ConfettiItem(new Item.Properties()));
     private ModItems() {}
     public static void register(IEventBus bus) { ITEMS.register(bus); }
 }

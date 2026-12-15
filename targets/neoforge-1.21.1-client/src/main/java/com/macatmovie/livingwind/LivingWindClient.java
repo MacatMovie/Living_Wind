@@ -15,9 +15,14 @@ import net.neoforged.neoforge.event.TagsUpdatedEvent;
 final class LivingWindClient {
     private LivingWindClient() {}
     static void start(IEventBus modBus, ModContainer container) {
+        com.macatmovie.livingwind.client.ClientWindState.setSupplementariesDirection(
+            () -> com.macatmovie.livingwind.config.ClientWindConfig.WIND_VANE_POINTS_DOWNWIND.get());
         container.registerExtensionPoint(IConfigScreenFactory.class, (ignoredContainer, parent) ->
             LivingWindConfigurationSectionScreen.openRoot(parent, container));
         NeoForge.EVENT_BUS.addListener(ClientWindEvents::onClientTick);
+        if (net.neoforged.fml.ModList.get().isLoaded("iris"))
+        if (net.neoforged.fml.ModList.get().isLoaded("physicsmod"))
+            NeoForge.EVENT_BUS.addListener(com.macatmovie.livingwind.client.PhysicsWind::tick);
         NeoForge.EVENT_BUS.addListener(ClientWindCommands::register);
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> LocalEmitterTags.invalidate());
         modBus.addListener((RegisterClientReloadListenersEvent event) ->

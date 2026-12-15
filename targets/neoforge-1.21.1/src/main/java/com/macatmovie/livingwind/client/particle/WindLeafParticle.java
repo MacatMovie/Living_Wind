@@ -8,6 +8,10 @@ import com.macatmovie.livingwind.config.ClientWindConfig;
 import com.macatmovie.livingwind.wind.WindMath;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.ResourceLocation;
+import com.macatmovie.livingwind.LivingWind;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -35,6 +39,21 @@ public final class WindLeafParticle extends TextureSheetParticle {
 
     private final boolean grassFragment;
     private final boolean coniferNeedles;
+    private static final ResourceLocation PIXEL = LivingWind.id("ambient_pixel");
+    private static final ResourceLocation[][] SMALL = variants("_6");
+    private static final ResourceLocation[][] MEDIUM = variants("_8");
+
+    private static ResourceLocation[][] variants(String suffix) {
+        String[] names = {"leaf", "needle", "grass", "petal"};
+        ResourceLocation[][] rows = new ResourceLocation[4][];
+        int[] counts = {4, 5, 4, 2};
+        for (int i=0; i<rows.length; i++) {
+            rows[i] = new ResourceLocation[counts[i]];
+            for (int k=0; k<counts[i]; k++)
+                rows[i][k] = LivingWind.id("wind_" + names[i] + "_" + (k+1) + suffix);
+        }
+        return rows;
+    }
     private final boolean petalFragment;
     private final float phase;
     private final float phase2;
@@ -85,8 +104,21 @@ public final class WindLeafParticle extends TextureSheetParticle {
         this.grassFragment = grassFragment;
         this.coniferNeedles = coniferNeedles;
         this.petalFragment = petalFragment;
-        this.pickSprite(spriteSet);
-        this.quadSize = grassFragment ? 0.065f + random.nextFloat() * 0.045f : petalFragment ? 0.088f + random.nextFloat() * 0.045f : 0.105f + random.nextFloat() * 0.055f;
+        boolean pixel = petalFragment && ClientWindConfig.PIXEL_PETALS.get();
+        var resolution = ClientWindConfig.FOLIAGE_RESOLUTION.get();
+        if (!pixel && resolution == ClientWindConfig.FoliageResolution.ORIGINAL_16X16) {
+            this.pickSprite(spriteSet);
+        } else {
+            // Resolve once on spawn from the current atlas so resource reloads stay safe.
+            var atlas = (TextureAtlas) Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES);
+            var variants = resolution == ClientWindConfig.FoliageResolution.VANILLA_6X6 ? SMALL : MEDIUM;
+            var row = variants[petalFragment ? 3 : grassFragment ? 2 : coniferNeedles ? 1 : 0];
+            this.setSprite(atlas.getSprite(pixel ? PIXEL : row[random.nextInt(row.length)]));
+        }
+        this.quadSize = pixel ? 0.026f + random.nextFloat() * 0.010f : grassFragment ? 0.065f + random.nextFloat() * 0.045f : petalFragment ? 0.088f + random.nextFloat() * 0.045f : 0.105f + random.nextFloat() * 0.055f;
+        this.quadSize *= petalFragment ? .7f * ClientWindConfig.PETAL_SIZE.get().floatValue()
+            : grassFragment ? ClientWindConfig.GRASS_SIZE.get().floatValue()
+            : ClientWindConfig.LEAF_SIZE.get().floatValue();
         this.lifetime = grassFragment ? 65 + random.nextInt(85) : petalFragment ? 78 + random.nextInt(78) : 95 + random.nextInt(100);
         this.hasPhysics = true;
         this.gravity = 0.0f; // Custom gravity varies while floating and after landing.

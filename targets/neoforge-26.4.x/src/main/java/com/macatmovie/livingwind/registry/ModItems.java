@@ -16,6 +16,8 @@ public final class ModItems {
         new com.macatmovie.livingwind.flag.FlagItem(ModBlocks.FLAG.get(), new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(Registries.ITEM, id))));
     public static final DeferredHolder<Item, BlockItem> BALLOON = ITEMS.register("balloon", id ->
         new com.macatmovie.livingwind.item.BalloonItem(ModBlocks.BALLOON_BUNCH.get(), new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(Registries.ITEM, id))));
+    public static final DeferredHolder<Item, Item> CONFETTI = ITEMS.register("confetti", id ->
+        new com.macatmovie.livingwind.item.ConfettiItem( new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(Registries.ITEM, id))));
     public static final DeferredHolder<Item, Item> KITE = ITEMS.register("kite", id ->
         new com.macatmovie.livingwind.kite.KiteItem( new Item.Properties().stacksTo(1).setId(net.minecraft.resources.ResourceKey.create(Registries.ITEM, id))));
     public static final DeferredHolder<Item, BlockItem> PINWHEEL = ITEMS.register("pinwheel", id ->

@@ -451,7 +451,8 @@ public final class ParticleWindFilter {
                 || isSubmerged(particle)) return 0.0f;
         float localExposure = exposure(particle, id);
         return WindMath.windX(localStrength, ClientWindState.directionDegrees()) * localExposure * force
-            * response(id) * customResponse(id) * highWindVisualMultiplier(localStrength);
+            * response(id) * customResponse(id) * highWindVisualMultiplier(localStrength)
+            * (id == null && particle instanceof com.macatmovie.livingwind.client.instrument.ConfettiParticle paper ? paper.windResponse() : 1F);
     }
 
     public static float offsetZ(@Nullable Identifier id, @Nullable Particle particle) {
@@ -462,7 +463,8 @@ public final class ParticleWindFilter {
         if (!shouldAffect(id, particle) || localStrength < 0.001f
                 || isSubmerged(particle)) return 0.0f;
         return WindMath.windZ(localStrength, ClientWindState.directionDegrees()) * exposure(particle, id) * force
-            * response(id) * customResponse(id) * highWindVisualMultiplier(localStrength);
+            * response(id) * customResponse(id) * highWindVisualMultiplier(localStrength)
+            * (id == null && particle instanceof com.macatmovie.livingwind.client.instrument.ConfettiParticle paper ? paper.windResponse() : 1F);
     }
 
     private static boolean isSubmerged(@Nullable Particle particle) {

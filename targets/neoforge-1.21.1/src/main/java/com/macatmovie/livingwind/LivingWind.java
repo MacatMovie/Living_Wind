@@ -21,6 +21,7 @@ public final class LivingWind {
     public static final String MOD_ID = "livingwind";
 
     public LivingWind(IEventBus modBus, ModContainer container) {
+        modBus.addListener(com.macatmovie.livingwind.item.ConfettiItem::setup);
         modBus.addListener(com.macatmovie.livingwind.server.CommonConfigReload::onLoad);
         container.registerConfig(ModConfig.Type.COMMON, WindConfig.SPEC, "livingwind-common.toml");
         container.registerConfig(ModConfig.Type.CLIENT, ClientWindConfig.SPEC, "livingwind-client.toml");

@@ -26,6 +26,7 @@ public final class LivingWind {
         container.registerConfig(ModConfig.Type.CLIENT, ClientWindConfig.SPEC, "livingwind-client.toml");
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        com.macatmovie.livingwind.item.ConfettiItem.setup(modBus);
         com.macatmovie.livingwind.balloon.BalloonTypes.register(modBus);
         com.macatmovie.livingwind.registry.ModCreativeTabs.register(modBus);
         com.macatmovie.livingwind.registry.ModInstrumentRecipes.register(modBus);

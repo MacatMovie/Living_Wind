@@ -1,5 +1,6 @@
 package com.macatmovie.livingwind.block.entity;
 
+import com.macatmovie.livingwind.balloon.ConfettiData;
 import com.macatmovie.livingwind.config.WindConfig;
 import com.macatmovie.livingwind.registry.ModBlockEntities;
 import java.util.Arrays;
@@ -41,7 +42,7 @@ public final class BalloonBunchEntity extends BlockEntity {
     public int[] colors() { return colors; }
     public void removeBalloon(int index) {
         if (level == null || level.isClientSide || index < 0 || index >= count()) return;
-        colors = com.macatmovie.livingwind.balloon.BalloonHits.without(colors, index);
+        colors = com.macatmovie.livingwind.balloon.BalloonIds.without(colors, index, this);
         setChanged();
         liftCount(count());
         if (count() == 0) level.removeBlock(worldPosition, false);
@@ -50,8 +51,10 @@ public final class BalloonBunchEntity extends BlockEntity {
     public int count() { return colors.length; }
     public int color(int index) { return colors[index] & 0xFFFFFF; }
 
-    public boolean add(int color) {
+    public boolean add(int color) { return add(color, new int[0]); }
+    public boolean add(int color, int[] filling) {
         if (level == null || level.isClientSide || count() >= WindConfig.BALLOONS_PER_FENCE.get()) return false;
+        ConfettiData.add(this, count(), filling);
         colors = com.macatmovie.livingwind.balloon.BalloonIds.append(colors, color);
         setChanged();
         liftCount(count());

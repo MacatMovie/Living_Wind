@@ -11,6 +11,9 @@
     ],
     "modmenu": [
       "com.macatmovie.livingwind.fabric.ModMenuIntegration"
+    ],
+    "figura_api": [
+      "com.macatmovie.livingwind.client.compat.FiguraWind"
     ]
   },
   "mixins": [

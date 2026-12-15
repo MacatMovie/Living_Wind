@@ -7,7 +7,13 @@ public final class ModInstrumentRecipes {
     private static final java.util.function.Supplier<RecipeSerializer<PinwheelDyeRecipe>> SERIALIZER=TYPES.register("pinwheel_dye",()->new SimpleCraftingRecipeSerializer<>(PinwheelDyeRecipe::new));
     public static RecipeSerializer<PinwheelDyeRecipe> serializer(){return SERIALIZER.get();}
     private static final java.util.function.Supplier<RecipeSerializer<com.macatmovie.livingwind.item.BalloonDyeRecipe>> BALLOON=TYPES.register("balloon_dye",()->new SimpleCraftingRecipeSerializer<>(com.macatmovie.livingwind.item.BalloonDyeRecipe::new));
+    private static final java.util.function.Supplier<RecipeSerializer<com.macatmovie.livingwind.item.FillBalloonRecipe>> FILL_BALLOON=TYPES.register("fill_balloon",()->new SimpleCraftingRecipeSerializer<>(com.macatmovie.livingwind.item.FillBalloonRecipe::new));
+    private static final java.util.function.Supplier<RecipeSerializer<com.macatmovie.livingwind.item.MixConfettiRecipe>> MIX_CONFETTI=TYPES.register("mix_confetti",()->new SimpleCraftingRecipeSerializer<>(com.macatmovie.livingwind.item.MixConfettiRecipe::new));
+    private static final java.util.function.Supplier<RecipeSerializer<com.macatmovie.livingwind.item.ConfettiRecipe>> CONFETTI=TYPES.register("confetti",()->new SimpleCraftingRecipeSerializer<>(com.macatmovie.livingwind.item.ConfettiRecipe::new));
     public static RecipeSerializer<com.macatmovie.livingwind.item.BalloonDyeRecipe> balloon(){return BALLOON.get();}
+    public static RecipeSerializer<com.macatmovie.livingwind.item.FillBalloonRecipe> fill_balloon(){return FILL_BALLOON.get();}
+    public static RecipeSerializer<com.macatmovie.livingwind.item.MixConfettiRecipe> mix_confetti(){return MIX_CONFETTI.get();}
+    public static RecipeSerializer<com.macatmovie.livingwind.item.ConfettiRecipe> confetti(){return CONFETTI.get();}
     private static final java.util.function.Supplier<RecipeSerializer<com.macatmovie.livingwind.item.KiteDyeRecipe>> KITE=TYPES.register("kite_dye",()->new SimpleCraftingRecipeSerializer<>(com.macatmovie.livingwind.item.KiteDyeRecipe::new));
     public static RecipeSerializer<com.macatmovie.livingwind.item.KiteDyeRecipe> kite(){return KITE.get();}
     private static final java.util.function.Supplier<RecipeSerializer<com.macatmovie.livingwind.flag.FlagRecipe>> FLAG=TYPES.register("flag_wool",()->new SimpleCraftingRecipeSerializer<>(com.macatmovie.livingwind.flag.FlagRecipe::new));

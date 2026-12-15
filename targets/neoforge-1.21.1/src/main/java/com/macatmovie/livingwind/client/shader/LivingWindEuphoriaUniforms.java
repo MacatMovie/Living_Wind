@@ -37,7 +37,6 @@ public final class LivingWindEuphoriaUniforms {
             && !ClientWindState.dimensionWindDisabled();
     }
 
-    /** The shader can fall back to Complementary's original waving without the mod. */
     public static double activeValue() { return active() ? 1.0 : 0.0; }
     public static double windStrength() {
         if (!active()) return 0.0;
@@ -168,6 +167,7 @@ public final class LivingWindEuphoriaUniforms {
                 Object perFrame = Enum.valueOf((Class<? extends Enum>) freq.asSubclass(Enum.class), "PER_FRAME");
                 Method register = holder.getMethod("uniform1f", freq, String.class, DoubleSupplier.class);
                 addIris(register, uniforms, perFrame, "livingWindActive", LivingWindEuphoriaUniforms::activeValue);
+                addIris(register, uniforms, perFrame, "livingWindAtlasReady", AnchorAtlas::ready);
                 addIris(register, uniforms, perFrame, "livingWindStrength", LivingWindEuphoriaUniforms::windStrength);
                 addIris(register, uniforms, perFrame, "livingWindGust", LivingWindEuphoriaUniforms::windGust);
                 addIris(register, uniforms, perFrame, "livingWindDirectionX", LivingWindEuphoriaUniforms::directionX);
@@ -213,6 +213,7 @@ public final class LivingWindEuphoriaUniforms {
         try {
             Method uniform1f = declarer.getClass().getMethod("uniform1f", String.class, DoubleSupplier.class);
             add(uniform1f, declarer, "livingWindActive", LivingWindEuphoriaUniforms::activeValue);
+            add(uniform1f, declarer, "livingWindAtlasReady", AnchorAtlas::ready);
             add(uniform1f, declarer, "livingWindStrength", LivingWindEuphoriaUniforms::windStrength);
             add(uniform1f, declarer, "livingWindGust", LivingWindEuphoriaUniforms::windGust);
             add(uniform1f, declarer, "livingWindDirectionX", LivingWindEuphoriaUniforms::directionX);

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "livingwind:confetti",
+  "ingredients": [
+    "minecraft:paper",
+    "#livingwind:tether_dyes",
+    "minecraft:shears"
+  ],
+  "result": {
+    "id": "livingwind:confetti",
+    "count": 8
+  }
+}

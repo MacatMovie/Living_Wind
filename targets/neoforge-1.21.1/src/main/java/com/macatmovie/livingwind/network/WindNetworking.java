@@ -19,6 +19,9 @@ public final class WindNetworking {
         PayloadRegistrar registrar = event.registrar("13");
         registrar.playToClient(com.macatmovie.livingwind.balloon.TetherRules.TYPE, com.macatmovie.livingwind.balloon.TetherRules.CODEC,
             (rules,ctx) -> com.macatmovie.livingwind.balloon.TetherSettings.accept(rules));
+        registrar.playToClient(com.macatmovie.livingwind.balloon.ConfettiBurst.TYPE,
+            com.macatmovie.livingwind.balloon.ConfettiBurst.CODEC,
+            (burst,ctx) -> com.macatmovie.livingwind.client.instrument.ConfettiParticle.emit(burst));
         registrar.playToClient(com.macatmovie.livingwind.balloon.BalloonBurst.TYPE,
             com.macatmovie.livingwind.balloon.BalloonBurst.CODEC,
             (burst,ctx) -> com.macatmovie.livingwind.client.instrument.BalloonRenderer.burst(burst));
@@ -29,6 +32,7 @@ public final class WindNetworking {
             WindSyncPayload.STREAM_CODEC,
             (payload, context) -> {
                 ClientWindState.accept(payload);
+                com.macatmovie.livingwind.compat.ImmersiveVehicleWind.sync(payload.flags());
                 ClientWindState.setHighSeasWindEnabled(payload.highSeasWindEnabled());
                 com.macatmovie.livingwind.compat.CreateAtmosphericsWindCompat.onWindSync(payload);
             }

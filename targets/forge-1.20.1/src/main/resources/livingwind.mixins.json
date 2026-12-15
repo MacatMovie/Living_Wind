@@ -14,6 +14,9 @@
     "OfficialParticleRainSnowWindMixin",
     "OfficialParticleRainDataAccess",
     "EuphoriaAutoShaderMixin",
+    "AnchorSamplerMixin",
+    "AnchorUpdatesMixin",
+    "OculusAnchorSamplerMixin",
     "IrisIncludeGraphShaderMixin",
     "OculusIncludeGraphShaderMixin",
     "EuphoriaUniformsMixin",
@@ -51,7 +54,10 @@
     "ChimesGlassAmbientMixin",
     "AlekiShipsTelltaleMixin",
     "ImmersiveOverlaysInventoryMixin",
-    "ImmersiveOverlaysWindMixin"
+    "ImmersiveOverlaysWindMixin",
+    "PhysicsWeatherMixin",
+    "ElytraPhysicsWindMixin",
+    "WeatherGlassWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -72,6 +78,7 @@
     "ValkyrienSailsWindManagerMixin",
     "FlagUntieMixin",
     "BalloonProjectileMixin",
-    "TetherMobMixin"
+    "TetherMobMixin",
+    "ImmersiveVehicleWindMixin"
   ]
 }

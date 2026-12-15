@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 public final class ClientWindEvents {
+    private static final boolean HAS_PHYSICS_MOD = net.neoforged.fml.ModList.get().isLoaded("physicsmod");
     private static int tickCounter;
     // Advances only while the game is running. Paused singleplayer must not age
     // shelter measurements or evict indoor smoke positions while particles freeze.
@@ -18,6 +19,8 @@ public final class ClientWindEvents {
     private ClientWindEvents() {}
 
     public static void onClientTick(ClientTickEvent.Post event) {
+        com.macatmovie.livingwind.client.shader.AnchorAtlas.tick();
+        if (HAS_PHYSICS_MOD) PhysicsWind.tick();
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         Player player = mc.player;

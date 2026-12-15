@@ -10,6 +10,7 @@ public final class ModItems {
     public static final RegistryHandle<BlockItem> WIND_VANE = new RegistryHandle<>();
     public static final RegistryHandle<BlockItem> FLAG = new RegistryHandle<>();
     public static final RegistryHandle<BlockItem> BALLOON = new RegistryHandle<>();
+    public static final RegistryHandle<Item> CONFETTI = new RegistryHandle<>();
     public static final RegistryHandle<Item> KITE = new RegistryHandle<>();
     public static final RegistryHandle<BlockItem> PINWHEEL = new RegistryHandle<>();
     public static final RegistryHandle<Item> WIND_COMPASS = new RegistryHandle<>();
@@ -23,6 +24,7 @@ public final class ModItems {
         WIND_VANE.set(Registry.register(BuiltInRegistries.ITEM, LivingWind.id("wind_vane"), new BlockItem(ModBlocks.WIND_VANE.get(), new Item.Properties())));
         FLAG.set(Registry.register(BuiltInRegistries.ITEM, LivingWind.id("flag"), new com.macatmovie.livingwind.flag.FlagItem(ModBlocks.FLAG.get(), new Item.Properties())));
         BALLOON.set(Registry.register(BuiltInRegistries.ITEM, LivingWind.id("balloon"), new com.macatmovie.livingwind.item.BalloonItem(ModBlocks.BALLOON_BUNCH.get(), new Item.Properties())));
+        CONFETTI.set(Registry.register(BuiltInRegistries.ITEM, LivingWind.id("confetti"), new com.macatmovie.livingwind.item.ConfettiItem( new Item.Properties())));
         KITE.set(Registry.register(BuiltInRegistries.ITEM, LivingWind.id("kite"), new com.macatmovie.livingwind.kite.KiteItem( new Item.Properties().stacksTo(1))));
         PINWHEEL.set(Registry.register(BuiltInRegistries.ITEM, LivingWind.id("pinwheel"), new BlockItem(ModBlocks.PINWHEEL.get(), new Item.Properties())));
         WIND_COMPASS.set(Registry.register(BuiltInRegistries.ITEM, LivingWind.id("wind_compass"), new com.macatmovie.livingwind.item.InstrumentPlaceableItem(ModBlocks.WIND_COMPASS.get(), new Item.Properties().stacksTo(1))));

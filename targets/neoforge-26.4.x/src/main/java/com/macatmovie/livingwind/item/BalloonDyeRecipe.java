@@ -5,7 +5,7 @@ import net.minecraft.world.item.crafting.*;
 public final class BalloonDyeRecipe extends ShapedRecipe {
     public BalloonDyeRecipe() { super(new Recipe.CommonInfo(true), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC,""),
         ShapedRecipePattern.of(java.util.Map.of('D',PinwheelDyeRecipe.tetherDyes(),'L',Ingredient.of(Items.LEATHER),'T',Ingredient.of(Items.LEAD)),"D","L","T"), new ItemStackTemplate(ModItems.BALLOON.get(),3)); }
-    private static int rgb(ItemStack stack) {
+    static int rgb(ItemStack stack) {
         var explicit = stack.get(net.minecraft.core.component.DataComponents.DYED_COLOR);
         if (explicit != null) return explicit.rgb();
         int id = PinwheelDyeRecipe.dye(stack);

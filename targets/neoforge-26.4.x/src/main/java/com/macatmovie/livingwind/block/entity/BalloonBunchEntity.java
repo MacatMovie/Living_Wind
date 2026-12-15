@@ -1,4 +1,5 @@
 package com.macatmovie.livingwind.block.entity;
+import com.macatmovie.livingwind.balloon.ConfettiData;
 
 import com.macatmovie.livingwind.config.WindConfig;
 import com.macatmovie.livingwind.registry.ModBlockEntities;
@@ -11,7 +12,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public final class BalloonBunchEntity extends BlockEntity {
+public final class BalloonBunchEntity extends BlockEntity implements ConfettiData.Holder {
+    private CompoundTag paper;
+    public CompoundTag paper(){return paper;}
+    public void paper(CompoundTag value){paper=value;}
     private int[] colors = new int[0];
 
     // Client level references must not keep chunks or previous worlds alive.
@@ -26,7 +30,7 @@ public final class BalloonBunchEntity extends BlockEntity {
     public int[] colors() { return colors; }
     public void removeBalloon(int index) {
         if (level == null || level.isClientSide() || index < 0 || index >= count()) return;
-        colors = com.macatmovie.livingwind.balloon.BalloonIds.without(colors,index);
+        colors = com.macatmovie.livingwind.balloon.BalloonIds.without(colors,index,this);
         setChanged();
         if (count() == 0) level.removeBlock(worldPosition, false);
         else level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -44,13 +48,13 @@ public final class BalloonBunchEntity extends BlockEntity {
 
     @Override protected void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
         super.loadAdditional(tag);
-        int[] saved = tag.getIntArray("Colors").orElseGet(()->new int[0]);
+        ConfettiData.load(this,tag.getIntArray("LivingWindPaper").orElse(new int[0])); int[] saved = tag.getIntArray("Colors").orElseGet(()->new int[0]);
         colors = com.macatmovie.livingwind.balloon.BalloonIds.restore(saved);
     }
 
     @Override protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
         super.saveAdditional(tag);
-        tag.putIntArray("Colors", colors);
+        tag.putIntArray("Colors", colors); if(paper!=null)tag.putIntArray("LivingWindPaper",ConfettiData.save(this,colors.length));
     }
 
     @Override public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider access) {

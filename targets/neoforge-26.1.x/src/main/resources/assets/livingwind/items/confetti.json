@@ -1,0 +1,21 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "minecraft:custom_data",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "livingwind:item/mixed_confetti"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "livingwind:item/confetti",
+      "tints": [
+        {
+          "type": "minecraft:dye",
+          "default": -1
+        }
+      ]
+    }
+  }
+}

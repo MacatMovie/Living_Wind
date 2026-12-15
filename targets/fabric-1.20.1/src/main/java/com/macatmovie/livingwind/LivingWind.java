@@ -24,6 +24,7 @@ public final class LivingWind implements ModInitializer {
         WindConfig.SPEC.load("livingwind-common-fabric.json");
         ModBlocks.register();
         ModItems.register();
+        com.macatmovie.livingwind.item.ConfettiItem.setup();
         com.macatmovie.livingwind.balloon.BalloonTypes.register();
         com.macatmovie.livingwind.registry.KiteTypes.register();
         ModBlockEntities.register();

@@ -9,6 +9,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.player.Player;
 
 public final class ClientWindEvents {
+    private static final boolean HAS_PHYSICS_MOD = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("physicsmod");
     private static int tickCounter;
     // Advances only while the game is running. Paused singleplayer must not age
     // shelter measurements or evict indoor smoke positions while particles freeze.
@@ -60,6 +61,8 @@ public final class ClientWindEvents {
     }
 
     public static void onClientTick() {
+        com.macatmovie.livingwind.client.shader.AnchorAtlas.tick();
+        if (HAS_PHYSICS_MOD) PhysicsWind.tick();
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         Player player = mc.player;

@@ -1,5 +1,6 @@
 package com.macatmovie.livingwind.block;
 
+import com.macatmovie.livingwind.balloon.ConfettiData;
 import com.macatmovie.livingwind.block.entity.BalloonBunchEntity;
 import com.macatmovie.livingwind.item.BalloonItem;
 import com.macatmovie.livingwind.registry.ModItems;
@@ -47,14 +48,14 @@ public final class BalloonBunchBlock extends Block implements EntityBlock {
         if (canSurvive(state, level, pos)) return;
         if (level.getBlockEntity(pos) instanceof BalloonBunchEntity bunch && bunch.count() > 0
                 && com.macatmovie.livingwind.balloon.LooseBalloons.release(level,
-                    net.minecraft.world.phys.Vec3.atBottomCenterOf(pos), bunch.colors())) {
+                    net.minecraft.world.phys.Vec3.atBottomCenterOf(pos), bunch.colors(), ConfettiData.pockets(bunch))) {
             level.removeBlock(pos, false);
         } else level.destroyBlock(pos, true);
     }
 
     @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof BalloonBunchEntity bunch) bunch.add(BalloonItem.color(stack));
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof BalloonBunchEntity bunch) bunch.add(BalloonItem.color(stack), ConfettiData.read(stack));
     }
 
     @Override public List<ItemStack> getDrops(BlockState state, LootParams.Builder loot) {
@@ -63,6 +64,7 @@ public final class BalloonBunchBlock extends Block implements EntityBlock {
             for (int i = 0; i < bunch.count(); i++) {
                 ItemStack stack = new ItemStack(ModItems.BALLOON.get());
                 BalloonItem.setColor(stack, bunch.color(i));
+                ConfettiData.write(stack, ConfettiData.at(bunch, i));
                 drops.add(stack);
             }
         }

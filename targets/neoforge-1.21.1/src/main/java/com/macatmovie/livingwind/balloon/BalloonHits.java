@@ -103,9 +103,9 @@ public final class BalloonHits {
         if (best.index < 0 || best.index >= before.length) return;
         BalloonBurst.send(level, best.anchor, best.index, before[best.index], best.point);
         if (best.anchor instanceof BalloonBunchEntity bunch) bunch.removeBalloon(best.index);
-        else if (best.anchor instanceof Mob mob) MobBalloons.set(mob, without(before, best.index));
+        else if (best.anchor instanceof Mob mob) MobBalloons.set(mob, BalloonIds.without(before, best.index, best.anchor));
         else if (best.anchor instanceof LooseBalloons loose) {
-            var next = without(before, best.index);
+            var next = BalloonIds.without(before, best.index, best.anchor);
             if (next.length == 0) loose.discard(); else loose.colors(next);
         }
         level.playSound(null, best.point.x, best.point.y, best.point.z, BalloonTypes.POP.get(), SoundSource.BLOCKS, .98F, .95F + level.random.nextFloat() * .10F);
@@ -137,7 +137,8 @@ public final class BalloonHits {
         if (from.add(travel.scale(along)).distanceToSqr(tie) > reach * reach) return best;
         BlockPos pos = BlockPos.containing(tie);
         var wind = WindApi.getAt(level, pos);
-        double strength = com.macatmovie.livingwind.wind.GameplayShelter.entityExposed(level, pos) ? wind.strength() : 0;
+        double strength = key instanceof LooseBalloons bunchInAir ? wind.strength() * bunchInAir.windExposure()
+            : (com.macatmovie.livingwind.wind.GameplayShelter.entityExposed(level, pos) ? wind.strength() : 0);
         double gust = strength / (.65 + Math.max(0, strength)), angle = Math.toRadians(wind.directionDegrees());
         double fx = -Math.sin(angle) * gust, fz = Math.cos(angle) * gust;
         for (int i = 0; i < count; i++) {

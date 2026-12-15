@@ -8,7 +8,7 @@ public final class BalloonDyeRecipe extends ShapedRecipe {
         Ingredient d=PinwheelDyeRecipe.tetherDyes(),l=Ingredient.of(Items.LEATHER),s=Ingredient.of(Items.STICK),t=Ingredient.of(Items.LEAD);
         return net.minecraft.core.NonNullList.of(Ingredient.EMPTY,d,l,t);
     }
-    private static int rgb(ItemStack stack) {
+    static int rgb(ItemStack stack) {
         var display = stack.getTagElement("display");
         if (display != null && display.contains("color")) return display.getInt("color");
         int id = PinwheelDyeRecipe.dye(stack);

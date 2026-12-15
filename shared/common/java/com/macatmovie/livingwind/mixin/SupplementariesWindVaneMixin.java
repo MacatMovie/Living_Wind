@@ -98,9 +98,8 @@ public abstract class SupplementariesWindVaneMixin {
                 float sway = amplitude * (float) (0.68 * Math.sin(frame * 0.038 + phase)
                     + 0.32 * Math.sin(frame * 0.017 + phase * 1.47));
 
-                // Keep Supplementaries' already-tested facing convention; the
-                // incoming yaw is the direction the air travels TO.
-                float target = WindMath.normalizeDegrees(ClientWindState.directionDegrees() + sway);
+                // Supplementaries faces downwind at the unmodified flow bearing.
+                float target = WindMath.normalizeDegrees(ClientWindState.directionDegrees() + (ClientWindConfig.WIND_VANE_POINTS_DOWNWIND.get() ? 0f : 180f) + sway);
                 float omega = 0.105f + 0.052f * windScale;
                 float dampingRatio = 0.90f;
                 float delta = WindMath.shortestDeltaDegrees(livingwind$suppVaneYaw, target);

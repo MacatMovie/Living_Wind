@@ -93,3 +93,14 @@ neoForge {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 jar { archiveFileName = "LivingWind-ClientEdition-NeoForge-${minecraft_version}-v${mod_version}.jar" }
 idea { module { downloadSources = true; downloadJavadoc = true } }
+
+// Optional Figura extension. Restrict this repository to the API provider.
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeModule 'maven.modrinth', 'figura' }
+    }
+}
+ext.livingWindFiguraVersion = 'AvgeQoZm'
+ext.livingWindFiguraScope = 'compileOnly'
+apply from: file('../../scripts/figura-compile.gradle')

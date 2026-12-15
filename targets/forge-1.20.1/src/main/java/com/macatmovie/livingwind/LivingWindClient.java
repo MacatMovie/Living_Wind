@@ -32,12 +32,14 @@ public final class LivingWindClient {
         event.register((stack, index) -> 0xFF000000 | com.macatmovie.livingwind.flag.FlagItem.color(stack), ModItems.FLAG.get());
         event.register(com.macatmovie.livingwind.kite.KiteItem::tint,ModItems.KITE.get());
         event.register((stack,index)->index==0 ? 0xff000000 | com.macatmovie.livingwind.item.BalloonItem.color(stack) : -1,ModItems.BALLOON.get());
+        event.register((stack,index)->index==0 ? 0xff000000 | com.macatmovie.livingwind.item.ConfettiItem.color(stack) : -1,ModItems.CONFETTI.get());
     }
     private LivingWindClient() {}
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+        net.minecraft.client.renderer.item.ItemProperties.register(ModItems.CONFETTI.get(),LivingWind.id("mixed"),(stack,level,owner,seed)->com.macatmovie.livingwind.item.ConfettiItem.mixed(stack)?1F:0F);
         net.minecraft.client.renderer.item.ItemProperties.register(ModItems.KITE.get(),LivingWind.id("kite_out"),
             (stack,level,owner,seed)->com.macatmovie.livingwind.kite.KiteItem.link(stack)==null ? 0F : 1F);
             ModLoadingContext.get().registerExtensionPoint(

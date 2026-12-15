@@ -36,3 +36,14 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.
 // Development jar stays distinguishable; only remapJar is shipped as a playable Fabric mod.
 tasks.named('jar') { archiveFileName = "LivingWind-Fabric-${minecraft_version}-v${mod_version}-dev.jar" }
 tasks.named('remapJar') { archiveFileName = "LivingWind-Fabric-${minecraft_version}-v${mod_version}.jar" }
+
+// Optional Figura API, never included in the output.
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeModule 'maven.modrinth', 'figura' }
+    }
+}
+ext.livingWindFiguraVersion = 'ugF3NunW'
+ext.livingWindFiguraScope = 'modCompileOnly'
+apply from: file('../../scripts/figura-compile.gradle')

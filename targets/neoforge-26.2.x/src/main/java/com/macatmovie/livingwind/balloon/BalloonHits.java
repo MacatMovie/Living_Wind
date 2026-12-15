@@ -49,7 +49,7 @@ public final class BalloonHits {
         BalloonBurst.send(level, best.anchor, best.index, before[best.index], best.point);
         if (best.anchor instanceof BalloonBunchEntity bunch) bunch.removeBalloon(best.index);
         else if (best.anchor instanceof LooseBalloons loose) {
-            var next = without(loose.colors(), best.index);
+            var next = BalloonIds.without(loose.colors(), best.index,loose);
             if (next.length == 0) loose.discard(); else loose.colors(next);
         }
         level.playSound(null, best.point.x, best.point.y, best.point.z, BalloonTypes.POP.get(), SoundSource.BLOCKS, .98F, .95F + level.getRandom().nextFloat() * .10F);

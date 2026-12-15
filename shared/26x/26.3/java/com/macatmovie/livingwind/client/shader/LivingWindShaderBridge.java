@@ -21,7 +21,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -95,7 +94,6 @@ public final class LivingWindShaderBridge {
     """ + "\n";
 
 
-    private static final Set<String> REPORTED_RUNTIME_FILES = ConcurrentHashMap.newKeySet();
     private static volatile Path gameDirectory;
 
     /** Can be set during client initialization, but ZIPs may load before then. */
@@ -120,8 +118,6 @@ public final class LivingWindShaderBridge {
         if (mcwind) return EuphoriaMcwindPatch.patchMarker(source);
         if (cloud) {
             String result = CloudShaderPatch.patch(normalized, source);
-            if (!result.equals(source) && REPORTED_RUNTIME_FILES.add(normalized))
-                System.out.println("[Living Wind] Runtime-only Complementary cloud shader: " + normalized);
             return result;
         }
         byte[] patched = wave ? patchSource(source.getBytes(StandardCharsets.UTF_8))
@@ -130,17 +126,8 @@ public final class LivingWindShaderBridge {
             // The on-disk fallback may already have supplied our scalar uniforms.
             return wave && source.contains(MARKER) ? EuphoriaMcwindPatch.patchWaving(source) : source;
         }
-        if (REPORTED_RUNTIME_FILES.add(normalized)) {
-            System.out.println("[Living Wind] Runtime-only Complementary wind shader: " + normalized);
-        }
         String result = new String(patched, StandardCharsets.UTF_8);
-        if (wave) {
-            String nativeFoliage = EuphoriaMcwindPatch.patchWaving(result);
-            if (!nativeFoliage.equals(result) && REPORTED_RUNTIME_FILES.add(normalized + "#mcwind"))
-                System.out.println("[Living Wind] Euphoria MCWIND foliage adapter prepared: " + normalized);
-            return nativeFoliage;
-        }
-        return result;
+        return wave ? EuphoriaMcwindPatch.patchWaving(result) : result;
     }
 
     private static Path findShaderpacksRoot(Path path) {

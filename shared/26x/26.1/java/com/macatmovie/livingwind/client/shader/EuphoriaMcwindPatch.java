@@ -17,8 +17,9 @@ public final class EuphoriaMcwindPatch {
     private static final String AVAILABLE = "LW_EP_MCWIND_AVAILABLE";
     private static final String GUARD = "#if defined MCWIND_INTERNAL && (defined GBUFFERS_TERRAIN || defined SHADOW || defined GBUFFERS_BLOCK)";
     private static final String CALL = "#if defined MCWIND_INTERNAL && (defined GBUFFERS_TERRAIN || defined SHADOW)\n        if (DoWave_MCWIND(playerPos.xyz, worldPos, mat)) return;\n    #endif";
-    // Gate on the exact native hook body from EP 1.11.2. Unknown revisions keep
-    // the established LW patch instead of compiling against unknown functions.
+    // Match shader code independently of pack names and release numbers.
+    // Unknown executable changes keep the ordinary wave bridge.
+    private static final String NORMALIZED_HOOK = "46950cd1ee2c863e2e89d1e1016fb182ff8044d77f4f5913e4de6f4a67e5c68f";
     private static final String HOOK_HASH = "0e4e5dce20b11ea594d04c20ac7c054345d631f1bb9ae07d3e1c93a3a1a0b1ea";
     private static final String HOOK_1_11_6 = "85491c86ac4a5e931379b19f06d0f643dfe518279453f44ad37c30b69aa8a880";
     private static final String HEADER = """
@@ -100,7 +101,7 @@ public final class EuphoriaMcwindPatch {
     public static boolean markerPath(String path) { return path.endsWith(MARKER); }
 
     public static String patchMarker(String source) {
-        if (source.contains(AVAILABLE) || !source.contains("A MCWIND provider replaces the contents of this file at pack load.")) return source;
+        if (source.contains(AVAILABLE) || source.length() > 8192 || source.contains("\\")) return source;
         if (!source.lines().allMatch(line -> line.isBlank() || line.stripLeading().startsWith("//"))) return source;
         return source + "\n" + HEADER;
     }
@@ -113,7 +114,21 @@ public final class EuphoriaMcwindPatch {
         String original = s.substring(a, b);
         String fingerprint = hash(original);
         boolean newerHook = HOOK_1_11_6.equals(fingerprint);
-        if (!newerHook && !HOOK_HASH.equals(fingerprint)) return source;
+        if (!newerHook && !HOOK_HASH.equals(fingerprint)) {
+            // Accept comment and horizontal whitespace changes only. Preserve
+            // directive boundaries and reject line continuations and block comments.
+            if (original.length() > 65536 || original.indexOf(92) >= 0 || original.contains("/*")) return source;
+            String normalized = original.lines()
+                .map(line -> line.split("//", 2)[0].strip().replaceAll("[ \\t]+", " "))
+                .filter(line -> !line.isEmpty()).collect(java.util.stream.Collectors.joining("\n"));
+            if (!NORMALIZED_HOOK.equals(hash(normalized))) return source;
+            newerHook = true;
+            // Restore the insertion points used by the guarded replacements below.
+            original = normalized.replace("\n#include \"/mcwind/mcwind.glsl\"", "\n    #include \"/mcwind/mcwind.glsl\"")
+                .replace("\nif (MAT_SNOW_LAYER) {", "\n        if (MAT_SNOW_LAYER) {")
+                .replace("\n#endif\n#if defined MCW_WEBS", "\n    #endif\n\n    #if defined MCW_WEBS") + "\n";
+            if (!original.contains("    #endif\n\n    #if defined MCW_WEBS")) return source;
+        }
         String declarationStart = "uniform float livingWindActive;";
         String declarationEnd = "uniform float livingWindTime;";
         if (count(s, declarationStart) != 1 || count(s, declarationEnd) != 1) return source;

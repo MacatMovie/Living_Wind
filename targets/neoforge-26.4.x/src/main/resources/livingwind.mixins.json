@@ -47,10 +47,15 @@
     "Chimes26AmbientMixin",
     "Chimes26BellAmbientMixin",
     "IrisCommonUniformsMixin",
+    "AnchorSamplerMixin",
+    "AnchorUpdatesMixin",
+    "OculusAnchorSamplerMixin",
     "IrisIncludeGraphShaderMixin",
     "EuphoriaUniformsMixin",
     "ImmersiveOverlaysInventoryMixin",
-    "ImmersiveOverlaysWindMixin"
+    "ImmersiveOverlaysWindMixin",
+    "PhysicsWeatherMixin",
+    "ElytraPhysicsWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

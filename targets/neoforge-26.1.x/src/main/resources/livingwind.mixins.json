@@ -44,10 +44,15 @@
     "Chimes26GlassModelMixin",
     "AmendmentsPendulumWindMixin",
     "IrisCommonUniformsMixin",
+    "AnchorSamplerMixin",
+    "AnchorUpdatesMixin",
+    "OculusAnchorSamplerMixin",
     "IrisIncludeGraphShaderMixin",
     "EuphoriaUniformsMixin",
     "ImmersiveOverlaysInventoryMixin",
-    "ImmersiveOverlaysWindMixin"
+    "ImmersiveOverlaysWindMixin",
+    "PhysicsWeatherMixin",
+    "ElytraPhysicsWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -59,6 +64,7 @@
     "IcyHorseGliderWindMixin",
     "FlagUntieMixin",
     "BalloonProjectileMixin",
-    "TetherMobMixin"
+    "TetherMobMixin",
+    "ImmersiveVehicleWindMixin"
   ]
 }

@@ -45,11 +45,14 @@ public final class LivingWindClient implements ClientModInitializer {
         BlockEntityRendererRegistry.register(ModBlockEntities.BALLOON_BUNCH.get(), com.macatmovie.livingwind.client.instrument.BalloonRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack,index) ->
             index==0 ? 0xFF000000 | com.macatmovie.livingwind.item.BalloonItem.color(stack) : -1,ModItems.BALLOON.get());
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack,index) ->
+            index==0 ? 0xFF000000 | com.macatmovie.livingwind.item.ConfettiItem.color(stack) : -1,ModItems.CONFETTI.get());
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler,client) ->
             com.macatmovie.livingwind.client.instrument.BalloonRenderer.clearClient());
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.macatmovie.livingwind.registry.KiteTypes.KITE.get(),
             com.macatmovie.livingwind.client.instrument.KiteRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(com.macatmovie.livingwind.kite.KiteItem::tint,ModItems.KITE.get());
+        net.minecraft.client.renderer.item.ItemProperties.register(ModItems.CONFETTI.get(),LivingWind.id("mixed"),(stack,level,owner,seed)->com.macatmovie.livingwind.item.ConfettiItem.mixed(stack)?1F:0F);
         net.minecraft.client.renderer.item.ItemProperties.register(ModItems.KITE.get(), LivingWind.id("kite_out"),
             (stack, level, owner, seed) -> com.macatmovie.livingwind.kite.KiteItem.link(stack) == null ? 0F : 1F);
         com.macatmovie.livingwind.client.shader.LivingWindShaderBridge.setGameDirectory(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir());

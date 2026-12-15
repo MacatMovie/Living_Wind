@@ -51,6 +51,9 @@ public final class WindConfig {
     public static final ModConfigSpec.BooleanValue SMALL_SHIPS_WIND_ENABLED;
     public static final ModConfigSpec.BooleanValue TREASURE_BALLOONS_WIND_ENABLED;
     public static final ModConfigSpec.BooleanValue DELIGHT_OF_FLIGHT_BALLOON_WIND_ENABLED;
+    public static final ModConfigSpec.BooleanValue IV_ENABLED;
+    public static final ModConfigSpec.DoubleValue IV_SCALE;
+    public static final ModConfigSpec.BooleanValue IV_DEBUG;
     public static final ModConfigSpec.BooleanValue SUPERB_WARFARE_AIRCRAFT_WIND_ENABLED;
     public static final ModConfigSpec.DoubleValue SUPERB_WARFARE_AIRCRAFT_WIND_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue DELIGHT_OF_FLIGHT_BALLOON_WIND_MULTIPLIER;
@@ -533,6 +536,15 @@ public final class WindConfig {
         SUPERB_WARFARE_AIRCRAFT_WIND_MULTIPLIER = b.comment("Horizontal wind acceleration multiplier for Superb Warfare aircraft. 0 means no wind effect; 1.0 is subtle; acceleration is capped to avoid extreme gusts.")
             .translation("livingwind.config.superbWarfareAircraftWindMultiplier")
             .defineInRange("windMultiplier", 1.0, 0.0, 5.0);
+        b.pop();
+
+        b.comment("Immersive Vehicles fixed-wing aircraft.").translation("livingwind.config.section.immersiveVehicles").push("immersiveVehicles");
+        IV_ENABLED = b.comment("Apply headwinds and tailwinds to airborne fixed-wing aircraft.")
+            .translation("livingwind.config.ivEnabled").define("enabled", true);
+        IV_SCALE = b.comment("Default 1 gives 2% per wind unit. Above 5 rounds to whole steps. Maximum adjustment 30%.")
+            .translation("livingwind.config.ivScale").defineInRange("windMultiplier", 1.0, 0.0, 15.0);
+        IV_DEBUG = b.comment("Log movement samples and skipped vehicles once every two seconds per vehicle.")
+            .translation("livingwind.config.ivDebug").define("debugMovement", false);
         b.pop();
 
         b.comment("Low-frequency server-to-client wind synchronization.")

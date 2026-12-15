@@ -13,6 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = LivingWind.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ClientWindEvents {
+    private static final boolean HAS_PHYSICS_MOD = net.minecraftforge.fml.ModList.get().isLoaded("physicsmod");
     private static int tickCounter;
     // Advances only while the game is running. Paused singleplayer must not age
     // shelter measurements or evict indoor smoke positions while particles freeze.
@@ -24,6 +25,8 @@ public final class ClientWindEvents {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
+        com.macatmovie.livingwind.client.shader.AnchorAtlas.tick();
+        if (HAS_PHYSICS_MOD) PhysicsWind.tick();
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         Player player = mc.player;

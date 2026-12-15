@@ -148,6 +148,10 @@ public final class LivingWindConfigScreen extends Screen {
         slider("Windmill Wind Influence", WindConfig.IE_WINDMILL_WIND_INFLUENCE.get(), WindConfig.IE_WINDMILL_WIND_INFLUENCE::set, 0, 3);
         bool("Collapsible Glider Wind", WindConfig.IE_GLIDER_WIND_ENABLED.get(), WindConfig.IE_GLIDER_WIND_ENABLED::set);
         slider("Glider Wind Influence", WindConfig.IE_GLIDER_WIND_INFLUENCE.get(), WindConfig.IE_GLIDER_WIND_INFLUENCE::set, 0, 3);
+        header("Immersive Vehicles");
+        bool("Enable Aircraft Wind", WindConfig.IV_ENABLED.get(), WindConfig.IV_ENABLED::set);
+        slider("Aircraft Wind Multiplier", WindConfig.IV_SCALE.get(), WindConfig.IV_SCALE::set, 0, 15);
+        bool("Log Aircraft Movement", WindConfig.IV_DEBUG.get(), WindConfig.IV_DEBUG::set);
         header("Immersive Aircraft");
         boolTooltip("Immersive Aircraft Wind Integration", WindConfig.IMMERSIVE_AIRCRAFT_WIND_ENABLED.get(), WindConfig.IMMERSIVE_AIRCRAFT_WIND_ENABLED::set,
             "Replace native aircraft wind with directional Living Wind drift and turbulence while airborne.");
@@ -245,8 +249,19 @@ public final class LivingWindConfigScreen extends Screen {
         number("Minimum Wind Strength", ClientWindConfig.WIND_STREAKS_MIN_STRENGTH.get(), ClientWindConfig.WIND_STREAKS_MIN_STRENGTH::set, 0, 2.5);
         integer("Maximum Active Streaks", ClientWindConfig.WIND_STREAKS_MAX_ACTIVE.get(), ClientWindConfig.WIND_STREAKS_MAX_ACTIVE::set, 0, 80);
 
-        header("Windblown Leaves");
-        bool("Enable Windblown Leaves", ClientWindConfig.LEAF_PARTICLES_ENABLED.get(), ClientWindConfig.LEAF_PARTICLES_ENABLED::set);
+        header("Windblown Foliage");
+        {
+            String[] labels = {"8x8", "Vanilla 6x6", "Original 16x16"};
+            Button button = Button.builder(Component.literal(labels[ClientWindConfig.FOLIAGE_RESOLUTION.get().ordinal()]), x -> {
+                int next = (ClientWindConfig.FOLIAGE_RESOLUTION.get().ordinal()+1) % labels.length;
+                ClientWindConfig.FOLIAGE_RESOLUTION.set(ClientWindConfig.FoliageResolution.values()[next]);
+                x.setMessage(Component.literal(labels[next]));
+            }).bounds(0,0,180,20).build();
+            rows.add(Row.value(Component.literal("Foliage Texture Resolution"), button, null));
+            addRenderableWidget(button);
+        }
+        bool("Pixel Petals", ClientWindConfig.PIXEL_PETALS.get(), ClientWindConfig.PIXEL_PETALS::set);
+        bool("Enable Windblown Foliage", ClientWindConfig.LEAF_PARTICLES_ENABLED.get(), ClientWindConfig.LEAF_PARTICLES_ENABLED::set);
         bool("Texture-Derived Colors", ClientWindConfig.LEAF_TEXTURE_COLORS.get(), ClientWindConfig.LEAF_TEXTURE_COLORS::set);
         nav("Leaf Particle Types (by Block)", () -> minecraft.setScreen(new ForgeLeafTypeMappingScreen(this,
             ClientWindConfig.LEAF_TYPE_OVERRIDES.get(), values -> {
@@ -255,7 +270,12 @@ public final class LivingWindConfigScreen extends Screen {
             })));
         number("Conifer Needle Density", ClientWindConfig.CONIFER_SPAWN_MULTIPLIER.get(), ClientWindConfig.CONIFER_SPAWN_MULTIPLIER::set, 0, 1);
         number("Leaf Density", ClientWindConfig.LEAF_PARTICLE_DENSITY.get(), ClientWindConfig.LEAF_PARTICLE_DENSITY::set, 0, 4);
-        integer("Leaf Sampling Radius", ClientWindConfig.LEAF_PARTICLE_RADIUS.get(), ClientWindConfig.LEAF_PARTICLE_RADIUS::set, 8, 48);
+        slider("Leaves & Needles Radius", ClientWindConfig.LEAF_PARTICLE_RADIUS.get(), v -> ClientWindConfig.LEAF_PARTICLE_RADIUS.set((int)Math.round(v)), 8, 48);
+        slider("Leaves & Needles Size", ClientWindConfig.LEAF_SIZE.get(), ClientWindConfig.LEAF_SIZE::set, .25, 3);
+        slider("Petals Radius", ClientWindConfig.PETAL_RADIUS.get(), v -> ClientWindConfig.PETAL_RADIUS.set((int)Math.round(v)), 8, 48);
+        slider("Petals Size", ClientWindConfig.PETAL_SIZE.get(), ClientWindConfig.PETAL_SIZE::set, .25, 3);
+        slider("Grass Blades Radius", ClientWindConfig.GRASS_RADIUS.get(), v -> ClientWindConfig.GRASS_RADIUS.set((int)Math.round(v)), 8, 48);
+        slider("Grass Blades Size", ClientWindConfig.GRASS_SIZE.get(), ClientWindConfig.GRASS_SIZE::set, .25, 3);
         number("Leaf Wind Response", ClientWindConfig.LEAF_PARTICLE_WIND_RESPONSE.get(), ClientWindConfig.LEAF_PARTICLE_WIND_RESPONSE::set, 0, 3);
 
         header("Wind Sounds");
@@ -296,6 +316,16 @@ public final class LivingWindConfigScreen extends Screen {
 
         header("Advanced Chimneys");
         bool("Outdoor Smoke Wind", ClientWindConfig.ADVANCED_CHIMNEYS_WIND_COMPAT.get(), ClientWindConfig.ADVANCED_CHIMNEYS_WIND_COMPAT::set);
+        header("Physics Mod");
+        bool("Enable Wind", ClientWindConfig.PHYSICS_MOD_ENABLED.get(), ClientWindConfig.PHYSICS_MOD_ENABLED::set);
+        slider("Wind Multiplier", ClientWindConfig.PHYSICS_MOD_STRENGTH.get(), ClientWindConfig.PHYSICS_MOD_STRENGTH::set, 0, 5);
+        bool("Preserve Turbulence", ClientWindConfig.PHYSICS_MOD_TURBULENCE.get(), ClientWindConfig.PHYSICS_MOD_TURBULENCE::set);
+        header("Weather Glass");
+        bool("Enable Wind", ClientWindConfig.WEATHER_GLASS.get(), ClientWindConfig.WEATHER_GLASS::set);
+        slider("Wind Multiplier", ClientWindConfig.WEATHER_GLASS_SCALE.get(), ClientWindConfig.WEATHER_GLASS_SCALE::set, 0, 3);
+        header("Elytra Physics");
+        bool("Enable Wind", ClientWindConfig.ELYTRA_PHYSICS.get(), ClientWindConfig.ELYTRA_PHYSICS::set);
+        slider("Wind Multiplier", ClientWindConfig.ELYTRA_PHYSICS_SCALE.get(), ClientWindConfig.ELYTRA_PHYSICS_SCALE::set, 0, 3);
         header("Supplementaries");
         bool("Supplementaries Wind Vane", ClientWindConfig.SUPPLEMENTARIES_WIND_VANE_COMPAT.get(), ClientWindConfig.SUPPLEMENTARIES_WIND_VANE_COMPAT::set);
         header("Swinging Hanging Signs");
@@ -317,6 +347,7 @@ public final class LivingWindConfigScreen extends Screen {
 
         header("Windblown");
         bool("Windblown Wind Integration", ClientWindConfig.WINDBLOWN_WIND_COMPAT.get(), ClientWindConfig.WINDBLOWN_WIND_COMPAT::set);
+        bool("Windblown Water Waves", ClientWindConfig.WINDBLOWN_WATER_WAVES.get(), ClientWindConfig.WINDBLOWN_WATER_WAVES::set);
         number("Windblown Wind Multiplier", ClientWindConfig.WINDBLOWN_WIND_MULTIPLIER.get(), ClientWindConfig.WINDBLOWN_WIND_MULTIPLIER::set, 0, 5);
 
         header("Interactive Foliage");
@@ -355,7 +386,7 @@ public final class LivingWindConfigScreen extends Screen {
         // GUI navigation only: all config keys, validators, and persisted values stay put.
         final java.util.List<String> clientIntegrations = java.util.List.of(
             "Seasonal Compatibility (Particles)", "Pretty Rain", "Particle Rain", "Particular", "Advanced Chimneys",
-            "Supplementaries", "Swinging Hanging Signs", "Swinging Lanterns", "Chimes", "Fancy World Animations",
+            "Weather Glass", "Elytra Physics", "Physics Mod", "Supplementaries", "Swinging Hanging Signs", "Swinging Lanterns", "Chimes", "Fancy World Animations",
             "Windblown", "Interactive Foliage", "Grassier Grass", "Complementary Shaders");
 
         String section = "";
@@ -384,12 +415,12 @@ public final class LivingWindConfigScreen extends Screen {
             nav("Compatibility", () -> openPage("commonCompatibility"));
         } else if ("client".equals(page)) {
             for (String category : new String[] {"Particle Wind", "Ambient Particles",
-                    "Wind Streaks", "Windblown Leaves", "Wind Sounds", "Exposure", "Weather-Related Blocks", "Debug"}) {
+                    "Wind Streaks", "Windblown Foliage", "Wind Sounds", "Exposure", "Weather-Related Blocks", "Debug"}) {
                 nav(category, () -> openPage(category));
             }
             nav("Compatibility", () -> openPage("clientCompatibility"));
         } else if ("commonCompatibility".equals(page)) {
-            for (String integration : new String[] {"Cold Sweat", "Seasonal Compatibility (Wind)", "Create Windmills", "Valkyrien Skies 2 / Eureka / Clockwork", "Gliders & Paragliders", "Immersive Aircraft", "Mekanism Generators", "Immersive Engineering", "Valkyrien Sails", "Small Ships 2.0", "Aleki's Nifty Ships", "Treasure Balloons", "Tumbleweed", "Delight o' Flight", "Superb Warfare"}) {
+            for (String integration : new String[] {"Cold Sweat", "Seasonal Compatibility (Wind)", "Create Windmills", "Valkyrien Skies 2 / Eureka / Clockwork", "Gliders & Paragliders", "Immersive Aircraft", "Immersive Vehicles", "Mekanism Generators", "Immersive Engineering", "Valkyrien Sails", "Small Ships 2.0", "Aleki's Nifty Ships", "Treasure Balloons", "Tumbleweed", "Delight o' Flight", "Superb Warfare"}) {
                 nav(integration, () -> openPage(integration));
             }
         } else if ("clientCompatibility".equals(page)) {
@@ -739,7 +770,7 @@ public final class LivingWindConfigScreen extends Screen {
 
         @Override protected void updateMessage() {
             double actual = min + (max - min) * value;
-            setMessage(Component.literal(format(actual, percent)));
+            setMessage(Component.literal(min == 8 && max == 48 ? Long.toString(Math.round(actual)) : format(actual, percent)));
         }
 
         @Override protected void applyValue() {

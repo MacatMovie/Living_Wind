@@ -40,7 +40,24 @@ public final class WindLeafSpawner {
     private static final ArrayList<Emitter> CANOPY = new ArrayList<>();
     private static final ArrayList<Emitter> PLANTS = new ArrayList<>();
     private static final ArrayList<Emitter> GRASS = new ArrayList<>();
-    private static final int CANOPY_CAP = 176;
+    private static final int CANOPY_CAP = 256;
+    private static final int FAR_SOURCES = 80;
+    private static int leafRadius, petalRadius, grassRadius;
+    private static double travelX, travelZ;
+    private static boolean ahead(BlockPos p, BlockPos center) {
+        return (p.getX() - center.getX()) * travelX + (p.getZ() - center.getZ()) * travelZ > 0;
+    }
+
+    private static int range(Kind kind) {
+        return kind == Kind.CANOPY ? leafRadius : kind == Kind.GRASS ? grassRadius : petalRadius;
+    }
+
+    private static int horizontalSq(BlockPos a, BlockPos b) {
+        int dx = a.getX() - b.getX(), dz = a.getZ() - b.getZ();
+        // Keep teleport distances out of the integer square.
+        if (dx < -64 || dx > 64 || dz < -64 || dz > 64) return Integer.MAX_VALUE;
+        return dx * dx + dz * dz;
+    }
     private static final int PLANT_CAP = 128;
     private static final int GRASS_CAP = 160;
     private static final Direction[] FACES = Direction.values();
@@ -117,7 +134,14 @@ public final class WindLeafSpawner {
         }
 
         RandomSource random = level.getRandom();
-        int radius = ClientWindConfig.LEAF_PARTICLE_RADIUS.get();
+        leafRadius = ClientWindConfig.LEAF_PARTICLE_RADIUS.get();
+        petalRadius = ClientWindConfig.PETAL_RADIUS.get();
+        grassRadius = ClientWindConfig.GRASS_RADIUS.get();
+        int radius = Math.max(leafRadius, Math.max(petalRadius, grassRadius));
+        var motion = player.getDeltaMovement();
+        boolean moving = motion.x * motion.x + motion.z * motion.z > .0001;
+        travelX = moving ? motion.x : 0;
+        travelZ = moving ? motion.z : 0;
         BlockPos center = player.blockPosition();
         // Random probing alone can discover one flower long before the rest of its meadow.
         // Spend a small one-time additional sampling budget as the player moves into new areas.
@@ -129,14 +153,22 @@ public final class WindLeafSpawner {
         neighborhoodSurveys = 0;
         int samples = enteredNewArea ? 17 : 7;
         for (int i = 0; i < samples; i++) {
-            // Most probes favor close-by flowers; other probes cover the full area and canopies.
-            discover(level, center, i % 3 == 0 ? radius : Math.min(10, radius), random);
+            // Keep the same probe budget. Two out of seven favor the direction of travel.
+            int slot = i % 7;
+            boolean forward = moving && (slot == 0 || slot == 4);
+            int reach = switch (slot) {
+                case 0, 4 -> leafRadius;
+                case 2 -> radius;
+                case 6 -> Math.max(petalRadius, grassRadius);
+                default -> Math.min(10, radius);
+            };
+            discover(level, center, reach, random, forward ? motion.x : 0, forward ? motion.z : 0);
         }
         ++ticks;
         if (ticks % 60 == 0) {
-            prune(level, center, radius, CANOPY, Kind.CANOPY, random);
-            prune(level, center, radius, PLANTS, Kind.PLANT, random);
-            prune(level, center, radius, GRASS, Kind.GRASS, random);
+            prune(level, center, leafRadius, CANOPY, Kind.CANOPY, random);
+            prune(level, center, petalRadius, PLANTS, Kind.PLANT, random);
+            prune(level, center, grassRadius, GRASS, Kind.GRASS, random);
         }
 
         seasonalState = ClientWindConfig.SEASONAL_PARTICLES_ENABLED.get()
@@ -168,7 +200,7 @@ public final class WindLeafSpawner {
         // It is independent of outdoor wind: increasing wind from 0 to 2 does NOT
         // increase enclosed foliage emission. Submerged emitters never produce
         // airborne leaves. At most one sheltered particle is attempted per 6 sec.
-        if (ticks % 120 == 0) spawnOne(level, center, radius, random, true);
+        if (ticks % 120 == 0) spawnOne(level, center, random, true);
 
         spawnCredit = Math.min(4.0f, spawnCredit + currentRate);
         int attempts = 0;
@@ -176,7 +208,7 @@ public final class WindLeafSpawner {
             spawnCredit -= 1.0f;
             // If every nearby source is on cooldown, *discard* that unit of budget.
             // Retrying it later would create a delayed burst from the first ready flower.
-            spawnOne(level, center, radius, random, false);
+            spawnOne(level, center, random, false);
         }
     }
 
@@ -296,10 +328,45 @@ public final class WindLeafSpawner {
 
     private static boolean addSource(ClientLevel level, BlockPos center, BlockPos pos,
                                      Kind kind, RandomSource random) {
+        int limit = range(kind);
+        int candidateSq = horizontalSq(pos, center);
+        if (candidateSq > limit * limit) return false;
         ArrayList<Emitter> emitters = sources(kind);
         for (Emitter existing : emitters) if (existing.pos.equals(pos)) return false;
         if (exposedFace(level, pos, random) == null) return false;
-        if (emitters.size() >= sourceCap(kind)) {
+        if (kind == Kind.CANOPY && emitters.size() >= CANOPY_CAP) {
+            // Reserve the outer half of the radius a share, borrowing vacant slots in sparse forests.
+            int split = limit * limit / 4;
+            int forwardCount = 0, trailing = -1;
+            int far = 0, farIndex = -1, nearIndex = -1, farSq = -1, nearSq = -1;
+            for (int i = 0; i < emitters.size(); ++i) {
+                int dist = horizontalSq(emitters.get(i).pos, center);
+                if (dist > split) {
+                    far++;
+                    if (ahead(emitters.get(i).pos, center)) forwardCount++;
+                    else trailing = i;
+                    if (dist > farSq) { farIndex = i; farSq = dist; }
+                } else if (dist > nearSq) { nearIndex = i; nearSq = dist; }
+            }
+            int replace;
+            if (farSq > limit * limit) replace = farIndex;
+            else if (candidateSq > split) {
+                if (far < FAR_SOURCES) replace = nearIndex;
+                else if (forwardCount < FAR_SOURCES / 2 && ahead(pos, center)) replace = trailing;
+                else {
+                    // Occasional turnover keeps the outer band distributed instead of
+                    // converging on a tight ring immediately outside the near band.
+                    if (random.nextInt(8) != 0) return false;
+                    replace = random.nextInt(emitters.size());
+                    if (horizontalSq(emitters.get(replace).pos, center) <= split) return false;
+                }
+            } else if (far > FAR_SOURCES) replace = farIndex;
+            else {
+                if (candidateSq + 25 >= nearSq) return false;
+                replace = nearIndex;
+            }
+            emitters.remove(replace);
+        } else if (emitters.size() >= sourceCap(kind)) {
             // Random eviction allowed a cached flower to be evicted and re-discovered
             // immediately, resetting its cooldown. Retain nearby emitters instead;
             // only replace a demonstrably more distant cached source.
@@ -328,9 +395,17 @@ public final class WindLeafSpawner {
         return true;
     }
 
-    private static void discover(ClientLevel level, BlockPos center, int radius, RandomSource random) {
-        int x = center.getX() + random.nextInt(radius * 2 + 1) - radius;
-        int z = center.getZ() + random.nextInt(radius * 2 + 1) - radius;
+    private static void discover(ClientLevel level, BlockPos center, int radius, RandomSource random,
+                                 double forwardX, double forwardZ) {
+        int dx = random.nextInt(radius * 2 + 1) - radius;
+        int dz = random.nextInt(radius * 2 + 1) - radius;
+        if (dx * dx + dz * dz > radius * radius) {
+            dx /= 2;
+            dz /= 2;
+        }
+        if (dx * forwardX + dz * forwardZ < 0) { dx = -dx; dz = -dz; }
+        int x = center.getX() + dx;
+        int z = center.getZ() + dz;
         if (!level.hasChunkAt(new BlockPos(x, center.getY(), z))) return;
         int y;
         float roll = random.nextFloat();
@@ -355,7 +430,7 @@ public final class WindLeafSpawner {
             // A discovered flower patch should populate several emitters, not just the first
             // lucky flower hit by a sparse random terrain probe. Only run on a NEW plant.
             if (newlyAdded && kind == Kind.PLANT && neighborhoodSurveys++ < 2)
-                discoverPlantNeighbors(level, center, radius, test, random);
+                discoverPlantNeighbors(level, center, petalRadius, test, random);
             break;
         }
     }
@@ -385,7 +460,7 @@ public final class WindLeafSpawner {
                               Kind expected, RandomSource random) {
         found.removeIf(emitter -> {
             BlockPos pos = emitter.pos;
-            return Math.hypot(pos.getX() - center.getX(), pos.getZ() - center.getZ()) > radius + 2
+            return horizontalSq(pos, center) > radius * radius
                 || Math.abs(pos.getY() - center.getY()) > 26
                 || !level.hasChunkAt(pos)
                 || classify(level, pos, level.getBlockState(pos)) != expected
@@ -422,7 +497,7 @@ public final class WindLeafSpawner {
             seasonalState, kind, ClientWindConfig.SEASONAL_PARTICLES_INTENSITY.get());
     }
 
-    private static void spawnOne(ClientLevel level, BlockPos center, int radius,
+    private static void spawnOne(ClientLevel level, BlockPos center,
                                  RandomSource random, boolean sheltered) {
         float wc = availableWeight(Kind.CANOPY) * seasonalFactor("canopy");
         float wp = availableWeight(Kind.PLANT) * seasonalFactor("petal");
@@ -433,16 +508,16 @@ public final class WindLeafSpawner {
         Kind first = roll < wc ? Kind.CANOPY : roll < wc + wp ? Kind.PLANT : Kind.GRASS;
         // Fallback to other categories when the selected category has no ready source.
         // Never fall back to the same source a second time during this budget attempt.
-        if (trySpawn(level, center, radius, first, random, sheltered)) return;
+        if (trySpawn(level, center, first, random, sheltered)) return;
         Kind second = first == Kind.CANOPY
                 ? (random.nextFloat() * (wp + wg) < wp ? Kind.PLANT : Kind.GRASS)
                 : first == Kind.PLANT
                 ? (random.nextFloat() * (wc + wg) < wc ? Kind.CANOPY : Kind.GRASS)
                 : (random.nextFloat() * (wc + wp) < wc ? Kind.CANOPY : Kind.PLANT);
-        if (trySpawn(level, center, radius, second, random, sheltered)) return;
+        if (trySpawn(level, center, second, random, sheltered)) return;
         Kind third = first != Kind.CANOPY && second != Kind.CANOPY ? Kind.CANOPY
                 : first != Kind.PLANT && second != Kind.PLANT ? Kind.PLANT : Kind.GRASS;
-        trySpawn(level, center, radius, third, random, sheltered);
+        trySpawn(level, center, third, random, sheltered);
     }
 
     private static int getCursor(Kind kind) {
@@ -463,7 +538,7 @@ public final class WindLeafSpawner {
         }
     }
 
-    private static boolean trySpawn(ClientLevel level, BlockPos center, int radius,
+    private static boolean trySpawn(ClientLevel level, BlockPos center,
                                     Kind kind, RandomSource random, boolean sheltered) {
         if (kind == Kind.CANOPY && !ParticleWindFilter.shouldSpawnNativeLeaves()) return false;
         ArrayList<Emitter> found = sources(kind);
@@ -476,7 +551,7 @@ public final class WindLeafSpawner {
             Emitter emitter = found.get(index);
             if (emitter.nextEmissionTick > ticks) continue;
             BlockPos source = emitter.pos;
-            if (Math.hypot(source.getX() - center.getX(), source.getZ() - center.getZ()) > radius + 2
+            if (horizontalSq(source, center) > range(kind) * range(kind)
                     || !level.hasChunkAt(source)) continue;
             BlockState foliage = level.getBlockState(source);
             if (classify(level, source, foliage) != kind) continue;

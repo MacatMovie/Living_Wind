@@ -14,7 +14,7 @@ public final class BalloonSettings {
         lift = b.comment("Lift per balloon in blocks of mob bounding-box volume. Zero makes mob balloons decorative.")
             .defineInRange("liftPerBalloon", .12, 0, 8);
         ascend = b.comment("Allow extra balloons to lift mobs off the ground.").define("allowMobAscent", true);
-        popHeight = b.comment("Absolute Y where free and mob-tied balloons pop. Free balloons also pop against a ceiling.")
+        popHeight = b.comment("Absolute Y where free and mob-tied balloons pop. Free balloons rest against ceilings below this height.")
             .defineInRange("releasedBalloonPopY", 320, -2048, 4096);
         projectilePopping = b.define("projectilesPopBalloons", true);
         piercing = b.comment("Allow a projectile to continue past a balloon it pops.").define("projectilesPierceBalloons", true);

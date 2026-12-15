@@ -15,9 +15,12 @@ repositories {
     }
     maven { name = 'SableCompanion'; url = 'https://maven.ryanhcode.dev/releases' }
 }
+ext.livingWindFiguraVersion = 'AvgeQoZm'
+ext.livingWindFiguraScope = 'compileOnly'
+apply from: file('../../scripts/figura-compile.gradle')
+apply from: file('../../scripts/sable-compile.gradle')
 dependencies {
     compileOnly 'nonamecrackers2:simplecloudsapi-neoforge:1.4-1.21.1'
-    compileOnly 'maven.modrinth:sable:fg9dTRz9' // Sable NeoForge 2.0.6
     compileOnly 'dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0'
 }
 

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "livingwind:fill_balloon",
+  "ingredients": [
+    "livingwind:balloon",
+    "livingwind:confetti"
+  ],
+  "result": {
+    "id": "livingwind:balloon",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": "{\"livingwind:confetti\":[I;16777215]}"
+    }
+  }
+}

@@ -10,6 +10,12 @@ public final class ModInstrumentRecipes {
         TYPES.register("balloon_dye", () -> new SimpleCraftingRecipeSerializer<>(BalloonDyeRecipe::new));
     public static final java.util.function.Supplier<RecipeSerializer<com.macatmovie.livingwind.item.KiteDyeRecipe>> KITE_DYE =
         TYPES.register("kite_dye", () -> new SimpleCraftingRecipeSerializer<>(com.macatmovie.livingwind.item.KiteDyeRecipe::new));
+    public static final java.util.function.Supplier<RecipeSerializer<com.macatmovie.livingwind.item.ConfettiRecipe>> CONFETTI =
+        TYPES.register("confetti", () -> new SimpleCraftingRecipeSerializer<>(com.macatmovie.livingwind.item.ConfettiRecipe::new));
+    public static final java.util.function.Supplier<RecipeSerializer<com.macatmovie.livingwind.item.FillBalloonRecipe>> FILL_BALLOON =
+        TYPES.register("fill_balloon", () -> new SimpleCraftingRecipeSerializer<>(com.macatmovie.livingwind.item.FillBalloonRecipe::new));
+    public static final java.util.function.Supplier<RecipeSerializer<com.macatmovie.livingwind.item.MixConfettiRecipe>> MIX_CONFETTI =
+        TYPES.register("mix_confetti", () -> new SimpleCraftingRecipeSerializer<>(com.macatmovie.livingwind.item.MixConfettiRecipe::new));
     public static RecipeSerializer<PinwheelDyeRecipe> serializer(){return SERIALIZER.get();}
     public static void register(net.neoforged.bus.api.IEventBus bus){TYPES.register(bus);}
 }

@@ -1,4 +1,5 @@
 package com.macatmovie.livingwind.balloon;
+import com.macatmovie.livingwind.balloon.ConfettiData;
 
 import com.macatmovie.livingwind.LivingWind;
 import com.macatmovie.livingwind.item.BalloonItem;
@@ -64,15 +65,15 @@ public record BalloonStrike(int entityId, BlockPos block, int balloon, Vec3 poin
             return;
         }
         if (!player.getMainHandItem().isEmpty()) return;
-        int rgb = colors[i] & 0xFFFFFF;
+        int[] fill=ConfettiData.at(key,i); int rgb = colors[i] & 0xFFFFFF;
         if (key instanceof BalloonBunchEntity bunch) {
             bunch.removeBalloon(i);
         } else if (key instanceof LooseBalloons loose && loose.tied()) {
             if (colors.length == 1) loose.discard();
-            else loose.colors(BalloonIds.without(colors,i));
+            else loose.colors(BalloonIds.without(colors,i,loose));
         } else return;
         var item = new net.minecraft.world.item.ItemStack(com.macatmovie.livingwind.registry.ModItems.BALLOON.get());
-        if (rgb != BalloonItem.DEFAULT_RGB) BalloonItem.setColor(item,rgb);
+        ConfettiData.write(item,fill); if (rgb != BalloonItem.DEFAULT_RGB) BalloonItem.setColor(item,rgb);
         if (!player.addItem(item)) net.minecraft.world.level.block.Block.popResource(level,player.blockPosition(),item);
     }
 }

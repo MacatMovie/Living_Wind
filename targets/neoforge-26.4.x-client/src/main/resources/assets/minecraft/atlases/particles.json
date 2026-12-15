@@ -84,6 +84,156 @@
       "type": "minecraft:single",
       "resource": "livingwind:particle/wind_streak",
       "sprite": "livingwind:wind_streak"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_grass_1_6",
+      "sprite": "livingwind:wind_grass_1_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_grass_1_8",
+      "sprite": "livingwind:wind_grass_1_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_grass_2_6",
+      "sprite": "livingwind:wind_grass_2_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_grass_2_8",
+      "sprite": "livingwind:wind_grass_2_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_grass_3_6",
+      "sprite": "livingwind:wind_grass_3_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_grass_3_8",
+      "sprite": "livingwind:wind_grass_3_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_grass_4_6",
+      "sprite": "livingwind:wind_grass_4_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_grass_4_8",
+      "sprite": "livingwind:wind_grass_4_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_leaf_1_6",
+      "sprite": "livingwind:wind_leaf_1_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_leaf_1_8",
+      "sprite": "livingwind:wind_leaf_1_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_leaf_2_6",
+      "sprite": "livingwind:wind_leaf_2_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_leaf_2_8",
+      "sprite": "livingwind:wind_leaf_2_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_leaf_3_6",
+      "sprite": "livingwind:wind_leaf_3_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_leaf_3_8",
+      "sprite": "livingwind:wind_leaf_3_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_leaf_4_6",
+      "sprite": "livingwind:wind_leaf_4_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_leaf_4_8",
+      "sprite": "livingwind:wind_leaf_4_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_needle_1_6",
+      "sprite": "livingwind:wind_needle_1_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_needle_1_8",
+      "sprite": "livingwind:wind_needle_1_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_needle_2_6",
+      "sprite": "livingwind:wind_needle_2_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_needle_2_8",
+      "sprite": "livingwind:wind_needle_2_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_needle_3_6",
+      "sprite": "livingwind:wind_needle_3_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_needle_3_8",
+      "sprite": "livingwind:wind_needle_3_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_needle_4_6",
+      "sprite": "livingwind:wind_needle_4_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_needle_4_8",
+      "sprite": "livingwind:wind_needle_4_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_needle_5_6",
+      "sprite": "livingwind:wind_needle_5_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_needle_5_8",
+      "sprite": "livingwind:wind_needle_5_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_petal_1_6",
+      "sprite": "livingwind:wind_petal_1_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_petal_1_8",
+      "sprite": "livingwind:wind_petal_1_8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_petal_2_6",
+      "sprite": "livingwind:wind_petal_2_6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "livingwind:particle/wind_petal_2_8",
+      "sprite": "livingwind:wind_petal_2_8"
     }
   ]
 }
